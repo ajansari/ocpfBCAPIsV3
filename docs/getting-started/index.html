@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Getting Started: Install and Call the BC API Catalog | bcapi.ai</title>
-<meta name="description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 187 Business Central tables.">
+<meta name="description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 207 Business Central tables.">
 <link rel="canonical" href="https://bcapi.ai/getting-started/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101819" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f2f2" media="(prefers-color-scheme: light)">
 <meta property="og:site_name" content="bcapi.ai">
 <meta property="og:title" content="Getting Started: Install and Call the BC API Catalog | bcapi.ai">
-<meta property="og:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 187 Business Central tables.">
+<meta property="og:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 207 Business Central tables.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bcapi.ai/getting-started/">
 <meta property="og:image" content="https://bcapi.ai/assets/og-image.png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="bcapi.ai: BC API Catalog v3, custom Business Central API pages">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Getting Started: Install and Call the BC API Catalog | bcapi.ai">
-<meta name="twitter:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 187 Business Central tables.">
+<meta name="twitter:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 207 Business Central tables.">
 <meta name="twitter:image" content="https://bcapi.ai/assets/og-image.png">
 <meta name="twitter:image:alt" content="bcapi.ai: BC API Catalog v3, custom Business Central API pages">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -32,7 +32,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://bcapi.ai/getting-started/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bcapi.ai/"},{"@type":"ListItem","position":2,"name":"Getting Started","item":"https://bcapi.ai/getting-started/"}]}]}</script>
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/site.css?v=b6a94de6">
+<link rel="stylesheet" href="/assets/site.css?v=92bb29fd">
 <link rel="stylesheet" href="/assets/vendor/cookieconsent.css">
 <link rel="stylesheet" href="/assets/consent.css">
 <script>
@@ -66,7 +66,7 @@
 <h1>Getting Started with the BC API Catalog</h1>
 <h2 id="install">Install</h2>
 <ol>
-<li>Download <a href="https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.4.0.app">OnlyCopilotFans_OCPF APIs v3_3.1.4.0.app</a>, or build it from the <a href="https://github.com/ajansari/ocpfBCAPIsV3">source on GitHub</a>.</li>
+<li>Download <a href="https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.5.0.app">OnlyCopilotFans_OCPF APIs v3_3.1.5.0.app</a>, or build it from the <a href="https://github.com/ajansari/ocpfBCAPIsV3">source on GitHub</a>.</li>
 <li>In Business Central, search for <strong>Extension Management</strong>, choose <strong>Manage → Upload Extension</strong>, pick the .app file, accept the terms and choose <strong>Deploy</strong>. Installation takes a few minutes; refresh the page until the extension shows as <em>Installed</em>.</li>
 <li>Assign a permission set to the user or service principal that will call the API (next section).</li>
 </ol>
@@ -82,11 +82,11 @@
 </thead>
 <tbody><tr>
 <td><code>OCPF - READ</code></td>
-<td>GET on all 187 endpoints</td>
+<td>GET on all 207 endpoints</td>
 </tr>
 <tr>
 <td><code>OCPF - READ/WRITE</code></td>
-<td>GET, POST, PATCH and DELETE on the 135 editable endpoints</td>
+<td>GET, POST, PATCH and DELETE on the 146 editable endpoints</td>
 </tr>
 </tbody></table></div>
 <p>Business Central checks the permission set <em>and</em> the caller&#39;s permissions on the underlying base tables, so an integration user needs both (for example <code>D365 BUS FULL ACCESS</code> or a narrower set covering the tables you read). The Access Control endpoints are special: assigning a permission set through <code>ocpfPermissionSetAssignments</code> requires <code>SUPER</code> or the <code>SECURITY</code> permission set.</p>
@@ -144,7 +144,7 @@ If-Match: *
 </code></pre>
 <p>Writes go through the normal Business Central validation, so field triggers, number series and posting-group checks all apply. In each entity&#39;s field table, ✅ marks a writable stored field, 🧮 a computed FlowField (read-only), 🔍 a FlowFilter (used only to parameterize computed fields) and 🔑 the key.</p>
 <h2 id="read-only-entities-and-the-read-replica">Read-only entities and the read replica</h2>
-<p>The 52 read-only endpoints are ledger entries, registers, posted documents and other data that Business Central never lets you edit. 49 of them set <code>DataAccessIntent = ReadOnly</code>, so their GET requests are served from the Azure SQL read replica. The only visible effect is a few seconds of replication lag: a record you just posted may take a moment to appear. Re-read after a short delay when you need read-your-own-write behaviour.</p>
+<p>The 61 read-only endpoints are ledger entries, registers, posted documents and other data that Business Central never lets you edit. 55 of them set <code>DataAccessIntent = ReadOnly</code>, so their GET requests are served from the Azure SQL read replica. The only visible effect is a few seconds of replication lag: a record you just posted may take a moment to appear. Re-read after a short delay when you need read-your-own-write behaviour.</p>
 <h2 id="versioning">Versioning</h2>
 <p>Every endpoint that existed in v3.0 is served unchanged at both <code>/v3.0/</code> and <code>/v3.1/</code>; the entities added in v3.1 exist at <code>/v3.1/</code> only. Releases are additive: fields are added, never removed or renamed. The <a href="/changelog/">Changelog</a> lists every change by version, and the git tags <code>v3.0.0.0</code> and <code>v3.1.0.0</code> in the repository let you diff the full contract.</p>
 

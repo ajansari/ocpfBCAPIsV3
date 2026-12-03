@@ -1,5 +1,71 @@
 # Build Change Log
 
+## v3.1.5 — Time sheets, module setup tables, dispute statuses, reminder entries (2026-12-03)
+
+20 new pages, `APIVersion = 'v3.1'` only, object IDs **91004–91023** (`app.json` 3.1.4.0 → 3.1.5.0;
+entity count 187 → 207, editable 135 → 146, read-only 52 → 61). No existing endpoint or field changed.
+All twenty are plain declarative pages over Base Application tables, keyed on `SystemId`; no custom AL.
+
+| Page | ID | Source table | Category | Access | Fields |
+|---|---|---|---|---|---|
+| `ocpfDisputeStatuses` | 91004 | Dispute Status (142) | Core Financial | GET / POST / PATCH / DELETE | 4 |
+| `ocpfInventorySetup` | 91005 | Inventory Setup (313) | Master Data | GET / POST / PATCH / DELETE | 55 |
+| `ocpfResourcesSetup` | 91006 | Resources Setup (314) | Master Data | GET / POST / PATCH / DELETE | 8 |
+| `ocpfHumanResourcesSetup` | 91007 | Human Resources Setup (5218) | Master Data | GET / POST / PATCH / DELETE | 7 |
+| `ocpfMarketingSetup` | 91008 | Marketing Setup (5079) | Master Data | GET / POST / PATCH / DELETE | 37 |
+| `ocpfSalesReceivablesSetup` | 91009 | Sales & Receivables Setup (311) | Sales | GET / POST / PATCH / DELETE | 91 |
+| `ocpfPurchasesPayablesSetup` | 91010 | Purchases & Payables Setup (312) | Purchasing | GET / POST / PATCH / DELETE | 69 |
+| `ocpfProjectsSetup` | 91011 | Jobs Setup (315) | Projects & Assets | GET / POST / PATCH / DELETE | 17 |
+| `ocpfFaSetup` | 91012 | FA Setup (5603) | Projects & Assets | GET / POST / PATCH / DELETE | 10 |
+| `ocpfTimeSheetHeaders` | 91013 | Time Sheet Header (950) | Projects & Assets | GET | 29 |
+| `ocpfTimeSheetLines` | 91014 | Time Sheet Line (951) | Projects & Assets | GET | 24 |
+| `ocpfTimeSheetDetails` | 91015 | Time Sheet Detail (952) | Projects & Assets | GET | 20 |
+| `ocpfTimeSheetCommentLines` | 91016 | Time Sheet Comment Line (953) | Projects & Assets | GET / POST / PATCH / DELETE | 7 |
+| `ocpfTimeSheetPostingEntries` | 91017 | Time Sheet Posting Entry (958) | Projects & Assets | GET (read replica) | 9 |
+| `ocpfTimeSheetHeaderArchives` | 91018 | Time Sheet Header Archive (954) | Projects & Assets | GET (read replica) | 17 |
+| `ocpfTimeSheetLineArchives` | 91019 | Time Sheet Line Archive (955) | Projects & Assets | GET (read replica) | 22 |
+| `ocpfTimeSheetDetailArchives` | 91020 | Time Sheet Detail Archive (956) | Projects & Assets | GET (read replica) | 19 |
+| `ocpfTimeSheetCmtLineArchives` | 91021 | Time Sheet Cmt. Line Archive (957) | Projects & Assets | GET (read replica) | 7 |
+| `ocpfWarehouseSetup` | 91022 | Warehouse Setup (5769) | System & Setup | GET / POST / PATCH / DELETE | 22 |
+| `ocpfReminderFinChargeEntries` | 91023 | Reminder/Fin. Charge Entry (300) | System & Setup | GET (read replica) | 17 |
+
+Purpose: close the roadmap items for time sheets, the module setup tables, dispute statuses and the
+reminder/finance charge entry log, so integrations can read time sheet data end to end, read and adjust
+company configuration per module, and follow the collections trail of a customer entry.
+
+Design notes / limitations:
+- **Time sheet headers, lines and details are read-only.** Business Central guards them in its time sheet
+  pages and actions (Create Time Sheets, Submit, Approve, Post), not in the tables. On the tables, a line's
+  `Job No.` / `Job Task No.` / `Work Type Code` / `Chargeable` can change on a submitted or approved line
+  (only `Type` and `Description` check the status), a header's resource and period can change under
+  approved lines, and a detail's `Posted` / `Posted Quantity` are plain fields that the job journal
+  suggestion reads (`Posted = false`, `Quantity - Posted Quantity`), so a direct write could post hours
+  twice. A declarative API page cannot add those guards, so the three pages are `Editable = false`.
+  They do not set `DataAccessIntent`, because BC keeps changing these rows. Comments stay editable.
+  Hours are also not writable on the table itself (`Time Sheet Detail.Quantity` is `Editable = false`).
+- **Every W1 field is exposed**, with the usual exclusions: fields with IDs 10000–29999 (localization —
+  `Posting Date Check on Posting` on both setups, and `Combine Special Orders Default`,
+  `Use Vendor's Tax Area Code` and `Check Doc. Total Amounts` on Purchases & Payables Setup) and fields
+  marked `ObsoleteState = Pending/Removed` (for example `Create Item from Item No.`).
+  Inventory Setup includes `Disable Cost Adjmt. Signals` from the `Cost Adjmt. Inventory Setup` table extension.
+- **`ocpfMarketingSetup` leaves out `Exchange Account Password Key` and `Exchange Tenant Id Key`.**
+  They are references to secrets in isolated storage and have no place on a writable API.
+- **Setup pages are singletons** (one record per company) and editable, like `ocpfGeneralLedgerSetup`.
+  `ocpfProjectsSetup` is backed by the table still named `Jobs Setup`. Like the General Ledger Setup page,
+  `primaryKey` is exposed; do not PATCH it. On `ocpfWarehouseSetup`, `lastWhsePostingRefSeq` is marked
+  not editable by BC ("— not editable in BC" in Documentation.md).
+- **`ocpfTimeSheetCmtLineArchives`** follows BC's own table name (*Time Sheet Cmt. Line Archive*);
+  the longer name would exceed AL's 30-character object-name limit.
+- `ocpfReminderFinChargeEntries` uses `DataAccessIntent = ReadOnly` like the ledger pages; its `canceled`
+  flag changes when an issued reminder is cancelled and can lag by a few seconds on the replica.
+- Permission sets: all 20 pages added to `OCPF - READ` (now 207); the 11 editable pages added to
+  `OCPF - READ/WRITE` (now 146). `DataAccessIntent = ReadOnly` is now on 55 pages.
+- **Build:** compiles clean against BC 27.5 symbols (only the two pre-existing `AL0432` warnings). Every
+  new page was checked against the Base Application symbols: each exposed control maps to a real field,
+  no localization or obsolete field is exposed, and no other field of the source table is missing.
+
+---
+
 ## v3.1.4 — Production fields on `ocpfItems` (2026-10-12)
 
 In BC 27 the manufacturing fields moved from the `Item` table to the `Mfg. Item` table extension, so

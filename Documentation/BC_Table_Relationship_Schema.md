@@ -9,6 +9,8 @@ This document expands the earlier relationship overview so it includes the full 
 > **Revision note (v3.1, July 2026):** updated for the v3.1 catalog — added the Ship-to Address entity and the new **Manufacturing & Assembly** and **Service Management** categories (65 new entities, families 7 and 8 below). The v3.1 field additions to existing entities (Credit Limit (LCY), Value Entry cost amounts, LCY/Qty flow fields, …) are additive and do not change any relationship keys. Also corrected the entity map: removed a duplicate SKU node and normalized three arrows to the parent → child convention (G/L Register → G/L Entry, Location → Warehouse Entry, Company Information → Document Attachment).
 >
 > **Revision note (v3.1.3, September 2026):** added the **Access Control** category (family 9 below) — the `System.Security.AccessControl` platform tables behind the `ocpf_accessControl` API group. The full entity map (mermaid) above is not extended for these; see family 9 for the relationships.
+>
+> **Revision note (v3.1.5, December 2026):** added 20 tables — the nine time sheet tables (Projects & Assets), the module setup tables (Sales & Receivables, Purchases & Payables, Inventory, Resources, Jobs, FA, Human Resources, Marketing and Warehouse Setup), Dispute Status (Core Financial) and Reminder/Fin. Charge Entry (System & Setup) — to the entity map and to families 1, 5 and 6. Setup tables are one record per company; they carry number series and defaults rather than parent/child keys, so the map shows them without arrows.
 
 ## Relationship Notation
 
@@ -63,6 +65,7 @@ flowchart LR
         DFD["Default Dimension"]
         DSE["Dimension Set Entry"]
         IPS["Inventory Posting Setup"]
+        DST["Dispute Status"]
     end
 
     subgraph MasterData["Master Data"]
@@ -96,6 +99,10 @@ flowchart LR
         EMP["Employee"]
         SP["Salesperson/Purchaser"]
         STA["Ship-to Address"]
+        INVS["Inventory Setup"]
+        RESS["Resources Setup"]
+        HRS["Human Resources Setup"]
+        MKS["Marketing Setup"]
     end
 
     subgraph Sales["Sales"]
@@ -111,6 +118,7 @@ flowchart LR
         RRL["Return Receipt Line"]
         SBO["Sales Blanket Order"]
         SBOL["Sales Blanket Order Line"]
+        SRS["Sales & Receivables Setup"]
     end
 
     subgraph Purchasing["Purchasing"]
@@ -128,6 +136,7 @@ flowchart LR
         PQL["Purchase Quote Line"]
         PBO["Purchase Blanket Order"]
         PBOL["Purchase Blanket Order Line"]
+        PPS["Purchases & Payables Setup"]
     end
 
     subgraph ProjectsAssets["Projects & Assets"]
@@ -145,6 +154,17 @@ flowchart LR
         GJL["Gen. Journal Line"]
         PLH["Price List Header"]
         PLL["Price List Line"]
+        JSU["Jobs Setup"]
+        FAS["FA Setup"]
+        TSH["Time Sheet Header"]
+        TSL["Time Sheet Line"]
+        TSD["Time Sheet Detail"]
+        TSC["Time Sheet Comment Line"]
+        TSPE["Time Sheet Posting Entry"]
+        TSHA["Time Sheet Header Archive"]
+        TSLA["Time Sheet Line Archive"]
+        TSDA["Time Sheet Detail Archive"]
+        TSCA["Time Sheet Cmt. Line Archive"]
     end
 
     subgraph Manufacturing["Manufacturing & Assembly (new in v3.1)"]
@@ -227,6 +247,8 @@ flowchart LR
         FCML["Finance Charge Memo Line"]
         AE["Approval Entry"]
         WSI["Workflow Step Instance"]
+        WHS["Warehouse Setup"]
+        RFCE["Reminder/Fin. Charge Entry"]
     end
 
     GLA --> GLE
@@ -354,6 +376,18 @@ flowchart LR
     CUST --> SVIH
     CUST --> SCMH
     SZ --> STA
+    DST --> CLE
+    CLE --> RFCE
+    RES --> TSH
+    TSH --> TSL
+    TSL --> TSD
+    TSH --> TSC
+    TSL --> TSPE
+    JOB --> TSL
+    TSH --> TSHA
+    TSHA --> TSLA
+    TSLA --> TSDA
+    TSHA --> TSCA
 ```
 
 ---
@@ -375,6 +409,7 @@ flowchart LR
 | Bank Account | Bank Account Ledger Entry | 1:N | Bank Account No. |
 | General Posting Setup | G/L Entry / posting documents | N:1 | Gen. Bus. Posting Group / Gen. Prod. Posting Group / VAT Bus./Prod. Posting Group |
 | VAT Posting Setup | VAT Business Posting Group / VAT Product Posting Group | N:1 | VAT Bus. Posting Group / VAT Prod. Posting Group |
+| Dispute Status | Cust. Ledger Entry | 1:N | Dispute Status (code) — also on Sales Invoice Header *(v3.1.5)* |
 
 ### 2. Master Data
 
@@ -451,6 +486,18 @@ flowchart LR
 | Gen. Journal Template | Gen. Journal Batch | 1:N | Journal Template Name |
 | Gen. Journal Batch | Gen. Journal Line | 1:N | Journal Batch Name |
 | Gen. Journal Line | G/L Account / Customer / Vendor / Bank Account / Item | N:1 | Account No. |
+| Resource | Time Sheet Header | 1:N | Resource No. *(v3.1.5)* |
+| Time Sheet Header | Time Sheet Line | 1:N | Time Sheet No. *(v3.1.5)* |
+| Time Sheet Line | Time Sheet Detail | 1:N | Time Sheet No. + Time Sheet Line No. (one row per day) *(v3.1.5)* |
+| Time Sheet Header | Time Sheet Comment Line | 1:N | No. + Time Sheet Line No. (0 = comment on the header) *(v3.1.5)* |
+| Time Sheet Line | Time Sheet Posting Entry | 1:N | Time Sheet No. + Time Sheet Line No. *(v3.1.5)* |
+| Time Sheet Line | Job / Job Task | N:1 | Job No. + Job Task No. (project lines) *(v3.1.5)* |
+| Time Sheet Header | Time Sheet Header Archive | 1:1 | No. — the time sheet is moved to the archive once fully posted *(v3.1.5)* |
+| Time Sheet Header Archive | Time Sheet Line Archive | 1:N | Time Sheet No. *(v3.1.5)* |
+| Time Sheet Line Archive | Time Sheet Detail Archive | 1:N | Time Sheet No. + Time Sheet Line No. *(v3.1.5)* |
+| Time Sheet Header Archive | Time Sheet Cmt. Line Archive | 1:N | No. + Time Sheet Line No. *(v3.1.5)* |
+
+Setup tables in this family (*v3.1.5*): **Jobs Setup** (project number series and defaults) and **FA Setup** (default depreciation book, FA posting dates). Resources Setup (Master Data) holds the time sheet number series and first weekday.
 
 ### 6. System and Setup
 
@@ -461,6 +508,10 @@ flowchart LR
 | Workflow Step Instance | Approval Entry | 1:N | Workflow Step Instance ID |
 | Document Attachment | Company Information / Customer / Vendor / Item / Document records | N:1 | Table ID + No. / Record ID pattern |
 | Warehouse Entry | Item / Location | N:1 | Item No. / Location Code |
+| Cust. Ledger Entry | Reminder/Fin. Charge Entry | 1:N | Customer Entry No. *(v3.1.5)* |
+| Issued Reminder / Issued Fin. Charge Memo *(not in the catalog)* | Reminder/Fin. Charge Entry | 1:N | Type + No. *(v3.1.5)* |
+
+Module setup tables (*v3.1.5*): Sales & Receivables Setup, Purchases & Payables Setup, Inventory Setup, Resources Setup, Human Resources Setup, Marketing Setup and Warehouse Setup are one record per company. They hold number series, posting rules and defaults for their module and are not joined by key.
 
 ### 7. Manufacturing & Assembly *(new in v3.1)*
 
@@ -559,6 +610,8 @@ For API integration, the most valuable join paths are:
 9. Item → Routing / Production BOM → Production Order → Prod. Order Lines/Components/Routing Lines → Capacity & Item Ledger Entries *(v3.1)*
 10. Customer → Service Item → Service Order (Item Lines → Lines) → Posted Service Documents, and Service Contract → Service Ledger Entries *(v3.1)*
 11. Permission Set → Permission Set Permissions, and Permission Set → Permission Set Assignment → User *(v3.1.3)*
+12. Resource → Time Sheet Header → Time Sheet Line → Time Sheet Detail (hours per day) → Time Sheet Posting Entry, and the archived copies once posted *(v3.1.5)*
+13. Customer → Cust. Ledger Entry → Dispute Status / Reminder/Fin. Charge Entry (collections trail) *(v3.1.5)*
 
 ## Summary
 

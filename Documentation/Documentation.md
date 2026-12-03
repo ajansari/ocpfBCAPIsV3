@@ -2,15 +2,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0; see ChangeLog)  
-**App Version:** 3.1.4.0  
+**App Version:** 3.1.5.0  
 **BC Version:** 2025 Wave 2 (v27.5+)  
 **Object Range:** 90800–91099  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Business Central extension that exposes 187 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Business Central extension that exposes 207 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -52,14 +52,28 @@ Additive, non-breaking. New **Access Control** category (`ocpf_accessControl`), 
 
 Creating custom (tenant) permission sets and editing their permission lines is intentionally out of scope for this release. Object IDs are 91000–91003; the app's ID range was extended from 90800–90999 to `90800–91099`. These platform virtual tables are keyed by their natural composite keys rather than `SystemId`. App version `app.json` 3.1.2.0 → 3.1.3.0.
 
+#### v3.1.4 (October 2026)
+
+Additive, non-breaking. 13 manufacturing fields (production BOM, routing, production blocked, and ten production-order and component quantity FlowFields) are back on `ocpfItems`; BC 27 had moved them from the `Item` table to the `Mfg. Item` table extension. App version `app.json` 3.1.3.0 → 3.1.4.0.
+
+#### v3.1.5 (December 2026)
+
+Additive, non-breaking. **20 new entities, v3.1-only, object IDs 91004–91023.** Every existing endpoint is unchanged.
+
+- **Time sheets** (*Projects & Assets*, +9): `ocpfTimeSheetHeaders`, `ocpfTimeSheetLines`, `ocpfTimeSheetDetails` (hours per day), `ocpfTimeSheetPostingEntries`, and the four archives `ocpfTimeSheetHeaderArchives`, `ocpfTimeSheetLineArchives`, `ocpfTimeSheetDetailArchives`, `ocpfTimeSheetCmtLineArchives` are read-only; `ocpfTimeSheetCommentLines` is editable. Headers, lines and details are read-only because Business Central protects them in its time sheet pages and actions, not in the tables: written directly, a submitted or approved line could be moved to another project, or a posted detail marked unposted and posted twice. Creating time sheets, entering hours, and submitting, approving and posting stay in BC. These three pages do not set `DataAccessIntent`, because BC keeps changing their rows.
+- **Module setup tables** (+9, editable singletons): `ocpfSalesReceivablesSetup` (*Sales*), `ocpfPurchasesPayablesSetup` (*Purchasing*), `ocpfInventorySetup`, `ocpfResourcesSetup`, `ocpfHumanResourcesSetup`, `ocpfMarketingSetup` (*Master Data*), `ocpfProjectsSetup` (BC table Jobs Setup) and `ocpfFaSetup` (*Projects & Assets*), and `ocpfWarehouseSetup` (*System & Setup*). With General Ledger, Manufacturing, Assembly and Service Mgt. Setup already published, the setup tables of every module in the catalog are now covered.
+- **Dispute Statuses** (*Core Financial*, +1, editable): `ocpfDisputeStatuses`, the codes that the `disputeStatus` field on customer ledger entries and posted sales invoices refers to.
+- **Reminder/Finance Charge Entries** (*System & Setup*, +1, read-only): `ocpfReminderFinChargeEntries`, the log of issued reminders and finance charge memos per customer ledger entry.
+- Six of the nine new read-only pages (posting entries, archives, reminder/fin. charge entries) set `DataAccessIntent = ReadOnly`. Catalog totals: **207 entities, 146 editable / 61 read-only**. `OCPF - READ` covers all 207 pages; `OCPF - READ/WRITE` covers the 146 editable ones. App version `app.json` 3.1.4.0 → 3.1.5.0.
+
 The complete field-by-field delta is recorded in [ChangeLog.md](ChangeLog.md).
 
 ### Key characteristics
 
-- **Broad coverage** — 187 standard BC tables across core financials, master data, sales, purchasing, projects, fixed assets, manufacturing, assembly, service management, system setup, and access control
+- **Broad coverage** — 207 standard BC tables across core financials, master data, sales, purchasing, projects, time sheets, fixed assets, module setup, manufacturing, assembly, service management, system setup, and access control
 - **Full field exposure** — every non-localization field on each source table is available, including flow fields and filter fields
 - **Consistent shape** — all pages follow the same API group/entity naming convention and use `SystemId` as the OData key (the access-control pages are the exception — they key on natural composite keys)
-- **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (135 editable, 52 read-only). 49 of the 52 read-only pages (immutable ledger/register/posted-document entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
+- **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (146 editable, 61 read-only). 55 of the 61 read-only pages (immutable ledger/register/posted-document/archive entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
 - **Localization-neutral** — fields tied to specific country/region localizations are intentionally excluded so the package installs and behaves identically in any market
 
 #### Access control endpoints — what's possible and what isn't
@@ -88,7 +102,7 @@ In short: use these endpoints to *understand* the security setup and to *hand an
 
 This document lists every API page, its source table, editability, and every exposed field.
 
-**Field-level Editable legend:** 🔑 Key (OData key, read-only) · ✅ writable stored field · 🧮 computed (FlowField — calculated on read, never writable) · 🔍 filter (FlowFilter — not stored; used only to parameterize computed fields) · — stored field on a read-only page.
+**Field-level Editable legend:** 🔑 Key (OData key, read-only) · ✅ writable stored field · 🧮 computed (FlowField — calculated on read, never writable) · 🔍 filter (FlowFilter — not stored; used only to parameterize computed fields) · — stored field that cannot be written: every field on a read-only page, and, on the pages added in app 3.1.5, a field that Business Central itself marks as not editable ("— not editable in BC").
 On read-only pages (❌ at page level) every field is read-only regardless of its glyph. Where a read-only page is also served from the read-only replica, its property table carries a `Data Access Intent = ReadOnly` row.
 
 ---
@@ -99,19 +113,19 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 | Category | API Group | Entities | ✏️ | 👁 |
 |---|---|---:|---:|---:|
-| [Core Financial](#core-financial) | `ocpf_coreFinancial` | 25 | 17 | 8 |
-| [Master Data](#master-data) | `ocpf_masterData` | 31 | 26 | 5 |
-| [Sales](#sales) | `ocpf_sales` | 20 | 12 | 8 |
-| [Purchasing](#purchasing) | `ocpf_purchasing` | 20 | 12 | 8 |
-| [Projects & Assets](#projects--assets) | `ocpf_projectsAndAssets` | 14 | 12 | 2 |
-| [System & Setup](#system--setup) | `ocpf_systemAndSetup` | 9 | 6 | 3 |
+| [Core Financial](#core-financial) | `ocpf_coreFinancial` | 26 | 18 | 8 |
+| [Master Data](#master-data) | `ocpf_masterData` | 35 | 30 | 5 |
+| [Sales](#sales) | `ocpf_sales` | 21 | 13 | 8 |
+| [Purchasing](#purchasing) | `ocpf_purchasing` | 21 | 13 | 8 |
+| [Projects & Assets](#projects--assets) | `ocpf_projectsAndAssets` | 25 | 15 | 10 |
+| [System & Setup](#system--setup) | `ocpf_systemAndSetup` | 11 | 7 | 4 |
 | [Manufacturing](#manufacturing) 🆕 | `ocpf_manufacturing` | 34 | 29 | 5 |
 | [Service Management](#service-management) 🆕 | `ocpf_serviceManagement` | 30 | 20 | 10 |
 | [Access Control](#access-control) 🆕 | `ocpf_accessControl` | 4 | 1 | 3 |
-| **Total** | | **187** | **135** | **52** |
+| **Total** | | **207** | **146** | **61** |
 
 <details>
-<summary><b>Core Financial</b> — 25 entities · <code>ocpf_coreFinancial</code></summary>
+<summary><b>Core Financial</b> — 26 entities · <code>ocpf_coreFinancial</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -140,11 +154,12 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfDefaultDimensions](#ocpfdefaultdimensions) | Default Dimension | 90822 | ✏️ |
 | [ocpfDimensionSetEntries](#ocpfdimensionsetentries) | Dimension Set Entry | 90823 | 👁 |
 | [ocpfInventoryPostingSetup](#ocpfinventorypostingsetup) | Inventory Posting Setup | 90824 | ✏️ |
+| [ocpfDisputeStatuses](#ocpfdisputestatuses) 🆕 | Dispute Status | 91004 | ✏️ |
 
 </details>
 
 <details>
-<summary><b>Master Data</b> — 31 entities · <code>ocpf_masterData</code></summary>
+<summary><b>Master Data</b> — 35 entities · <code>ocpf_masterData</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -179,11 +194,15 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfSalespeople](#ocpfsalespeople) | Salesperson/Purchaser | 90858 | ✏️ |
 | [ocpfShipToAddresses](#ocpfshiptoaddresses) 🆕 | Ship-to Address | 90859 | ✏️ |
 | [ocpfVendorBankAccounts](#ocpfvendorbankaccounts) 🆕 | Vendor Bank Account | 90860 | ✏️ |
+| [ocpfInventorySetup](#ocpfinventorysetup) 🆕 | Inventory Setup | 91005 | ✏️ |
+| [ocpfResourcesSetup](#ocpfresourcessetup) 🆕 | Resources Setup | 91006 | ✏️ |
+| [ocpfHumanResourcesSetup](#ocpfhumanresourcessetup) 🆕 | Human Resources Setup | 91007 | ✏️ |
+| [ocpfMarketingSetup](#ocpfmarketingsetup) 🆕 | Marketing Setup | 91008 | ✏️ |
 
 </details>
 
 <details>
-<summary><b>Sales</b> — 20 entities · <code>ocpf_sales</code></summary>
+<summary><b>Sales</b> — 21 entities · <code>ocpf_sales</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -207,11 +226,12 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfSalesBlanketOrderLines](#ocpfsalesblanketorderlines) | Sales Line | 90887 | ✏️ |
 | [ocpfSalesLineDiscounts](#ocpfsaleslinediscounts) 🆕 | Sales Line Discount | 90888 | ✏️ |
 | [ocpfCustomerInvoiceDiscounts](#ocpfcustomerinvoicediscounts) 🆕 | Cust. Invoice Disc. | 90889 | ✏️ |
+| [ocpfSalesReceivablesSetup](#ocpfsalesreceivablessetup) 🆕 | Sales & Receivables Setup | 91009 | ✏️ |
 
 </details>
 
 <details>
-<summary><b>Purchasing</b> — 20 entities · <code>ocpf_purchasing</code></summary>
+<summary><b>Purchasing</b> — 21 entities · <code>ocpf_purchasing</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -235,11 +255,12 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfPurchaseBlanketOrderLines](#ocpfpurchaseblanketorderlines) | Purchase Line | 90907 | ✏️ |
 | [ocpfPurchaseLineDiscounts](#ocpfpurchaselinediscounts) 🆕 | Purchase Line Discount | 90908 | ✏️ |
 | [ocpfVendorInvoiceDiscounts](#ocpfvendorinvoicediscounts) 🆕 | Vendor Invoice Disc. | 90909 | ✏️ |
+| [ocpfPurchasesPayablesSetup](#ocpfpurchasespayablessetup) 🆕 | Purchases & Payables Setup | 91010 | ✏️ |
 
 </details>
 
 <details>
-<summary><b>Projects & Assets</b> — 14 entities · <code>ocpf_projectsAndAssets</code></summary>
+<summary><b>Projects & Assets</b> — 25 entities · <code>ocpf_projectsAndAssets</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -257,11 +278,22 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfGeneralJournalLines](#ocpfgeneraljournallines) | Gen. Journal Line | 90921 | ✏️ |
 | [ocpfPriceListHeaders](#ocpfpricelistheaders) | Price List Header | 90922 | ✏️ |
 | [ocpfPriceListLines](#ocpfpricelistlines) | Price List Line | 90923 | ✏️ |
+| [ocpfProjectsSetup](#ocpfprojectssetup) 🆕 | Jobs Setup | 91011 | ✏️ |
+| [ocpfFaSetup](#ocpffasetup) 🆕 | FA Setup | 91012 | ✏️ |
+| [ocpfTimeSheetHeaders](#ocpftimesheetheaders) 🆕 | Time Sheet Header | 91013 | 👁 |
+| [ocpfTimeSheetLines](#ocpftimesheetlines) 🆕 | Time Sheet Line | 91014 | 👁 |
+| [ocpfTimeSheetDetails](#ocpftimesheetdetails) 🆕 | Time Sheet Detail | 91015 | 👁 |
+| [ocpfTimeSheetCommentLines](#ocpftimesheetcommentlines) 🆕 | Time Sheet Comment Line | 91016 | ✏️ |
+| [ocpfTimeSheetPostingEntries](#ocpftimesheetpostingentries) 🆕 | Time Sheet Posting Entry | 91017 | 👁 |
+| [ocpfTimeSheetHeaderArchives](#ocpftimesheetheaderarchives) 🆕 | Time Sheet Header Archive | 91018 | 👁 |
+| [ocpfTimeSheetLineArchives](#ocpftimesheetlinearchives) 🆕 | Time Sheet Line Archive | 91019 | 👁 |
+| [ocpfTimeSheetDetailArchives](#ocpftimesheetdetailarchives) 🆕 | Time Sheet Detail Archive | 91020 | 👁 |
+| [ocpfTimeSheetCmtLineArchives](#ocpftimesheetcmtlinearchives) 🆕 | Time Sheet Cmt. Line Archive | 91021 | 👁 |
 
 </details>
 
 <details>
-<summary><b>System & Setup</b> — 9 entities · <code>ocpf_systemAndSetup</code></summary>
+<summary><b>System & Setup</b> — 11 entities · <code>ocpf_systemAndSetup</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -274,6 +306,8 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfFinanceChargeMemoLines](#ocpffinancechargememolines) | Finance Charge Memo Line | 90936 | ✏️ |
 | [ocpfApprovalEntries](#ocpfapprovalentries) | Approval Entry | 90937 | 👁 |
 | [ocpfWorkflowStepInstances](#ocpfworkflowstepinstances) | Workflow Step Instance | 90938 | 👁 |
+| [ocpfWarehouseSetup](#ocpfwarehousesetup) 🆕 | Warehouse Setup | 91022 | ✏️ |
+| [ocpfReminderFinChargeEntries](#ocpfreminderfinchargeentries) 🆕 | Reminder/Fin. Charge Entry | 91023 | 👁 |
 
 </details>
 
@@ -374,7 +408,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_coreFinancial`  
-**Pages:** 25 (17 editable, 8 read-only)  
+**Pages:** 26 (18 editable, 8 read-only)  
 
 ### ocpfChartOfAccounts
 
@@ -1720,12 +1754,41 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfDisputeStatuses
+
+**Description:** Dispute Statuses — codes that record why a customer disputes an open entry; the Dispute Status field on customer ledger entries and posted sales invoices refers to them.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Dispute Status |
+| Page ID | 91004 |
+| Page Name | `ocpfDisputeStatuses` |
+| Entity Set Name | `ocpfDisputeStatuses` |
+| API Group | `ocpf_coreFinancial` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 4 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `overwriteOnHold` | Overwrite on hold | Overwrite on hold | ✅ |
+
+> The `disputeStatus` field on [ocpfCustLedgerEntries](#ocpfcustledgerentries) and [ocpfPostedSalesInvoices](#ocpfpostedsalesinvoices) holds one of these codes.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## Master Data
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_masterData`  
-**Pages:** 31 (26 editable, 5 read-only)  
+**Pages:** 35 (30 editable, 5 read-only)  
 
 ### ocpfBankAccounts
 
@@ -3991,12 +4054,213 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfInventorySetup
+
+**Description:** Inventory Setup — company-wide settings for inventory: costing and cost adjustment, location and variant rules, warehouse handling times, and number series for items, transfers, inventory documents and physical inventory orders. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Inventory Setup |
+| Page ID | 91005 |
+| Page Name | `ocpfInventorySetup` |
+| Entity Set Name | `ocpfInventorySetup` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 55 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `automaticCostPosting` | Automatic Cost Posting | Automatic Cost Posting | ✅ |
+| 4 | `locationMandatory` | Location Mandatory | Location Mandatory | ✅ |
+| 5 | `itemNos` | Item Nos. | Item Nos. | ✅ |
+| 6 | `automaticCostAdjustment` | Automatic Cost Adjustment | Automatic Cost Adjustment | ✅ |
+| 7 | `costAdjustmentLogging` | Cost Adjustment Logging | Cost Adjustment Logging | ✅ |
+| 8 | `currentDemandForecast` | Current Demand Forecast | Current Demand Forecast | ✅ |
+| 9 | `useForecastOnVariants` | Use Forecast on Variants | Use forecast on variants | ✅ |
+| 10 | `useForecastOnLocations` | Use Forecast on Locations | Use forecast on locations | ✅ |
+| 11 | `combinedMpsMrpCalculation` | Combined MPS/MRP Calculation | Combined MPS/MRP Calculation | ✅ |
+| 12 | `preventNegativeInventory` | Prevent Negative Inventory | Prevent Negative Inventory | ✅ |
+| 13 | `defaultDampenerPct` | Default Dampener % | Default Dampener % | ✅ |
+| 14 | `defaultSafetyLeadTime` | Default Safety Lead Time | Default Safety Lead Time | ✅ |
+| 15 | `blankOverflowLevel` | Blank Overflow Level | Blank Overflow Level | ✅ |
+| 16 | `defaultDampenerPeriod` | Default Dampener Period | Default Dampener Period | ✅ |
+| 17 | `variantMandatoryIfExists` | Variant Mandatory if Exists | Variant Mandatory if Exists | ✅ |
+| 18 | `skipPromptToCreateItem` | Skip Prompt to Create Item | Skip Prompt to Create Item | ✅ |
+| 19 | `copyItemDescrToEntries` | Copy Item Descr. to Entries | Copy Item Descr. to Entries | ✅ |
+| 20 | `allowInventoryAdjustment` | Allow Inventory Adjustment | Allow Inventory Adjustment | ✅ |
+| 21 | `invtCostJnlTemplateName` | Invt. Cost Jnl. Template Name | Invt. Cost Jnl. Template Name | ✅ |
+| 22 | `invtCostJnlBatchName` | Invt. Cost Jnl. Batch Name | Jnl. Batch Name Cost Posting | ✅ |
+| 23 | `transferOrderNos` | Transfer Order Nos. | Transfer Order Nos. | ✅ |
+| 24 | `postedTransferShptNos` | Posted Transfer Shpt. Nos. | Posted Transfer Shpt. Nos. | ✅ |
+| 25 | `postedTransferRcptNos` | Posted Transfer Rcpt. Nos. | Posted Transfer Rcpt. Nos. | ✅ |
+| 26 | `copyCommentsOrderToShpt` | Copy Comments Order to Shpt. | Copy Comments Order to Shpt. | ✅ |
+| 27 | `copyCommentsOrderToRcpt` | Copy Comments Order to Rcpt. | Copy Comments Order to Rcpt. | ✅ |
+| 28 | `nonstockItemNos` | Nonstock Item Nos. | Catalog Item Nos. | ✅ |
+| 29 | `outboundWhseHandlingTime` | Outbound Whse. Handling Time | Outbound Whse. Handling Time | ✅ |
+| 30 | `inboundWhseHandlingTime` | Inbound Whse. Handling Time | Inbound Whse. Handling Time | ✅ |
+| 31 | `expectedCostPostingToGL` | Expected Cost Posting to G/L | Expected Cost Posting to G/L | ✅ |
+| 32 | `defaultCostingMethod` | Default Costing Method | Default Costing Method | ✅ |
+| 33 | `averageCostCalcType` | Average Cost Calc. Type | Average Cost Calc. Type | ✅ |
+| 34 | `averageCostPeriod` | Average Cost Period | Average Cost Period | ✅ |
+| 35 | `allowInvtDocReservation` | Allow Invt. Doc. Reservation | Allow Invt. Doc. Reservation | ✅ |
+| 36 | `invtReceiptNos` | Invt. Receipt Nos. | Invt. Receipt Nos. | ✅ |
+| 37 | `postedInvtReceiptNos` | Posted Invt. Receipt Nos. | Posted Invt. Receipt Nos. | ✅ |
+| 38 | `invtShipmentNos` | Invt. Shipment Nos. | Invt. Shipment Nos. | ✅ |
+| 39 | `postedInvtShipmentNos` | Posted Invt. Shipment Nos. | Posted Invt. Shipment Nos. | ✅ |
+| 40 | `copyCommentsToInvtDoc` | Copy Comments to Invt. Doc. | Copy Comments to Invt. Doc. | ✅ |
+| 41 | `directTransferPosting` | Direct Transfer Posting | Direct Transfer Posting | ✅ |
+| 42 | `postedDirectTransNos` | Posted Direct Trans. Nos. | Posted Direct Trans. Nos. | ✅ |
+| 43 | `packageNos` | Package Nos. | Package Nos. | ✅ |
+| 44 | `physInvtOrderNos` | Phys. Invt. Order Nos. | Phys. Invt. Order Nos. | ✅ |
+| 45 | `postedPhysInvtOrderNos` | Posted Phys. Invt. Order Nos. | Posted Phys. Invt. Order Nos. | ✅ |
+| 46 | `packageCaption` | Package Caption | Package Caption | ✅ |
+| 47 | `itemGroupDimensionCode` | Item Group Dimension Code | Item Group Dimension Code | ✅ |
+| 48 | `inventoryPutAwayNos` | Inventory Put-away Nos. | Inventory Put-away Nos. | ✅ |
+| 49 | `inventoryPickNos` | Inventory Pick Nos. | Inventory Pick Nos. | ✅ |
+| 50 | `postedInvtPutAwayNos` | Posted Invt. Put-away Nos. | Posted Invt. Put-away Nos. | ✅ |
+| 51 | `postedInvtPickNos` | Posted Invt. Pick Nos. | Posted Invt. Pick Nos. | ✅ |
+| 52 | `inventoryMovementNos` | Inventory Movement Nos. | Inventory Movement Nos. | ✅ |
+| 53 | `registeredInvtMovementNos` | Registered Invt. Movement Nos. | Registered Invt. Movement Nos. | ✅ |
+| 54 | `internalMovementNos` | Internal Movement Nos. | Internal Movement Nos. | ✅ |
+| 55 | `disableCostAdjmtSignals` | Disable Cost Adjmt. Signals | Disable cost adjustment signals logging | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfResourcesSetup
+
+**Description:** Resources Setup — company-wide settings for resources and time sheets: resource number series, time sheet number series, the time sheet first weekday, approval by project manager, and the submission policy. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Resources Setup |
+| Page ID | 91006 |
+| Page Name | `ocpfResourcesSetup` |
+| Entity Set Name | `ocpfResourcesSetup` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 8 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `resourceNos` | Resource Nos. | Resource Nos. | ✅ |
+| 4 | `timeSheetNos` | Time Sheet Nos. | Time Sheet Nos. | ✅ |
+| 5 | `timeSheetFirstWeekday` | Time Sheet First Weekday | Time Sheet First Weekday | ✅ |
+| 6 | `timeSheetByJobApproval` | Time Sheet by Job Approval | Time Sheet by Project Approval | ✅ |
+| 7 | `timeSheetSubmissionPolicy` | Time Sheet Submission Policy | Time Sheet Submission Policy | ✅ |
+| 8 | `inclTimeSheetDateInJnl` | Incl. Time Sheet Date in Jnl. | Include Time Sheet Date in Project Journal Line | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfHumanResourcesSetup
+
+**Description:** Human Resources Setup — company-wide settings for employees: employee number series, base unit of measure, automatic resource creation for new employees, and multiple employee posting groups. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Human Resources Setup |
+| Page ID | 91007 |
+| Page Name | `ocpfHumanResourcesSetup` |
+| Entity Set Name | `ocpfHumanResourcesSetup` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 7 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `employeeNos` | Employee Nos. | Employee Nos. | ✅ |
+| 4 | `baseUnitOfMeasure` | Base Unit of Measure | Base Unit of Measure | ✅ |
+| 5 | `automaticallyCreateResource` | Automatically Create Resource | Automatically Create Resource | ✅ |
+| 6 | `allowMultiplePostingGroups` | Allow Multiple Posting Groups | Allow Multiple Posting Groups | ✅ |
+| 7 | `checkMultiplePostingGroups` | Check Multiple Posting Groups | Check Multiple Posting Groups | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfMarketingSetup
+
+**Description:** Marketing Setup — company-wide settings for contacts and relationship management: contact, campaign, segment, task and opportunity number series, business relation codes, inherited and default values for new contacts, attachment storage, and duplicate search. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Marketing Setup |
+| Page ID | 91008 |
+| Page Name | `ocpfMarketingSetup` |
+| Entity Set Name | `ocpfMarketingSetup` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 37 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `contactNos` | Contact Nos. | Contact Nos. | ✅ |
+| 4 | `campaignNos` | Campaign Nos. | Campaign Nos. | ✅ |
+| 5 | `segmentNos` | Segment Nos. | Segment Nos. | ✅ |
+| 6 | `toDoNos` | To-do Nos. | Task Nos. | ✅ |
+| 7 | `opportunityNos` | Opportunity Nos. | Opportunity Nos. | ✅ |
+| 8 | `busRelCodeForCustomers` | Bus. Rel. Code for Customers | Bus. Rel. Code for Customers | ✅ |
+| 9 | `busRelCodeForVendors` | Bus. Rel. Code for Vendors | Bus. Rel. Code for Vendors | ✅ |
+| 10 | `busRelCodeForBankAccs` | Bus. Rel. Code for Bank Accs. | Bus. Rel. Code for Bank Accs. | ✅ |
+| 11 | `busRelCodeForEmployees` | Bus. Rel. Code for Employees | Bus. Rel. Code for Employees | ✅ |
+| 12 | `inheritSalespersonCode` | Inherit Salesperson Code | Inherit Salesperson Code | ✅ |
+| 13 | `inheritTerritoryCode` | Inherit Territory Code | Inherit Territory Code | ✅ |
+| 14 | `inheritCountryRegionCode` | Inherit Country/Region Code | Inherit Country/Region Code | ✅ |
+| 15 | `inheritLanguageCode` | Inherit Language Code | Inherit Language Code | ✅ |
+| 16 | `inheritAddressDetails` | Inherit Address Details | Inherit Address Details | ✅ |
+| 17 | `inheritCommunicationDetails` | Inherit Communication Details | Inherit Communication Details | ✅ |
+| 18 | `defaultSalespersonCode` | Default Salesperson Code | Default Salesperson Code | ✅ |
+| 19 | `defaultTerritoryCode` | Default Territory Code | Default Territory Code | ✅ |
+| 20 | `defaultCountryRegionCode` | Default Country/Region Code | Default Country/Region Code | ✅ |
+| 21 | `defaultLanguageCode` | Default Language Code | Default Language Code | ✅ |
+| 22 | `defaultFormatRegion` | Default Format Region | Default Format Region | ✅ |
+| 23 | `defaultSalesCycleCode` | Default Sales Cycle Code | Default Sales Cycle Code | ✅ |
+| 24 | `attachmentStorageType` | Attachment Storage Type | Attachment Storage Type | ✅ |
+| 25 | `attachmentStorageLocation` | Attachment Storage Location | Attachment Storage Location | ✅ |
+| 26 | `autosearchForDuplicates` | Autosearch for Duplicates | Autosearch for Duplicates | ✅ |
+| 27 | `searchHitPct` | Search Hit % | Search Hit % | ✅ |
+| 28 | `maintainDuplSearchStrings` | Maintain Dupl. Search Strings | Maintain Dupl. Search Strings | ✅ |
+| 29 | `mergefieldLanguageId` | Mergefield Language ID | Mergefield Language ID | ✅ |
+| 30 | `defCompanySalutationCode` | Def. Company Salutation Code | Def. Company Salutation Code | ✅ |
+| 31 | `defaultPersonSalutationCode` | Default Person Salutation Code | Default Person Salutation Code | ✅ |
+| 32 | `defaultCorrespondenceType` | Default Correspondence Type | Default Correspondence Type | ✅ |
+| 33 | `defaultToDoDateCalculation` | Default To-do Date Calculation | Default Task Date Calculation | ✅ |
+| 34 | `webhookRunNotificationAs` | WebHook Run Notification As | WebHook Run Notification As | ✅ |
+| 35 | `custTemplateCompanyCode` | Cust. Template Company Code | Cust. Template Company Code | ✅ |
+| 36 | `custTemplatePersonCode` | Cust. Template Person Code | Cust. Template Person Code | ✅ |
+| 37 | `inheritFormatRegion` | Inherit Format Region | Inherit Format Region | ✅ |
+
+> **Not exposed:** `Exchange Account Password Key` and `Exchange Tenant Id Key`. They point to secrets in isolated storage and are deliberately left out of the API.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## Sales
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_sales`  
-**Pages:** 20 (12 editable, 8 read-only)  
+**Pages:** 21 (13 editable, 8 read-only)  
 
 ### ocpfSalesQuotes
 
@@ -7204,12 +7468,126 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfSalesReceivablesSetup
+
+**Description:** Sales & Receivables Setup — company-wide settings for sales: document number series, posting and invoicing rules, credit warnings, archiving, and default values for sales documents. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Sales & Receivables Setup |
+| Page ID | 91009 |
+| Page Name | `ocpfSalesReceivablesSetup` |
+| Entity Set Name | `ocpfSalesReceivablesSetup` |
+| API Group | `ocpf_sales` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 91 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `discountPosting` | Discount Posting | Discount Posting | ✅ |
+| 4 | `creditWarnings` | Credit Warnings | Credit Warnings | ✅ |
+| 5 | `stockoutWarning` | Stockout Warning | Stockout Warning | ✅ |
+| 6 | `shipmentOnInvoice` | Shipment on Invoice | Shipment on Invoice | ✅ |
+| 7 | `invoiceRounding` | Invoice Rounding | Invoice Rounding | ✅ |
+| 8 | `extDocNoMandatory` | Ext. Doc. No. Mandatory | Ext. Doc. No. Mandatory | ✅ |
+| 9 | `customerNos` | Customer Nos. | Customer Nos. | ✅ |
+| 10 | `quoteNos` | Quote Nos. | Quote Nos. | ✅ |
+| 11 | `orderNos` | Order Nos. | Order Nos. | ✅ |
+| 12 | `invoiceNos` | Invoice Nos. | Invoice Nos. | ✅ |
+| 13 | `postedInvoiceNos` | Posted Invoice Nos. | Posted Invoice Nos. | ✅ |
+| 14 | `creditMemoNos` | Credit Memo Nos. | Credit Memo Nos. | ✅ |
+| 15 | `postedCreditMemoNos` | Posted Credit Memo Nos. | Posted Credit Memo Nos. | ✅ |
+| 16 | `postedShipmentNos` | Posted Shipment Nos. | Posted Shipment Nos. | ✅ |
+| 17 | `reminderNos` | Reminder Nos. | Reminder Nos. | ✅ |
+| 18 | `issuedReminderNos` | Issued Reminder Nos. | Issued Reminder Nos. | ✅ |
+| 19 | `finChrgMemoNos` | Fin. Chrg. Memo Nos. | Fin. Chrg. Memo Nos. | ✅ |
+| 20 | `issuedFinChrgMNos` | Issued Fin. Chrg. M. Nos. | Issued Fin. Chrg. M. Nos. | ✅ |
+| 21 | `postedPrepmtInvNos` | Posted Prepmt. Inv. Nos. | Posted Prepmt. Inv. Nos. | ✅ |
+| 22 | `postedPrepmtCrMemoNos` | Posted Prepmt. Cr. Memo Nos. | Posted Prepmt. Cr. Memo Nos. | ✅ |
+| 23 | `blanketOrderNos` | Blanket Order Nos. | Blanket Order Nos. | ✅ |
+| 24 | `calcInvDiscount` | Calc. Inv. Discount | Calc. Inv. Discount | ✅ |
+| 25 | `applnBetweenCurrencies` | Appln. between Currencies | Appln. between Currencies | ✅ |
+| 26 | `copyCommentsBlanketToOrder` | Copy Comments Blanket to Order | Copy Comments Blanket to Order | ✅ |
+| 27 | `copyCommentsOrderToInvoice` | Copy Comments Order to Invoice | Copy Comments Order to Invoice | ✅ |
+| 28 | `copyCommentsOrderToShpt` | Copy Comments Order to Shpt. | Copy Comments Order to Shpt. | ✅ |
+| 29 | `allowVatDifference` | Allow VAT Difference | Allow VAT Difference | ✅ |
+| 30 | `calcInvDiscPerVatId` | Calc. Inv. Disc. per VAT ID | Calc. Inv. Disc. per VAT ID | ✅ |
+| 31 | `logoPositionOnDocuments` | Logo Position on Documents | Logo Position on Documents | ✅ |
+| 32 | `checkPrepmtWhenPosting` | Check Prepmt. when Posting | Check Prepmt. when Posting | ✅ |
+| 33 | `prepmtAutoUpdateFrequency` | Prepmt. Auto Update Frequency | Prepmt. Auto Update Frequency | ✅ |
+| 34 | `defaultPostingDate` | Default Posting Date | Default Posting Date | ✅ |
+| 35 | `defaultQuantityToShip` | Default Quantity to Ship | Default Quantity to Ship | ✅ |
+| 36 | `postWithJobQueue` | Post with Job Queue | Post with Job Queue | ✅ |
+| 37 | `jobQueueCategoryCode` | Job Queue Category Code | Job Queue Category Code | ✅ |
+| 38 | `jobQueuePriorityForPost` | Job Queue Priority for Post | Job Queue Priority for Post | ✅ |
+| 39 | `postPrintWithJobQueue` | Post & Print with Job Queue | Post & Print with Job Queue | ✅ |
+| 40 | `jobQPrioForPostPrint` | Job Q. Prio. for Post & Print | Job Q. Prio. for Post & Print | ✅ |
+| 41 | `notifyOnSuccess` | Notify On Success | Notify On Success | ✅ |
+| 42 | `vatBusPostingGrPrice` | VAT Bus. Posting Gr. (Price) | VAT Bus. Posting Gr. (Price) | ✅ |
+| 43 | `directDebitMandateNos` | Direct Debit Mandate Nos. | Direct Debit Mandate Nos. | ✅ |
+| 44 | `allowDocumentDeletionBefore` | Allow Document Deletion Before | Allow Document Deletion Before | ✅ |
+| 45 | `reportOutputType` | Report Output Type | Report Output Type | ✅ |
+| 46 | `documentDefaultLineType` | Document Default Line Type | Document Default Line Type | ✅ |
+| 47 | `defaultItemQuantity` | Default Item Quantity | Default Item Quantity | ✅ |
+| 48 | `createItemFromDescription` | Create Item from Description | Create Item from Description | ✅ |
+| 49 | `archiveQuotes` | Archive Quotes | Archive Quotes | ✅ |
+| 50 | `archiveOrders` | Archive Orders | Archive Orders | ✅ |
+| 51 | `archiveBlanketOrders` | Archive Blanket Orders | Archive Blanket Orders | ✅ |
+| 52 | `archiveReturnOrders` | Archive Return Orders | Archive Return Orders | ✅ |
+| 53 | `defaultGLAccountQuantity` | Default G/L Account Quantity | Default G/L Account Quantity | ✅ |
+| 54 | `copyCustomerNameToEntries` | Copy Customer Name to Entries | Copy Customer Name to Entries | ✅ |
+| 55 | `ignoreUpdatedAddresses` | Ignore Updated Addresses | Ignore Updated Addresses | ✅ |
+| 56 | `skipManualReservation` | Skip Manual Reservation | Skip Manual Reservation | ✅ |
+| 57 | `disableSearchByName` | Disable Search by Name | Disable Search by Name | ✅ |
+| 58 | `allowMultiplePostingGroups` | Allow Multiple Posting Groups | Allow Multiple Posting Groups | ✅ |
+| 59 | `checkMultiplePostingGroups` | Check Multiple Posting Groups | Check Multiple Posting Groups | ✅ |
+| 60 | `quoteValidityCalculation` | Quote Validity Calculation | Quote Validity Calculation | ✅ |
+| 61 | `sInvoiceTemplateName` | S. Invoice Template Name | Sales Invoice Journal Template | ✅ |
+| 62 | `sCrMemoTemplateName` | S. Cr. Memo Template Name | Sales Cr. Memo Journal Template | ✅ |
+| 63 | `sPrepInvTemplateName` | S. Prep. Inv. Template Name | Sales Prep. Invoice Template Name | ✅ |
+| 64 | `sPrepCrMemoTemplateName` | S. Prep. Cr.Memo Template Name | Sales Prep. Cr. Memo Template Name | ✅ |
+| 65 | `icSalesInvoiceTemplateName` | IC Sales Invoice Template Name | IC Sales Invoice Template Name | ✅ |
+| 66 | `icSalesCrMemoTemplName` | IC Sales Cr. Memo Templ. Name | IC Sales Cr. Memo Template Name | ✅ |
+| 67 | `finChargeJnlTemplateName` | Fin. Charge Jnl. Template Name | Finance Charge Journal Template Name | ✅ |
+| 68 | `reminderJournalTemplateName` | Reminder Journal Template Name | Reminder Journal Template Name | ✅ |
+| 69 | `reminderJournalBatchName` | Reminder Journal Batch Name | Reminder Journal Batch Name | ✅ |
+| 70 | `copyLineDescrToGLEntry` | Copy Line Descr. to G/L Entry | Copy Line Descr. to G/L Entry | ✅ |
+| 71 | `finChargeJnlBatchName` | Fin. Charge Jnl. Batch Name | Finance Charge Journal Batch Name | ✅ |
+| 72 | `canceledIssuedReminderNos` | Canceled Issued Reminder Nos. | Canceled Issued Reminder Nos. | ✅ |
+| 73 | `cancIssFinChMemNos` | Canc. Iss. Fin. Ch. Mem. Nos. | Canceled Issued Fin. Charge Memo Nos. | ✅ |
+| 74 | `writeInProductType` | Write-in Product Type | Write-in Product Type | ✅ |
+| 75 | `writeInProductNo` | Write-in Product No. | Write-in Product No. | ✅ |
+| 76 | `autoPostNonInvtViaWhse` | Auto Post Non-Invt. via Whse. | Auto Post Non-Invt. via Whse. | ✅ |
+| 77 | `postedReturnReceiptNos` | Posted Return Receipt Nos. | Posted Return Receipt Nos. | ✅ |
+| 78 | `copyCmtsRetOrdToRetRcpt` | Copy Cmts Ret.Ord. to Ret.Rcpt | Copy Cmts Ret.Ord. to Ret.Rcpt | ✅ |
+| 79 | `copyCmtsRetOrdToCrMemo` | Copy Cmts Ret.Ord. to Cr. Memo | Copy Cmts Ret.Ord. to Cr. Memo | ✅ |
+| 80 | `returnOrderNos` | Return Order Nos. | Return Order Nos. | ✅ |
+| 81 | `returnReceiptOnCreditMemo` | Return Receipt on Credit Memo | Return Receipt on Credit Memo | ✅ |
+| 82 | `exactCostReversingMandatory` | Exact Cost Reversing Mandatory | Exact Cost Reversing Mandatory | ✅ |
+| 83 | `priceCalculationMethod` | Price Calculation Method | Price Calculation Method | ✅ |
+| 84 | `priceListNos` | Price List Nos. | Price List Nos. | ✅ |
+| 85 | `allowEditingActivePrice` | Allow Editing Active Price | Allow Editing Active Price | ✅ |
+| 86 | `defaultPriceListCode` | Default Price List Code | Default Price List Code | ✅ |
+| 87 | `useCustomizedLookup` | Use Customized Lookup | Use Your Custom Lookup | ✅ |
+| 88 | `customerGroupDimensionCode` | Customer Group Dimension Code | Customer Group Dimension Code | ✅ |
+| 89 | `salespersonDimensionCode` | Salesperson Dimension Code | Salesperson Dimension Code | ✅ |
+| 90 | `freightGLAccNo` | Freight G/L Acc. No. | Freight G/L Account No. | ✅ |
+| 91 | `linkDocDateToPostingDate` | Link Doc. Date To Posting Date | Link Doc. Date to Posting Date | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## Purchasing
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_purchasing`  
-**Pages:** 20 (12 editable, 8 read-only)  
+**Pages:** 21 (13 editable, 8 read-only)  
 
 ### ocpfPurchaseOrders
 
@@ -10377,12 +10755,104 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfPurchasesPayablesSetup
+
+**Description:** Purchases & Payables Setup — company-wide settings for purchasing: document number series, posting and invoicing rules, archiving, and default values for purchase documents. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Purchases & Payables Setup |
+| Page ID | 91010 |
+| Page Name | `ocpfPurchasesPayablesSetup` |
+| Entity Set Name | `ocpfPurchasesPayablesSetup` |
+| API Group | `ocpf_purchasing` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 69 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `discountPosting` | Discount Posting | Discount Posting | ✅ |
+| 4 | `receiptOnInvoice` | Receipt on Invoice | Receipt on Invoice | ✅ |
+| 5 | `invoiceRounding` | Invoice Rounding | Invoice Rounding | ✅ |
+| 6 | `extDocNoMandatory` | Ext. Doc. No. Mandatory | Ext. Doc. No. Mandatory | ✅ |
+| 7 | `vendorNos` | Vendor Nos. | Vendor Nos. | ✅ |
+| 8 | `quoteNos` | Quote Nos. | Quote Nos. | ✅ |
+| 9 | `orderNos` | Order Nos. | Order Nos. | ✅ |
+| 10 | `invoiceNos` | Invoice Nos. | Invoice Nos. | ✅ |
+| 11 | `postedInvoiceNos` | Posted Invoice Nos. | Posted Invoice Nos. | ✅ |
+| 12 | `creditMemoNos` | Credit Memo Nos. | Credit Memo Nos. | ✅ |
+| 13 | `postedCreditMemoNos` | Posted Credit Memo Nos. | Posted Credit Memo Nos. | ✅ |
+| 14 | `postedReceiptNos` | Posted Receipt Nos. | Posted Receipt Nos. | ✅ |
+| 15 | `blanketOrderNos` | Blanket Order Nos. | Blanket Order Nos. | ✅ |
+| 16 | `calcInvDiscount` | Calc. Inv. Discount | Calc. Inv. Discount | ✅ |
+| 17 | `applnBetweenCurrencies` | Appln. between Currencies | Appln. between Currencies | ✅ |
+| 18 | `copyCommentsBlanketToOrder` | Copy Comments Blanket to Order | Copy Comments Blanket to Order | ✅ |
+| 19 | `copyCommentsOrderToInvoice` | Copy Comments Order to Invoice | Copy Comments Order to Invoice | ✅ |
+| 20 | `copyCommentsOrderToReceipt` | Copy Comments Order to Receipt | Copy Comments Order to Receipt | ✅ |
+| 21 | `allowVatDifference` | Allow VAT Difference | Allow VAT Difference | ✅ |
+| 22 | `calcInvDiscPerVatId` | Calc. Inv. Disc. per VAT ID | Calc. Inv. Disc. per VAT ID | ✅ |
+| 23 | `postedPrepmtInvNos` | Posted Prepmt. Inv. Nos. | Posted Prepmt. Inv. Nos. | ✅ |
+| 24 | `postedPrepmtCrMemoNos` | Posted Prepmt. Cr. Memo Nos. | Posted Prepmt. Cr. Memo Nos. | ✅ |
+| 25 | `checkPrepmtWhenPosting` | Check Prepmt. when Posting | Check Prepmt. when Posting | ✅ |
+| 26 | `prepmtAutoUpdateFrequency` | Prepmt. Auto Update Frequency | Prepmt. Auto Update Frequency | ✅ |
+| 27 | `defaultPostingDate` | Default Posting Date | Default Posting Date | ✅ |
+| 28 | `defaultQtyToReceive` | Default Qty. to Receive | Default Qty. to Receive | ✅ |
+| 29 | `postWithJobQueue` | Post with Job Queue | Post with Job Queue | ✅ |
+| 30 | `jobQueueCategoryCode` | Job Queue Category Code | Job Queue Category Code | ✅ |
+| 31 | `jobQueuePriorityForPost` | Job Queue Priority for Post | Job Queue Priority for Post | ✅ |
+| 32 | `postPrintWithJobQueue` | Post & Print with Job Queue | Post & Print with Job Queue | ✅ |
+| 33 | `jobQPrioForPostPrint` | Job Q. Prio. for Post & Print | Job Q. Prio. for Post & Print | ✅ |
+| 34 | `notifyOnSuccess` | Notify On Success | Notify On Success | ✅ |
+| 35 | `allowDocumentDeletionBefore` | Allow Document Deletion Before | Allow Document Deletion Before | ✅ |
+| 36 | `reportOutputType` | Report Output Type | Report Output Type | ✅ |
+| 37 | `documentDefaultLineType` | Document Default Line Type | Document Default Line Type | ✅ |
+| 38 | `defaultGLAccountQuantity` | Default G/L Account Quantity | Default G/L Account Quantity | ✅ |
+| 39 | `archiveQuotes` | Archive Quotes | Archive Quotes | ✅ |
+| 40 | `archiveOrders` | Archive Orders | Archive Orders | ✅ |
+| 41 | `archiveBlanketOrders` | Archive Blanket Orders | Archive Blanket Orders | ✅ |
+| 42 | `archiveReturnOrders` | Archive Return Orders | Archive Return Orders | ✅ |
+| 43 | `ignoreUpdatedAddresses` | Ignore Updated Addresses | Ignore Updated Addresses | ✅ |
+| 44 | `copyVendorNameToEntries` | Copy Vendor Name to Entries | Copy Vendor Name to Entries | ✅ |
+| 45 | `copyInvNoToPmtRef` | Copy Inv. No. To Pmt. Ref. | Copy Invoice No. To Payment Reference | ✅ |
+| 46 | `disableSearchByName` | Disable Search by Name | Disable Search by Name | ✅ |
+| 47 | `allowMultiplePostingGroups` | Allow Multiple Posting Groups | Allow Multiple Posting Groups | ✅ |
+| 48 | `checkMultiplePostingGroups` | Check Multiple Posting Groups | Check Multiple Posting Groups | ✅ |
+| 49 | `pInvoiceTemplateName` | P. Invoice Template Name | Purch. Invoice Template Name | ✅ |
+| 50 | `pCrMemoTemplateName` | P. Cr. Memo Template Name | Purch. Cr. Memo Template Name | ✅ |
+| 51 | `pPrepInvTemplateName` | P. Prep. Inv. Template Name | P. Prep. Invoice Template Name | ✅ |
+| 52 | `pPrepCrMemoTemplateName` | P. Prep. Cr.Memo Template Name | Purch. Prep. Cr. Memo Template Name | ✅ |
+| 53 | `icPurchInvoiceTemplName` | IC Purch. Invoice Templ. Name | IC Jnl. Templ. Purch. Invoice | ✅ |
+| 54 | `icPurchCrMemoTemplName` | IC Purch. Cr. Memo Templ. Name | IC Jnl. Templ. Purch. Cr. Memo | ✅ |
+| 55 | `copyLineDescrToGLEntry` | Copy Line Descr. to G/L Entry | Copy Line Descr. to G/L Entry | ✅ |
+| 56 | `debitAccForNonItemLines` | Debit Acc. for Non-Item Lines | Debit Acc. for Non-Item Lines | ✅ |
+| 57 | `creditAccForNonItemLines` | Credit Acc. for Non-Item Lines | Credit Acc. for Non-Item Lines | ✅ |
+| 58 | `autoPostNonInvtViaWhse` | Auto Post Non-Invt. via Whse. | Auto Post Non-Invt. via Whse. | ✅ |
+| 59 | `postedReturnShptNos` | Posted Return Shpt. Nos. | Posted Return Shpt. Nos. | ✅ |
+| 60 | `copyCmtsRetOrdToRetShpt` | Copy Cmts Ret.Ord. to Ret.Shpt | Copy Cmts Ret.Ord. to Ret.Shpt | ✅ |
+| 61 | `copyCmtsRetOrdToCrMemo` | Copy Cmts Ret.Ord. to Cr. Memo | Copy Cmts Ret.Ord. to Cr. Memo | ✅ |
+| 62 | `returnOrderNos` | Return Order Nos. | Return Order Nos. | ✅ |
+| 63 | `returnShipmentOnCreditMemo` | Return Shipment on Credit Memo | Return Shipment on Credit Memo | ✅ |
+| 64 | `exactCostReversingMandatory` | Exact Cost Reversing Mandatory | Exact Cost Reversing Mandatory | ✅ |
+| 65 | `priceCalculationMethod` | Price Calculation Method | Price Calculation Method | ✅ |
+| 66 | `priceListNos` | Price List Nos. | Price List Nos. | ✅ |
+| 67 | `allowEditingActivePrice` | Allow Editing Active Price | Allow Editing Active Price | ✅ |
+| 68 | `defaultPriceListCode` | Default Price List Code | Default Price List Code | ✅ |
+| 69 | `linkDocDateToPostingDate` | Link Doc. Date To Posting Date | Link Doc. Date to Posting Date | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## Projects & Assets
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_projectsAndAssets`  
-**Pages:** 14 (1 editable, 13 read-only)  
+**Pages:** 25 (15 editable, 10 read-only)  
 
 ### ocpfProjects
 
@@ -11624,12 +12094,459 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfProjectsSetup
+
+**Description:** Projects Setup (BC table Jobs Setup) — company-wide settings for projects: project number series, default WIP method and posting group, usage link and billing defaults, archiving, and default price lists. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Jobs Setup |
+| Page ID | 91011 |
+| Page Name | `ocpfProjectsSetup` |
+| Entity Set Name | `ocpfProjectsSetup` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 17 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `jobNos` | Job Nos. | Project Nos. | ✅ |
+| 4 | `applyUsageLinkByDefault` | Apply Usage Link by Default | Apply Usage Link by Default | ✅ |
+| 5 | `defaultWipMethod` | Default WIP Method | Default WIP Method | ✅ |
+| 6 | `defaultJobPostingGroup` | Default Job Posting Group | Default Project Posting Group | ✅ |
+| 7 | `defaultWipPostingMethod` | Default WIP Posting Method | Default WIP Posting Method | ✅ |
+| 8 | `allowSchedContractLinesDef` | Allow Sched/Contract Lines Def | Allow Sched/Contract Lines Def | ✅ |
+| 9 | `documentNoIsJobNo` | Document No. Is Job No. | Document No. Is Project No. | ✅ |
+| 10 | `defaultTaskBillingMethod` | Default Task Billing Method | Default Task Billing Method | ✅ |
+| 11 | `logoPositionOnDocuments` | Logo Position on Documents | Logo Position on Documents | ✅ |
+| 12 | `jobWipNos` | Job WIP Nos. | Project WIP Nos. | ✅ |
+| 13 | `archiveJobs` | Archive Jobs | Archive Projects | ✅ |
+| 14 | `automaticUpdateJobItemCost` | Automatic Update Job Item Cost | Automatic Update Project Item Cost | ✅ |
+| 15 | `priceListNos` | Price List Nos. | Price List Nos. | ✅ |
+| 16 | `defaultSalesPriceListCode` | Default Sales Price List Code | Default Sales Price List Code | ✅ |
+| 17 | `defaultPurchPriceListCode` | Default Purch Price List Code | Default Purchase Price List Code | ✅ |
+
+> The Business Central table is still named *Jobs Setup* (table 315); the client calls it Projects Setup.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfFaSetup
+
+**Description:** Fixed Asset Setup — company-wide settings for fixed assets: default depreciation book, allowed posting dates, and fixed asset and insurance number series. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | FA Setup |
+| Page ID | 91012 |
+| Page Name | `ocpfFaSetup` |
+| Entity Set Name | `ocpfFaSetup` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 10 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `allowPostingToMainAssets` | Allow Posting to Main Assets | Allow Posting to Main Assets | ✅ |
+| 4 | `defaultDeprBook` | Default Depr. Book | Default Depr. Book | ✅ |
+| 5 | `allowFaPostingFrom` | Allow FA Posting From | Allow FA Posting From | ✅ |
+| 6 | `allowFaPostingTo` | Allow FA Posting To | Allow FA Posting To | ✅ |
+| 7 | `insuranceDeprBook` | Insurance Depr. Book | Insurance Depr. Book | ✅ |
+| 8 | `automaticInsurancePosting` | Automatic Insurance Posting | Automatic Insurance Posting | ✅ |
+| 9 | `fixedAssetNos` | Fixed Asset Nos. | Fixed Asset Nos. | ✅ |
+| 10 | `insuranceNos` | Insurance Nos. | Insurance Nos. | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetHeaders
+
+**Description:** Time Sheet Headers — one time sheet per resource and period, with its owner, approver, and quantity totals by status. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Header |
+| Page ID | 91013 |
+| Page Name | `ocpfTimeSheetHeaders` |
+| Entity Set Name | `ocpfTimeSheetHeaders` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Field Count | 29 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `startingDate` | Starting Date | Starting Date | — |
+| 4 | `endingDate` | Ending Date | Ending Date | — |
+| 5 | `resourceNo` | Resource No. | Resource No. | — |
+| 6 | `resourceName` | Resource Name | Resource Name | 🧮 computed |
+| 7 | `ownerUserId` | Owner User ID | Owner User ID | — |
+| 8 | `approverUserId` | Approver User ID | Approver User ID | — |
+| 9 | `description` | Description | Description | — |
+| 10 | `unitOfMeasure` | Unit of Measure | Unit of Measure | 🧮 computed |
+| 11 | `openExists` | Open Exists | Open Exists | 🧮 computed |
+| 12 | `submittedExists` | Submitted Exists | Submitted Exists | 🧮 computed |
+| 13 | `rejectedExists` | Rejected Exists | Rejected Exists | 🧮 computed |
+| 14 | `approvedExists` | Approved Exists | Approved Exists | 🧮 computed |
+| 15 | `postedExists` | Posted Exists | Posted Exists | 🧮 computed |
+| 16 | `linesExist` | Lines Exist | Lines Exist | 🧮 computed |
+| 17 | `quantity` | Quantity | Quantity | 🧮 computed |
+| 18 | `postedQuantity` | Posted Quantity | Posted Quantity | 🧮 computed |
+| 19 | `comment` | Comment | Comment | 🧮 computed |
+| 20 | `statusFilter` | Status Filter | Status Filter | 🔍 filter |
+| 21 | `jobNoFilter` | Job No. Filter | Project No. Filter | 🔍 filter |
+| 22 | `jobTaskNoFilter` | Job Task No. Filter | Project Task No. Filter | 🔍 filter |
+| 23 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 24 | `postedFilter` | Posted Filter | Posted Filter | 🔍 filter |
+| 25 | `typeFilter` | Type Filter | Type Filter | 🔍 filter |
+| 26 | `quantityOpen` | Quantity Open | Quantity Open | 🧮 computed |
+| 27 | `quantitySubmitted` | Quantity Submitted | Quantity Submitted | 🧮 computed |
+| 28 | `quantityApproved` | Quantity Approved | Quantity Approved | 🧮 computed |
+| 29 | `quantityRejected` | Quantity Rejected | Quantity Rejected | 🧮 computed |
+
+> **Read-only by design.** Business Central creates time sheets with its *Create Time Sheets* action and guards changes in its pages; the table itself would let an API client change the resource or period of a time sheet that already has approved lines. Create time sheets in BC; use this endpoint to read them, with their status flags and quantity totals.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetLines
+
+**Description:** Time Sheet Lines — the lines of a time sheet: what the time was spent on (resource, project task, absence, service order or assembly order), its work type, and its approval status. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Line |
+| Page ID | 91014 |
+| Page Name | `ocpfTimeSheetLines` |
+| Entity Set Name | `ocpfTimeSheetLines` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Field Count | 24 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `timeSheetNo` | Time Sheet No. | Time Sheet No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `timeSheetStartingDate` | Time Sheet Starting Date | Time Sheet Starting Date | — |
+| 5 | `type` | Type | Type | — |
+| 6 | `jobNo` | Job No. | Project No. | — |
+| 7 | `jobTaskNo` | Job Task No. | Project Task No. | — |
+| 8 | `causeOfAbsenceCode` | Cause of Absence Code | Cause of Absence Code | — |
+| 9 | `description` | Description | Description | — |
+| 10 | `workTypeCode` | Work Type Code | Work Type Code | — |
+| 11 | `approverId` | Approver ID | Approver ID | — |
+| 12 | `serviceOrderNo` | Service Order No. | Service Order No. | — |
+| 13 | `serviceOrderLineNo` | Service Order Line No. | Service Order Line No. | — |
+| 14 | `totalQuantity` | Total Quantity | Total Quantity | 🧮 computed |
+| 15 | `chargeable` | Chargeable | Chargeable | — |
+| 16 | `assemblyOrderNo` | Assembly Order No. | Assembly Order No. | — |
+| 17 | `assemblyOrderLineNo` | Assembly Order Line No. | Assembly Order Line No. | — |
+| 18 | `status` | Status | Status | — |
+| 19 | `approvedBy` | Approved By | Approved By | — |
+| 20 | `approvalDate` | Approval Date | Approval Date | — |
+| 21 | `posted` | Posted | Posted | — |
+| 22 | `comment` | Comment | Comment | 🧮 computed |
+| 23 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+| 24 | `jobId` | Job Id | Project Id | — |
+
+> **Read-only by design.** On the table only `type` and `description` check the line status; `jobNo`, `jobTaskNo`, `workTypeCode` and `chargeable` do not, and a change is copied to the line's details. Written directly, a submitted or approved line could be moved to another project, so lines are entered, submitted, approved and posted in BC.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetDetails
+
+**Description:** Time Sheet Details — the quantity recorded per day for each time sheet line; this is where the hours are stored. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Detail |
+| Page ID | 91015 |
+| Page Name | `ocpfTimeSheetDetails` |
+| Entity Set Name | `ocpfTimeSheetDetails` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Field Count | 20 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `timeSheetNo` | Time Sheet No. | Time Sheet No. | — |
+| 3 | `timeSheetLineNo` | Time Sheet Line No. | Time Sheet Line No. | — |
+| 4 | `date` | Date | Date | — |
+| 5 | `type` | Type | Type | — |
+| 6 | `resourceNo` | Resource No. | Resource No. | — |
+| 7 | `jobNo` | Job No. | Project No. | — |
+| 8 | `jobTaskNo` | Job Task No. | Project Task No. | — |
+| 9 | `causeOfAbsenceCode` | Cause of Absence Code | Cause of Absence Code | — |
+| 10 | `quantity` | Quantity | Quantity | — |
+| 11 | `postedQuantity` | Posted Quantity | Posted Quantity | — |
+| 12 | `assemblyOrderNo` | Assembly Order No. | Assembly Order No. | — |
+| 13 | `assemblyOrderLineNo` | Assembly Order Line No. | Assembly Order Line No. | — |
+| 14 | `status` | Status | Status | — |
+| 15 | `posted` | Posted | Posted | — |
+| 16 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+| 17 | `lastModifiedDatetime` | Last Modified DateTime | Last Modified DateTime | — |
+| 18 | `jobId` | Job Id | Project Id | — |
+| 19 | `serviceOrderNo` | Service Order No. | Service Order No. | — |
+| 20 | `serviceOrderLineNo` | Service Order Line No. | Service Order Line No. | — |
+
+> **Read-only by design.** This is where the hours per day are stored. BC posts a detail while `posted` is false, for `quantity` minus `postedQuantity`; both are plain fields on the table, so a direct write could post the same hours twice. Hours are entered in BC's time sheet pages.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetCommentLines
+
+**Description:** Time Sheet Comment Lines — comments on a time sheet or on one of its lines.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Comment Line |
+| Page ID | 91016 |
+| Page Name | `ocpfTimeSheetCommentLines` |
+| Entity Set Name | `ocpfTimeSheetCommentLines` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 7 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `timeSheetLineNo` | Time Sheet Line No. | Time Sheet Line No. | ✅ |
+| 4 | `lineNo` | Line No. | Line No. | ✅ |
+| 5 | `date` | Date | Date | ✅ |
+| 6 | `code` | Code | Code | ✅ |
+| 7 | `comment` | Comment | Comment | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetPostingEntries
+
+**Description:** Time Sheet Posting Entries — the log of approved time sheet quantities posted to resource, project and service ledgers. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Posting Entry |
+| Page ID | 91017 |
+| Page Name | `ocpfTimeSheetPostingEntries` |
+| Entity Set Name | `ocpfTimeSheetPostingEntries` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 9 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `entryNo` | Entry No. | Entry No. | — |
+| 3 | `timeSheetNo` | Time Sheet No. | Time Sheet No. | — |
+| 4 | `timeSheetLineNo` | Time Sheet Line No. | Time Sheet Line No. | — |
+| 5 | `timeSheetDate` | Time Sheet Date | Time Sheet Date | — |
+| 6 | `quantity` | Quantity | Quantity | — |
+| 7 | `documentNo` | Document No. | Document No. | — |
+| 8 | `postingDate` | Posting Date | Posting Date | — |
+| 9 | `description` | Description | Description | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetHeaderArchives
+
+**Description:** Time Sheet Header Archives — time sheets that were fully posted and moved to the archive. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Header Archive |
+| Page ID | 91018 |
+| Page Name | `ocpfTimeSheetHeaderArchives` |
+| Entity Set Name | `ocpfTimeSheetHeaderArchives` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 17 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `startingDate` | Starting Date | Starting Date | — |
+| 4 | `endingDate` | Ending Date | Ending Date | — |
+| 5 | `resourceNo` | Resource No. | Resource No. | — |
+| 6 | `ownerUserId` | Owner User ID | Owner User ID | — |
+| 7 | `approverUserId` | Approver User ID | Approver User ID | — |
+| 8 | `description` | Description | Description | — |
+| 9 | `unitOfMeasure` | Unit of Measure | Unit of Measure | 🧮 computed |
+| 10 | `quantity` | Quantity | Quantity | 🧮 computed |
+| 11 | `comment` | Comment | Comment | 🧮 computed |
+| 12 | `statusFilter` | Status Filter | Status Filter | 🔍 filter |
+| 13 | `jobNoFilter` | Job No. Filter | Project No. Filter | 🔍 filter |
+| 14 | `jobTaskNoFilter` | Job Task No. Filter | Project Task No. Filter | 🔍 filter |
+| 15 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 16 | `postedFilter` | Posted Filter | Posted Filter | 🔍 filter |
+| 17 | `typeFilter` | Type Filter | Type Filter | 🔍 filter |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetLineArchives
+
+**Description:** Time Sheet Line Archives — the lines of archived time sheets. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Line Archive |
+| Page ID | 91019 |
+| Page Name | `ocpfTimeSheetLineArchives` |
+| Entity Set Name | `ocpfTimeSheetLineArchives` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 22 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `timeSheetNo` | Time Sheet No. | Time Sheet No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `timeSheetStartingDate` | Time Sheet Starting Date | Time Sheet Starting Date | — |
+| 5 | `type` | Type | Type | — |
+| 6 | `jobNo` | Job No. | Project No. | — |
+| 7 | `jobTaskNo` | Job Task No. | Project Task No. | — |
+| 8 | `causeOfAbsenceCode` | Cause of Absence Code | Cause of Absence Code | — |
+| 9 | `description` | Description | Description | — |
+| 10 | `workTypeCode` | Work Type Code | Work Type Code | — |
+| 11 | `approverId` | Approver ID | Approver ID | — |
+| 12 | `serviceOrderNo` | Service Order No. | Service Order No. | — |
+| 13 | `totalQuantity` | Total Quantity | Total Quantity | 🧮 computed |
+| 14 | `chargeable` | Chargeable | Chargeable | — |
+| 15 | `assemblyOrderNo` | Assembly Order No. | Assembly Order No. | — |
+| 16 | `assemblyOrderLineNo` | Assembly Order Line No. | Assembly Order Line No. | — |
+| 17 | `status` | Status | Status | — |
+| 18 | `approvedBy` | Approved By | Approved By | — |
+| 19 | `approvalDate` | Approval Date | Approval Date | — |
+| 20 | `posted` | Posted | Posted | — |
+| 21 | `comment` | Comment | Comment | 🧮 computed |
+| 22 | `serviceOrderLineNo` | Service Order Line No. | Service Order Line No. | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetDetailArchives
+
+**Description:** Time Sheet Detail Archives — the per-day quantities of archived time sheet lines. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Detail Archive |
+| Page ID | 91020 |
+| Page Name | `ocpfTimeSheetDetailArchives` |
+| Entity Set Name | `ocpfTimeSheetDetailArchives` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 19 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `timeSheetNo` | Time Sheet No. | Time Sheet No. | — |
+| 3 | `timeSheetLineNo` | Time Sheet Line No. | Time Sheet Line No. | — |
+| 4 | `date` | Date | Date | — |
+| 5 | `type` | Type | Type | — |
+| 6 | `resourceNo` | Resource No. | Resource No. | — |
+| 7 | `jobNo` | Job No. | Project No. | — |
+| 8 | `jobTaskNo` | Job Task No. | Project Task No. | — |
+| 9 | `causeOfAbsenceCode` | Cause of Absence Code | Cause of Absence Code | — |
+| 10 | `quantity` | Quantity | Quantity | — |
+| 11 | `postedQuantity` | Posted Quantity | Posted Quantity | — |
+| 12 | `assemblyOrderNo` | Assembly Order No. | Assembly Order No. | — |
+| 13 | `assemblyOrderLineNo` | Assembly Order Line No. | Assembly Order Line No. | — |
+| 14 | `status` | Status | Status | — |
+| 15 | `posted` | Posted | Posted | — |
+| 16 | `documentNo` | Document No. | Document No. | — |
+| 17 | `postingDate` | Posting Date | Posting Date | — |
+| 18 | `serviceOrderNo` | Service Order No. | Service Order No. | — |
+| 19 | `serviceOrderLineNo` | Service Order Line No. | Service Order Line No. | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTimeSheetCmtLineArchives
+
+**Description:** Time Sheet Comment Line Archives — the comments of archived time sheets and their lines. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Time Sheet Cmt. Line Archive |
+| Page ID | 91021 |
+| Page Name | `ocpfTimeSheetCmtLineArchives` |
+| Entity Set Name | `ocpfTimeSheetCmtLineArchives` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 7 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `timeSheetLineNo` | Time Sheet Line No. | Time Sheet Line No. | — |
+| 4 | `lineNo` | Line No. | Line No. | — |
+| 5 | `date` | Date | Date | — |
+| 6 | `code` | Code | Code | — |
+| 7 | `comment` | Comment | Comment | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## System & Setup
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_systemAndSetup`  
-**Pages:** 9 (0 editable, 9 read-only)  
+**Pages:** 11 (7 editable, 4 read-only)  
 
 ### ocpfDocumentAttachments
 
@@ -12152,6 +13069,92 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | 18 | `originalWorkflowCode` | Original Workflow Code | Original Workflow Code | — |
 | 19 | `originalWorkflowStepId` | Original Workflow Step ID | Original Workflow Step ID | — |
 | 20 | `sequenceNo` | Sequence No. | Sequence No. | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseSetup
+
+**Description:** Warehouse Setup — company-wide settings for warehouse handling: warehouse document number series, and whether receipts, shipments, put-aways and picks are required. Always returns a single record.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Setup |
+| Page ID | 91022 |
+| Page Name | `ocpfWarehouseSetup` |
+| Entity Set Name | `ocpfWarehouseSetup` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 22 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `primaryKey` | Primary Key | Primary Key | ✅ |
+| 3 | `whseReceiptNos` | Whse. Receipt Nos. | Whse. Receipt Nos. | ✅ |
+| 4 | `whsePutAwayNos` | Whse. Put-away Nos. | Whse. Put-away Nos. | ✅ |
+| 5 | `whsePickNos` | Whse. Pick Nos. | Whse. Pick Nos. | ✅ |
+| 6 | `whseShipNos` | Whse. Ship Nos. | Whse. Ship Nos. | ✅ |
+| 7 | `registeredWhsePickNos` | Registered Whse. Pick Nos. | Registered Whse. Pick Nos. | ✅ |
+| 8 | `registeredWhsePutAwayNos` | Registered Whse. Put-away Nos. | Registered Whse. Put-away Nos. | ✅ |
+| 9 | `requireReceive` | Require Receive | Require Receive | ✅ |
+| 10 | `requirePutAway` | Require Put-away | Require Put-away | ✅ |
+| 11 | `requirePick` | Require Pick | Require Pick | ✅ |
+| 12 | `requireShipment` | Require Shipment | Require Shipment | ✅ |
+| 13 | `receiptPostingPolicy` | Receipt Posting Policy | Receipt Posting Policy | ✅ |
+| 14 | `shipmentPostingPolicy` | Shipment Posting Policy | Shipment Posting Policy | ✅ |
+| 15 | `lastWhsePostingRefSeq` | Last Whse. Posting Ref. Seq. | Last Whse. Posting Ref. Seq. | — not editable in BC |
+| 16 | `copyItemDescrToEntries` | Copy Item Descr. to Entries | Copy Item Descr. to Entries | ✅ |
+| 17 | `postedWhseReceiptNos` | Posted Whse. Receipt Nos. | Posted Whse. Receipt Nos. | ✅ |
+| 18 | `postedWhseShipmentNos` | Posted Whse. Shipment Nos. | Posted Whse. Shipment Nos. | ✅ |
+| 19 | `whseInternalPutAwayNos` | Whse. Internal Put-away Nos. | Whse. Internal Put-away Nos. | ✅ |
+| 20 | `whseInternalPickNos` | Whse. Internal Pick Nos. | Whse. Internal Pick Nos. | ✅ |
+| 21 | `whseMovementNos` | Whse. Movement Nos. | Whse. Movement Nos. | ✅ |
+| 22 | `registeredWhseMovementNos` | Registered Whse. Movement Nos. | Registered Whse. Movement Nos. | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfReminderFinChargeEntries
+
+**Description:** Reminder/Finance Charge Entries — the log of issued reminders and finance charge memos per customer ledger entry, with reminder level and interest posted. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Reminder/Fin. Charge Entry |
+| Page ID | 91023 |
+| Page Name | `ocpfReminderFinChargeEntries` |
+| Entity Set Name | `ocpfReminderFinChargeEntries` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.5) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 17 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `entryNo` | Entry No. | Entry No. | — |
+| 3 | `type` | Type | Type | — |
+| 4 | `no` | No. | No. | — |
+| 5 | `reminderLevel` | Reminder Level | Reminder Level | — |
+| 6 | `postingDate` | Posting Date | Posting Date | — |
+| 7 | `documentDate` | Document Date | Document Date | — |
+| 8 | `interestPosted` | Interest Posted | Interest Posted | — |
+| 9 | `interestAmount` | Interest Amount | Interest Amount | — |
+| 10 | `customerEntryNo` | Customer Entry No. | Customer Entry No. | — |
+| 11 | `documentType` | Document Type | Document Type | — |
+| 12 | `documentNo` | Document No. | Document No. | — |
+| 13 | `remainingAmount` | Remaining Amount | Remaining Amount | — |
+| 14 | `customerNo` | Customer No. | Customer No. | — |
+| 15 | `userId` | User ID | User ID | — |
+| 16 | `dueDate` | Due Date | Due Date | — |
+| 17 | `canceled` | Canceled | Canceled | — |
 
 
 [↑ Back to top](#table-of-contents)

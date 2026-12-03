@@ -4,7 +4,7 @@ permissionset 90950 "OCPF - READ"
 {
     Assignable = true;
     Caption = 'OCPFAPIs v3.1 - Read Access';
-    // Grants access to all 183 OCPFAPIs v3.x API pages in read mode.
+    // Grants access to all 207 OCPFAPIs v3.x API pages in read mode.
     // NOTE: Consumers also require read permissions on the underlying
     // Business Central base application tables. Assign alongside the
     // relevant BC base permission sets (e.g. D365 READ).
@@ -197,5 +197,26 @@ permissionset 90950 "OCPF - READ"
         page "ocpfPermissionSets" = X,
         page "ocpfPermissionSetPermissions" = X,
         page "ocpfUsers" = X,
-        page "ocpfPermissionSetAssignments" = X;
+        page "ocpfPermissionSetAssignments" = X,
+        // v3.1.5 — time sheets, module setup tables, dispute statuses, reminder/fin. charge entries
+        page "ocpfDisputeStatuses" = X,
+        page "ocpfInventorySetup" = X,
+        page "ocpfResourcesSetup" = X,
+        page "ocpfHumanResourcesSetup" = X,
+        page "ocpfMarketingSetup" = X,
+        page "ocpfSalesReceivablesSetup" = X,
+        page "ocpfPurchasesPayablesSetup" = X,
+        page "ocpfProjectsSetup" = X,
+        page "ocpfFaSetup" = X,
+        page "ocpfTimeSheetHeaders" = X,
+        page "ocpfTimeSheetLines" = X,
+        page "ocpfTimeSheetDetails" = X,
+        page "ocpfTimeSheetCommentLines" = X,
+        page "ocpfTimeSheetPostingEntries" = X,
+        page "ocpfTimeSheetHeaderArchives" = X,
+        page "ocpfTimeSheetLineArchives" = X,
+        page "ocpfTimeSheetDetailArchives" = X,
+        page "ocpfTimeSheetCmtLineArchives" = X,
+        page "ocpfWarehouseSetup" = X,
+        page "ocpfReminderFinChargeEntries" = X;
 }

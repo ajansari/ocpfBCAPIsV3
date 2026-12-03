@@ -32,7 +32,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://bcapi.ai/schema/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bcapi.ai/"},{"@type":"ListItem","position":2,"name":"Schema","item":"https://bcapi.ai/schema/"}]}]}</script>
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/site.css?v=b6a94de6">
+<link rel="stylesheet" href="/assets/site.css?v=92bb29fd">
 <link rel="stylesheet" href="/assets/vendor/cookieconsent.css">
 <link rel="stylesheet" href="/assets/consent.css">
 <script>
@@ -72,6 +72,7 @@
 <blockquote>
 <p><strong>Revision note (v3.1, July 2026):</strong> updated for the v3.1 catalog — added the Ship-to Address entity and the new <strong>Manufacturing &amp; Assembly</strong> and <strong>Service Management</strong> categories (65 new entities, families 7 and 8 below). The v3.1 field additions to existing entities (Credit Limit (LCY), Value Entry cost amounts, LCY/Qty flow fields, …) are additive and do not change any relationship keys. Also corrected the entity map: removed a duplicate SKU node and normalized three arrows to the parent → child convention (G/L Register → G/L Entry, Location → Warehouse Entry, Company Information → Document Attachment).</p>
 <p><strong>Revision note (v3.1.3, September 2026):</strong> added the <strong>Access Control</strong> category (family 9 below) — the <code>System.Security.AccessControl</code> platform tables behind the <code>ocpf_accessControl</code> API group. The full entity map (mermaid) above is not extended for these; see family 9 for the relationships.</p>
+<p><strong>Revision note (v3.1.5, December 2026):</strong> added 20 tables — the nine time sheet tables (Projects &amp; Assets), the module setup tables (Sales &amp; Receivables, Purchases &amp; Payables, Inventory, Resources, Jobs, FA, Human Resources, Marketing and Warehouse Setup), Dispute Status (Core Financial) and Reminder/Fin. Charge Entry (System &amp; Setup) — to the entity map and to families 1, 5 and 6. Setup tables are one record per company; they carry number series and defaults rather than parent/child keys, so the map shows them without arrows.</p>
 </blockquote>
 <h2 id="relationship-notation">Relationship Notation</h2>
 <ul>
@@ -121,6 +122,7 @@
         DFD["Default Dimension"]
         DSE["Dimension Set Entry"]
         IPS["Inventory Posting Setup"]
+        DST["Dispute Status"]
     end
 
     subgraph MasterData["Master Data"]
@@ -154,6 +156,10 @@
         EMP["Employee"]
         SP["Salesperson/Purchaser"]
         STA["Ship-to Address"]
+        INVS["Inventory Setup"]
+        RESS["Resources Setup"]
+        HRS["Human Resources Setup"]
+        MKS["Marketing Setup"]
     end
 
     subgraph Sales["Sales"]
@@ -169,6 +175,7 @@
         RRL["Return Receipt Line"]
         SBO["Sales Blanket Order"]
         SBOL["Sales Blanket Order Line"]
+        SRS["Sales &amp; Receivables Setup"]
     end
 
     subgraph Purchasing["Purchasing"]
@@ -186,6 +193,7 @@
         PQL["Purchase Quote Line"]
         PBO["Purchase Blanket Order"]
         PBOL["Purchase Blanket Order Line"]
+        PPS["Purchases &amp; Payables Setup"]
     end
 
     subgraph ProjectsAssets["Projects &amp; Assets"]
@@ -203,6 +211,17 @@
         GJL["Gen. Journal Line"]
         PLH["Price List Header"]
         PLL["Price List Line"]
+        JSU["Jobs Setup"]
+        FAS["FA Setup"]
+        TSH["Time Sheet Header"]
+        TSL["Time Sheet Line"]
+        TSD["Time Sheet Detail"]
+        TSC["Time Sheet Comment Line"]
+        TSPE["Time Sheet Posting Entry"]
+        TSHA["Time Sheet Header Archive"]
+        TSLA["Time Sheet Line Archive"]
+        TSDA["Time Sheet Detail Archive"]
+        TSCA["Time Sheet Cmt. Line Archive"]
     end
 
     subgraph Manufacturing["Manufacturing &amp; Assembly (new in v3.1)"]
@@ -285,6 +304,8 @@
         FCML["Finance Charge Memo Line"]
         AE["Approval Entry"]
         WSI["Workflow Step Instance"]
+        WHS["Warehouse Setup"]
+        RFCE["Reminder/Fin. Charge Entry"]
     end
 
     GLA --&gt; GLE
@@ -412,6 +433,18 @@
     CUST --&gt; SVIH
     CUST --&gt; SCMH
     SZ --&gt; STA
+    DST --&gt; CLE
+    CLE --&gt; RFCE
+    RES --&gt; TSH
+    TSH --&gt; TSL
+    TSL --&gt; TSD
+    TSH --&gt; TSC
+    TSL --&gt; TSPE
+    JOB --&gt; TSL
+    TSH --&gt; TSHA
+    TSHA --&gt; TSLA
+    TSLA --&gt; TSDA
+    TSHA --&gt; TSCA
 </pre>
 <hr>
 <h2 id="relationship-families-with-driving-fields">Relationship Families with Driving Fields</h2>
@@ -490,6 +523,12 @@
 <td>VAT Business Posting Group / VAT Product Posting Group</td>
 <td>N:1</td>
 <td>VAT Bus. Posting Group / VAT Prod. Posting Group</td>
+</tr>
+<tr>
+<td>Dispute Status</td>
+<td>Cust. Ledger Entry</td>
+<td>1:N</td>
+<td>Dispute Status (code) — also on Sales Invoice Header <em>(v3.1.5)</em></td>
 </tr>
 </tbody></table></div>
 <h3 id="s-2-master-data">2. Master Data</h3>
@@ -871,7 +910,68 @@
 <td>N:1</td>
 <td>Account No.</td>
 </tr>
+<tr>
+<td>Resource</td>
+<td>Time Sheet Header</td>
+<td>1:N</td>
+<td>Resource No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Header</td>
+<td>Time Sheet Line</td>
+<td>1:N</td>
+<td>Time Sheet No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Line</td>
+<td>Time Sheet Detail</td>
+<td>1:N</td>
+<td>Time Sheet No. + Time Sheet Line No. (one row per day) <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Header</td>
+<td>Time Sheet Comment Line</td>
+<td>1:N</td>
+<td>No. + Time Sheet Line No. (0 = comment on the header) <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Line</td>
+<td>Time Sheet Posting Entry</td>
+<td>1:N</td>
+<td>Time Sheet No. + Time Sheet Line No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Line</td>
+<td>Job / Job Task</td>
+<td>N:1</td>
+<td>Job No. + Job Task No. (project lines) <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Header</td>
+<td>Time Sheet Header Archive</td>
+<td>1:1</td>
+<td>No. — the time sheet is moved to the archive once fully posted <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Header Archive</td>
+<td>Time Sheet Line Archive</td>
+<td>1:N</td>
+<td>Time Sheet No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Line Archive</td>
+<td>Time Sheet Detail Archive</td>
+<td>1:N</td>
+<td>Time Sheet No. + Time Sheet Line No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Time Sheet Header Archive</td>
+<td>Time Sheet Cmt. Line Archive</td>
+<td>1:N</td>
+<td>No. + Time Sheet Line No. <em>(v3.1.5)</em></td>
+</tr>
 </tbody></table></div>
+<p>Setup tables in this family (<em>v3.1.5</em>): <strong>Jobs Setup</strong> (project number series and defaults) and <strong>FA Setup</strong> (default depreciation book, FA posting dates). Resources Setup (Master Data) holds the time sheet number series and first weekday.</p>
 <h3 id="s-6-system-and-setup">6. System and Setup</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -912,7 +1012,20 @@
 <td>N:1</td>
 <td>Item No. / Location Code</td>
 </tr>
+<tr>
+<td>Cust. Ledger Entry</td>
+<td>Reminder/Fin. Charge Entry</td>
+<td>1:N</td>
+<td>Customer Entry No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>Issued Reminder / Issued Fin. Charge Memo <em>(not in the catalog)</em></td>
+<td>Reminder/Fin. Charge Entry</td>
+<td>1:N</td>
+<td>Type + No. <em>(v3.1.5)</em></td>
+</tr>
 </tbody></table></div>
+<p>Module setup tables (<em>v3.1.5</em>): Sales &amp; Receivables Setup, Purchases &amp; Payables Setup, Inventory Setup, Resources Setup, Human Resources Setup, Marketing Setup and Warehouse Setup are one record per company. They hold number series, posting rules and defaults for their module and are not joined by key.</p>
 <h3 id="s-7-manufacturing-assembly-new-in-v3-1">7. Manufacturing &amp; Assembly <em>(new in v3.1)</em></h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1329,6 +1442,8 @@
 <li>Item → Routing / Production BOM → Production Order → Prod. Order Lines/Components/Routing Lines → Capacity &amp; Item Ledger Entries <em>(v3.1)</em></li>
 <li>Customer → Service Item → Service Order (Item Lines → Lines) → Posted Service Documents, and Service Contract → Service Ledger Entries <em>(v3.1)</em></li>
 <li>Permission Set → Permission Set Permissions, and Permission Set → Permission Set Assignment → User <em>(v3.1.3)</em></li>
+<li>Resource → Time Sheet Header → Time Sheet Line → Time Sheet Detail (hours per day) → Time Sheet Posting Entry, and the archived copies once posted <em>(v3.1.5)</em></li>
+<li>Customer → Cust. Ledger Entry → Dispute Status / Reminder/Fin. Charge Entry (collections trail) <em>(v3.1.5)</em></li>
 </ol>
 <h2 id="summary">Summary</h2>
 <p>The OCPF API catalog exposes a standard Business Central transactional model in which:</p>

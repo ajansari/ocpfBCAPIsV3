@@ -88,7 +88,7 @@ for c in categories:
     c["readonly"] = len(c["entities"]) - c["editable"]
 editable = sum(c["editable"] for c in categories)
 readonly = total - editable
-assert total == 187 and len(categories) == 9, (total, len(categories))
+assert total == 207 and len(categories) == 9, (total, len(categories))
 
 GETTING_STARTED = f"""
 ## Install
@@ -185,7 +185,7 @@ Microsoft's `v2.0` APIs cover a curated set of entities with simplified, renamed
 
 ### Which version should I call, v3.0 or v3.1?
 
-Call `/v{API_VERSION}/`. Existing v3.0 integrations keep working unchanged; the newer entities (Manufacturing, Service Management, Access Control and a few master-data tables) exist only at v3.1.
+Call `/v{API_VERSION}/`. Existing v3.0 integrations keep working unchanged; the newer entities (Manufacturing, Service Management, Access Control, time sheets, the module setup tables and a few master-data tables) exist only at v3.1.
 
 ### Can I write to every entity?
 
@@ -312,7 +312,7 @@ TAB_DEFS = [("getting-started", "Getting Started"), ("reference", "Reference"), 
 def tabs_html(active):
     return "".join(f'<a class="tab" href="/{k}/"' + (' aria-current="page"' if k == active else "") + f'>{t}</a>' for k, t in TAB_DEFS)
 
-LEGEND = '<p class="legend2">Field legend: 🔑 key · ✅ writable stored field · 🧮 computed (FlowField, read-only) · 🔍 filter (FlowFilter) · — stored field on a read-only entity.</p>'
+LEGEND = '<p class="legend2">Field legend: 🔑 key · ✅ writable stored field · 🧮 computed (FlowField, read-only) · 🔍 filter (FlowFilter) · — read-only stored field (every field of a read-only entity, and fields Business Central itself marks as not editable).</p>'
 
 # ─────────────────────────── page definitions ───────────────────────────
 pages = []   # path (with trailing slash), title, desc, h1, body, crumbs [(name, path)], tab, extra_ld, scripts

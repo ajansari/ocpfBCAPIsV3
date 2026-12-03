@@ -4,15 +4,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0 for existing integrations)  
-**App Version:** 3.1.4.0  
+**App Version:** 3.1.5.0  
 **Object Range:** 90800–91099  
 **BC Version:** Business Central 2025 Wave 2 (v27.5+)  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 187 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 207 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -22,6 +22,19 @@ Each API page maps directly to a standard BC source table and exposes every stan
 ## For full documentation, view Documentation.md in the [Documentation](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md) folder.
 
 ## What changed
+
+### v3.1.5 (December 2026)
+
+**20 new entities**, v3.1-only, object IDs 91004–91023. Additive and non-breaking: no existing endpoint or field changed.
+
+- **Time sheets** (Projects & Assets, 9 entities):
+  - Read-only: `ocpfTimeSheetHeaders`, `ocpfTimeSheetLines`, `ocpfTimeSheetDetails` (hours per day), `ocpfTimeSheetPostingEntries`, and the archives `ocpfTimeSheetHeaderArchives`, `ocpfTimeSheetLineArchives`, `ocpfTimeSheetDetailArchives`, `ocpfTimeSheetCmtLineArchives`.
+  - Editable: `ocpfTimeSheetCommentLines`.
+  - Creating time sheets, entering hours, and submitting, approving and posting stay in Business Central. BC protects time sheets in its pages and actions, not in the tables. A plain API page can't add those checks, so direct writes could move approved hours to another project or post them twice.
+- **Module setup tables** (9 editable, single-record entities): `ocpfSalesReceivablesSetup`, `ocpfPurchasesPayablesSetup`, `ocpfInventorySetup`, `ocpfResourcesSetup`, `ocpfHumanResourcesSetup`, `ocpfMarketingSetup`, `ocpfProjectsSetup` (BC's Jobs Setup), `ocpfFaSetup`, `ocpfWarehouseSetup`. Together with the General Ledger, Manufacturing, Assembly and Service Mgt. setup pages, every module in the catalog now has its setup table exposed.
+- **Dispute Statuses** (Core Financial, editable): `ocpfDisputeStatuses`, the codes behind the `disputeStatus` field on customer ledger entries and posted sales invoices.
+- **Reminder/Finance Charge Entries** (System & Setup, read-only): `ocpfReminderFinChargeEntries`, the log of issued reminders and finance charge memos per customer ledger entry.
+- Six of the new read-only pages (posting entries, archives, reminder entries) use `DataAccessIntent = ReadOnly`. Catalog: **207 entities (146 editable / 61 read-only)**. `OCPF - READ` covers all 207; `OCPF - READ/WRITE` covers 146. App version 3.1.4.0 → 3.1.5.0.
 
 ### v3.1.4 (October 2026)
 
@@ -65,11 +78,8 @@ The complete field-by-field delta is in [ChangeLog.md](https://github.com/ajansa
 - ~~Manufacturing (Production)~~ — ✅ shipped in v3.1 (including Assembly)
 - ~~`DataAccessIntent = ReadOnly` on read-only pages, for read-replica offload~~ — ✅ shipped in v3.1.2 (also corrected 18 pages that should have been editable)
 - ~~APIs for permission / access-control tables~~ — ✅ shipped in v3.1.3 as the `ocpf_accessControl` category: read access to permission sets, their permissions, and users; read/write assignment of existing permission sets to **individual users**. Creating custom permission sets and assigning to security groups are not included — see the Documentation "Access control endpoints" section.
-
-### Next up
-
-- **Time Sheets** — Time Sheet Header, Time Sheet Line, Time Sheet Detail, Time Sheet Comment Line, Time Sheet Posting Entry, and the archived time sheet tables (header, line, detail). Today only the time-sheet fields on Resources and Service Lines are exposed.
-- **Module setup tables** — Sales & Receivables Setup, Purchases & Payables Setup, Inventory Setup, Resources Setup, Projects (Jobs) Setup, Fixed Asset Setup, Human Resources Setup, Warehouse Setup, and Marketing Setup. (General Ledger, Manufacturing, Assembly, and Service Mgt. setup are already available.)
-- **Dispute Statuses** — the Dispute Status table. The `disputeStatus` field is already on Customer Ledger Entries and Posted Sales Invoices; this adds the list of codes it refers to.
-- **Reminder Entries** — the Reminder/Fin. Charge Entry table, the log of issued reminders and finance charge memos against customer ledger entries.
+- ~~Time Sheets~~ — ✅ shipped in v3.1.5: headers, lines, per-day details, comments, posting entries, and the four archive tables. Read access only, apart from comments (see the v3.1.5 notes above).
+- ~~Module setup tables~~ — ✅ shipped in v3.1.5: Sales & Receivables, Purchases & Payables, Inventory, Resources, Projects (Jobs), Fixed Asset, Human Resources, Marketing, and Warehouse Setup.
+- ~~Dispute Statuses~~ — ✅ shipped in v3.1.5
+- ~~Reminder Entries~~ — ✅ shipped in v3.1.5 as `ocpfReminderFinChargeEntries`
 

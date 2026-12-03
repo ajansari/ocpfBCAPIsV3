@@ -32,7 +32,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://bcapi.ai/changelog/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://bcapi.ai/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://bcapi.ai/changelog/"}]}]}</script>
 <link rel="preload" href="/assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/fonts.css">
-<link rel="stylesheet" href="/assets/site.css?v=b6a94de6">
+<link rel="stylesheet" href="/assets/site.css?v=92bb29fd">
 <link rel="stylesheet" href="/assets/vendor/cookieconsent.css">
 <link rel="stylesheet" href="/assets/consent.css">
 <script>
@@ -64,6 +64,218 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <article class="panel">
 <h1>BC API Catalog Changelog</h1>
+<h2 id="v3-1-5-time-sheets-module-setup-tables-dispute-statuses-reminder-entries-2026-12-03">v3.1.5 — Time sheets, module setup tables, dispute statuses, reminder entries (2026-12-03)</h2>
+<p>20 new pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91004–91023</strong> (<code>app.json</code> 3.1.4.0 → 3.1.5.0;
+entity count 187 → 207, editable 135 → 146, read-only 52 → 61). No existing endpoint or field changed.
+All twenty are plain declarative pages over Base Application tables, keyed on <code>SystemId</code>; no custom AL.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">ID</th>
+<th scope="col">Source table</th>
+<th scope="col">Category</th>
+<th scope="col">Access</th>
+<th scope="col">Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ocpfDisputeStatuses</code></td>
+<td>91004</td>
+<td>Dispute Status (142)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfInventorySetup</code></td>
+<td>91005</td>
+<td>Inventory Setup (313)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>55</td>
+</tr>
+<tr>
+<td><code>ocpfResourcesSetup</code></td>
+<td>91006</td>
+<td>Resources Setup (314)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfHumanResourcesSetup</code></td>
+<td>91007</td>
+<td>Human Resources Setup (5218)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>ocpfMarketingSetup</code></td>
+<td>91008</td>
+<td>Marketing Setup (5079)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>37</td>
+</tr>
+<tr>
+<td><code>ocpfSalesReceivablesSetup</code></td>
+<td>91009</td>
+<td>Sales &amp; Receivables Setup (311)</td>
+<td>Sales</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>91</td>
+</tr>
+<tr>
+<td><code>ocpfPurchasesPayablesSetup</code></td>
+<td>91010</td>
+<td>Purchases &amp; Payables Setup (312)</td>
+<td>Purchasing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>69</td>
+</tr>
+<tr>
+<td><code>ocpfProjectsSetup</code></td>
+<td>91011</td>
+<td>Jobs Setup (315)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>17</td>
+</tr>
+<tr>
+<td><code>ocpfFaSetup</code></td>
+<td>91012</td>
+<td>FA Setup (5603)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetHeaders</code></td>
+<td>91013</td>
+<td>Time Sheet Header (950)</td>
+<td>Projects &amp; Assets</td>
+<td>GET</td>
+<td>29</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetLines</code></td>
+<td>91014</td>
+<td>Time Sheet Line (951)</td>
+<td>Projects &amp; Assets</td>
+<td>GET</td>
+<td>24</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetDetails</code></td>
+<td>91015</td>
+<td>Time Sheet Detail (952)</td>
+<td>Projects &amp; Assets</td>
+<td>GET</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetCommentLines</code></td>
+<td>91016</td>
+<td>Time Sheet Comment Line (953)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetPostingEntries</code></td>
+<td>91017</td>
+<td>Time Sheet Posting Entry (958)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetHeaderArchives</code></td>
+<td>91018</td>
+<td>Time Sheet Header Archive (954)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>17</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetLineArchives</code></td>
+<td>91019</td>
+<td>Time Sheet Line Archive (955)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>22</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetDetailArchives</code></td>
+<td>91020</td>
+<td>Time Sheet Detail Archive (956)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>19</td>
+</tr>
+<tr>
+<td><code>ocpfTimeSheetCmtLineArchives</code></td>
+<td>91021</td>
+<td>Time Sheet Cmt. Line Archive (957)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseSetup</code></td>
+<td>91022</td>
+<td>Warehouse Setup (5769)</td>
+<td>System &amp; Setup</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>22</td>
+</tr>
+<tr>
+<td><code>ocpfReminderFinChargeEntries</code></td>
+<td>91023</td>
+<td>Reminder/Fin. Charge Entry (300)</td>
+<td>System &amp; Setup</td>
+<td>GET (read replica)</td>
+<td>17</td>
+</tr>
+</tbody></table></div>
+<p>Purpose: close the roadmap items for time sheets, the module setup tables, dispute statuses and the
+reminder/finance charge entry log, so integrations can read time sheet data end to end, read and adjust
+company configuration per module, and follow the collections trail of a customer entry.</p>
+<p>Design notes / limitations:</p>
+<ul>
+<li><strong>Time sheet headers, lines and details are read-only.</strong> Business Central guards them in its time sheet
+pages and actions (Create Time Sheets, Submit, Approve, Post), not in the tables. On the tables, a line&#39;s
+<code>Job No.</code> / <code>Job Task No.</code> / <code>Work Type Code</code> / <code>Chargeable</code> can change on a submitted or approved line
+(only <code>Type</code> and <code>Description</code> check the status), a header&#39;s resource and period can change under
+approved lines, and a detail&#39;s <code>Posted</code> / <code>Posted Quantity</code> are plain fields that the job journal
+suggestion reads (<code>Posted = false</code>, <code>Quantity - Posted Quantity</code>), so a direct write could post hours
+twice. A declarative API page cannot add those guards, so the three pages are <code>Editable = false</code>.
+They do not set <code>DataAccessIntent</code>, because BC keeps changing these rows. Comments stay editable.
+Hours are also not writable on the table itself (<code>Time Sheet Detail.Quantity</code> is <code>Editable = false</code>).</li>
+<li><strong>Every W1 field is exposed</strong>, with the usual exclusions: fields with IDs 10000–29999 (localization —
+<code>Posting Date Check on Posting</code> on both setups, and <code>Combine Special Orders Default</code>,
+<code>Use Vendor&#39;s Tax Area Code</code> and <code>Check Doc. Total Amounts</code> on Purchases &amp; Payables Setup) and fields
+marked <code>ObsoleteState = Pending/Removed</code> (for example <code>Create Item from Item No.</code>).
+Inventory Setup includes <code>Disable Cost Adjmt. Signals</code> from the <code>Cost Adjmt. Inventory Setup</code> table extension.</li>
+<li><strong><code>ocpfMarketingSetup</code> leaves out <code>Exchange Account Password Key</code> and <code>Exchange Tenant Id Key</code>.</strong>
+They are references to secrets in isolated storage and have no place on a writable API.</li>
+<li><strong>Setup pages are singletons</strong> (one record per company) and editable, like <code>ocpfGeneralLedgerSetup</code>.
+<code>ocpfProjectsSetup</code> is backed by the table still named <code>Jobs Setup</code>. Like the General Ledger Setup page,
+<code>primaryKey</code> is exposed; do not PATCH it. On <code>ocpfWarehouseSetup</code>, <code>lastWhsePostingRefSeq</code> is marked
+not editable by BC (&quot;— not editable in BC&quot; in Documentation.md).</li>
+<li><strong><code>ocpfTimeSheetCmtLineArchives</code></strong> follows BC&#39;s own table name (<em>Time Sheet Cmt. Line Archive</em>);
+the longer name would exceed AL&#39;s 30-character object-name limit.</li>
+<li><code>ocpfReminderFinChargeEntries</code> uses <code>DataAccessIntent = ReadOnly</code> like the ledger pages; its <code>canceled</code>
+flag changes when an issued reminder is cancelled and can lag by a few seconds on the replica.</li>
+<li>Permission sets: all 20 pages added to <code>OCPF - READ</code> (now 207); the 11 editable pages added to
+<code>OCPF - READ/WRITE</code> (now 146). <code>DataAccessIntent = ReadOnly</code> is now on 55 pages.</li>
+<li><strong>Build:</strong> compiles clean against BC 27.5 symbols (only the two pre-existing <code>AL0432</code> warnings). Every
+new page was checked against the Base Application symbols: each exposed control maps to a real field,
+no localization or obsolete field is exposed, and no other field of the source table is missing.</li>
+</ul>
+<hr>
 <h2 id="v3-1-4-production-fields-on-ocpfitems-2026-10-12">v3.1.4 — Production fields on <code>ocpfItems</code> (2026-10-12)</h2>
 <p>In BC 27 the manufacturing fields moved from the <code>Item</code> table to the <code>Mfg. Item</code> table extension, so
 <code>ocpfItems</code> (page 90846) no longer exposed them. 13 fields are added back (<code>app.json</code> 3.1.3.0 → 3.1.4.0;
@@ -1299,33 +1511,7 @@ Editable = false;
 <tr>
 <td><code>ocpfGeneralProductPostingGroups</code></td>
 <td>31</td>
-<td><code>ocpfGenProdPostingGroups</code></td>
-<td>25</td>
-<td>Page name, EntitySetName</td>
-</tr>
-<tr>
-<td><code>ocpfDetailedVendorLedgerEntries</code></td>
-<td>31</td>
-<td><code>ocpfDtldVendorLedgEntries</code></td>
-<td>25</td>
-<td>Page name, EntitySetName</td>
-</tr>
-</tbody></table></div>
-<p><code>ocpfGeneralProductPostingGroup</code> (EntityName, 30 chars) and <code>ocpfDetailedVendorLedgerEntry</code> (EntityName, 29 chars) were within the limit and unchanged.</p>
-<p><strong>Impact:</strong> The OData API URLs for these three endpoints change to use the shortened names. Since this library had no deployed consumers at time of fix, there is no breaking change.</p>
-<p><strong>Files affected:</strong> <code>API.GeneralBusinessPostingGroups.al</code>, <code>API.GeneralProductPostingGroups.al</code>, <code>API.DetailedVendorLedgerEntries.al</code></p>
-<p><strong>Going forward:</strong> All entity names for future batches will be pre-checked against the 30-character limit before code generation.</p>
-<hr>
-<h3 id="correction-b1-04-missing-using-directives-caused-source-table-not-found-errors">CORRECTION B1-04 — Missing <code>using</code> Directives Caused &quot;Source Table Not Found&quot; Errors</h3>
-<ul>
-<li><p><strong><code>using</code> directives required:</strong> The TDD template did not include <code>using</code> directives. Because every AL file declares <code>namespace OnlyCopilotFans.OCPFAPIsv3;</code>, the compiler cannot resolve table names from other namespaces (all Microsoft base app tables) without an explicit <code>using</code> statement. Every generated file now includes one <code>using &lt;Microsoft.Namespace&gt;;</code> line immediately after the namespace declaration, sourced directly from the BC v27.5 symbol files. This is a mandatory AL requirement when namespaces are in use and will apply to all batches. The TDD template has been noted as incomplete in this regard.</p>
-</li>
-<li><p><strong>Folder naming:</strong> TDD Section 5 specified folder name <code>Batch1_CoreFinancial</code>. Changed to <code>CoreFinancial</code> per project owner instruction. All future batch folders will follow the pattern <code>&lt;BatchName&gt;</code> without a numeric prefix.</p>
-</li>
-</ul>
-<hr>
-
-
+<td><code>ocpfGenProdPostingGroups</code></
     </article>
   </div></main>
 </div>

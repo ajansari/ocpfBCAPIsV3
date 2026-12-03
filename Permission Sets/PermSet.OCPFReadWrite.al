@@ -5,7 +5,7 @@ permissionset 90951 "OCPF - READ/WRITE"
     Assignable = true;
     Caption = 'OCPFAPIs v3.1 - Read/Write Access';
     // Grants access to all OCPFAPIs v3.x pages with write capability
-    // on the 116 editable API pages (master data, setup, open documents,
+    // on the 146 editable API pages (master data, setup, open documents,
     // and general journal lines).
     // NOTE: Consumers also require insert/modify/delete permissions on the
     // underlying BC base application tables. Assign alongside the relevant
@@ -151,5 +151,17 @@ permissionset 90951 "OCPF - READ/WRITE"
         page "ocpfFinanceChargeMemoLines" = X,
         page "ocpfCalendarAbsenceEntries" = X,
         // v3.1.3 — Access Control: permission-set assignment (assign/revoke)
-        page "ocpfPermissionSetAssignments" = X;
+        page "ocpfPermissionSetAssignments" = X,
+        // v3.1.5 — time sheets, module setup tables, dispute statuses, reminder/fin. charge entries
+        page "ocpfDisputeStatuses" = X,
+        page "ocpfInventorySetup" = X,
+        page "ocpfResourcesSetup" = X,
+        page "ocpfHumanResourcesSetup" = X,
+        page "ocpfMarketingSetup" = X,
+        page "ocpfSalesReceivablesSetup" = X,
+        page "ocpfPurchasesPayablesSetup" = X,
+        page "ocpfProjectsSetup" = X,
+        page "ocpfFaSetup" = X,
+        page "ocpfTimeSheetCommentLines" = X,
+        page "ocpfWarehouseSetup" = X;
 }

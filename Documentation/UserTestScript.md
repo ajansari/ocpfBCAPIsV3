@@ -412,6 +412,73 @@ GET {baseUrl}/ocpf_{group}/v3.0/$metadata
 
 ---
 
+## Part 3 — v3.1.5 Additions (time sheets, setup tables, dispute statuses, reminder entries)
+
+These entities exist at `/v3.1/` only. Run them in a sandbox (the write tests change data).
+
+### GT-15 — Module Setup Tables: One Record Each, Writable
+
+**Goal:** Confirm every new setup page returns exactly one record and accepts a PATCH.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | GET each of `.../ocpf_sales/v3.1/ocpfSalesReceivablesSetup`, `.../ocpf_purchasing/v3.1/ocpfPurchasesPayablesSetup`, `.../ocpf_masterData/v3.1/ocpfInventorySetup`, `ocpfResourcesSetup`, `ocpfHumanResourcesSetup`, `ocpfMarketingSetup`, `.../ocpf_projectsAndAssets/v3.1/ocpfProjectsSetup`, `ocpfFaSetup`, `.../ocpf_systemAndSetup/v3.1/ocpfWarehouseSetup` | HTTP 200, exactly **1 record** each |
+| 2 | PATCH `ocpfSalesReceivablesSetup({systemId})` with `{ "extDocNoMandatory": true }` (`If-Match: *`) | HTTP 200; the Sales & Receivables Setup page in BC shows the change |
+| 3 | PATCH it back to the original value | HTTP 200 |
+| 4 | GET `ocpfMarketingSetup` and look for `exchangeAccountPasswordKey` / `exchangeTenantIdKey` | Not present (deliberately excluded) |
+
+✅ **Pass criteria:** One record per setup page; PATCH persists; the two secret-pointer fields are absent.
+
+---
+
+### GT-16 — Time Sheets: Read a Time Sheet End to End
+
+**Goal:** Confirm a time sheet created and worked in BC is readable through every time sheet endpoint.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | In BC, pick a person resource with **Use Time Sheet**, a **Time Sheet Owner User ID** and a **Time Sheet Approver User ID** (both need a User Setup record). Run **Create Time Sheets** for one week | A time sheet `TS-…` exists |
+| 2 | Open it, add a Resource line, enter 8 hours on one day, add a comment on the line | — |
+| 3 | GET `.../ocpf_projectsAndAssets/v3.1/ocpfTimeSheetHeaders?$filter=no eq '<TS no.>'` | One record; `quantity` = 8, `openExists` = true |
+| 4 | GET `ocpfTimeSheetLines?$filter=timeSheetNo eq '<TS no.>'` and `ocpfTimeSheetDetails?$filter=timeSheetNo eq '<TS no.>'` | One line (`status` = Open); one detail with `quantity` = 8 |
+| 5 | POST `ocpfTimeSheetCommentLines` `{ "no": "<TS no.>", "timeSheetLineNo": 0, "lineNo": 20000, "comment": "API comment" }` | HTTP 201; the comment shows on the time sheet header in BC |
+| 6 | Submit, approve and post the time sheet in BC; GET `ocpfTimeSheetPostingEntries?$filter=timeSheetNo eq '<TS no.>'` | Posting entries for 8 hours; the line now has `posted` = true |
+| 7 | Run **Move Time Sheets to Archive** in BC; GET `ocpfTimeSheetHeaderArchives?$filter=no eq '<TS no.>'` and the line/detail/comment archives | The archived copies are returned |
+
+✅ **Pass criteria:** Every stage of the time sheet is readable; the comment POST succeeds.
+
+---
+
+### GT-17 — Dispute Statuses and Reminder/Fin. Charge Entries
+
+**Goal:** Confirm the collections entities read correctly and dispute statuses are writable.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_coreFinancial/v3.1/ocpfDisputeStatuses` `{ "code": "API-TEST", "description": "API test" }` | HTTP 201 |
+| 2 | Set Dispute Status `API-TEST` on an open customer ledger entry in BC, then GET `ocpfCustLedgerEntries?$filter=disputeStatus eq 'API-TEST'` | That entry is returned |
+| 3 | GET `.../ocpf_systemAndSetup/v3.1/ocpfReminderFinChargeEntries?$filter=customerEntryNo eq <entry no.>` for an entry that has been reminded | One row per issued reminder level, `type` = Reminder |
+| 4 | Clear the dispute status in BC and DELETE `ocpfDisputeStatuses({systemId})` | HTTP 204 |
+
+✅ **Pass criteria:** Dispute status round-trips; reminder entries match the customer entry's reminder history.
+
+---
+
+### RT-11 — v3.1.5 Read-Only Endpoints
+
+**Goal:** Confirm the new read-only pages reject writes.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `ocpfTimeSheetHeaders`, `ocpfTimeSheetLines`, `ocpfTimeSheetDetails` | HTTP 405 for each |
+| 2 | PATCH `ocpfTimeSheetLines({systemId})` with `{ "jobNo": "<another project>" }` | HTTP 405; the line is unchanged in BC |
+| 3 | PATCH `ocpfTimeSheetDetails({systemId})` with `{ "posted": false }` | HTTP 405 |
+| 4 | POST `ocpfTimeSheetPostingEntries`, `ocpfTimeSheetHeaderArchives`, `ocpfTimeSheetLineArchives`, `ocpfTimeSheetDetailArchives`, `ocpfTimeSheetCmtLineArchives`, `ocpfReminderFinChargeEntries` | HTTP 405 for each |
+
+✅ **Pass criteria:** Every write in this test is rejected and nothing changes in BC.
+
+---
+
 ## Test Results Log
 
 | Test | Result | Notes | Tester | Date |
@@ -440,6 +507,10 @@ GET {baseUrl}/ocpf_{group}/v3.0/$metadata
 | RT-08 | | | | |
 | RT-09 | | | | |
 | RT-10 | | | | |
+| GT-15 | | | | |
+| GT-16 | | | | |
+| GT-17 | | | | |
+| RT-11 | | | | |
 
 ---
 
@@ -450,4 +521,5 @@ GET {baseUrl}/ocpf_{group}/v3.0/$metadata
 - **Document type filter + $filter AND:** OData `$filter` is applied *in addition to* the server-side `SourceTableView` filter. You cannot retrieve Orders from `ocpfSalesQuotes` regardless of what you put in `$filter`.
 - **$expand not supported (v3.0):** Navigation properties between headers and lines are not configured. Use separate GET calls for header and line data.
 - **ETag behavior:** BC returns ETags on GET responses. PATCH without `If-Match` succeeds (last-write-wins). Provide `If-Match` for optimistic concurrency control.
+- **Time sheets are read-only (v3.1.5):** headers, lines and details are GET only. Create time sheets, enter hours, and submit/approve/post in BC; only comments can be written through the API.
 - **Deleted records:** Once a record is deleted, its `systemId` is gone permanently. There is no recycle bin in the API.

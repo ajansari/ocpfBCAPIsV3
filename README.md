@@ -4,10 +4,10 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0 for existing integrations)  
-**App Version:** 3.1.3.0  
+**App Version:** 3.1.4.0  
 **Object Range:** 90800–91099  
 **BC Version:** Business Central 2025 Wave 2 (v27.5+)  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
@@ -22,6 +22,14 @@ Each API page maps directly to a standard BC source table and exposes every stan
 ## For full documentation, view Documentation.md in the [Documentation](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md) folder.
 
 ## What changed
+
+### v3.1.4 (October 2026)
+
+- **Production fields restored on `ocpfItems`** — in BC 27 the manufacturing fields moved from the `Item` table to the `Mfg. Item` table extension, so the Items endpoint had stopped exposing them. 13 fields are added back:
+  - Editable: `productionBomNo`, `routingNo`, `productionBlocked`.
+  - Computed on read: `costOfOpenProductionOrders`, `scheduledReceiptQty`, `plannedOrderReceiptQty`, `fpOrderReceiptQty`, `relOrderReceiptQty`, `plannedOrderReleaseQty`, `qtyOnProdOrder`, `qtyOnComponentLines`, `reservedQtyOnProdOrder`, `resQtyOnProdOrderComp`.
+- Integrations and agents can now read an item's production BOM, routing, and production-blocked status, along with its open production order and component quantities.
+- **Additive only** — no field removed or renamed; served at both `/v3.0/` and `/v3.1/`. `ocpfItems` field count 204 → 217; catalog unchanged at 187 entities. App version 3.1.3.0 → 3.1.4.0.
 
 ### v3.1.3 (September 2026)
 

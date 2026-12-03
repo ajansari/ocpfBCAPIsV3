@@ -58,3 +58,10 @@ The complete field-by-field delta is in [ChangeLog.md](https://github.com/ajansa
 - ~~`DataAccessIntent = ReadOnly` on read-only pages, for read-replica offload~~ — ✅ shipped in v3.1.2 (also corrected 18 pages that should have been editable)
 - ~~APIs for permission / access-control tables~~ — ✅ shipped in v3.1.3 as the `ocpf_accessControl` category: read access to permission sets, their permissions, and users; read/write assignment of existing permission sets to **individual users**. Creating custom permission sets and assigning to security groups are not included — see the Documentation "Access control endpoints" section.
 
+### Next up
+
+- **Time Sheets** — Time Sheet Header, Time Sheet Line, Time Sheet Detail, Time Sheet Comment Line, Time Sheet Posting Entry, and the archived time sheet tables (header, line, detail). Today only the time-sheet fields on Resources and Service Lines are exposed.
+- **Module setup tables** — Sales & Receivables Setup, Purchases & Payables Setup, Inventory Setup, Resources Setup, Projects (Jobs) Setup, Fixed Asset Setup, Human Resources Setup, Warehouse Setup, and Marketing Setup. (General Ledger, Manufacturing, Assembly, and Service Mgt. setup are already available.)
+- **Dispute Statuses** — the Dispute Status table. The `disputeStatus` field is already on Customer Ledger Entries and Posted Sales Invoices; this adds the list of codes it refers to.
+- **Reminder Entries** — the Reminder/Fin. Charge Entry table, the log of issued reminders and finance charge memos against customer ledger entries.
+

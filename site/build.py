@@ -108,12 +108,19 @@ Minimum platform: Business Central {BC_VERSION} or later, SaaS or on-premises.
 
 ## Permissions
 
-| Permission set | Grants |
-|---|---|
-| `OCPF - READ` | GET on all {total} endpoints |
-| `OCPF - READ/WRITE` | GET, POST, PATCH and DELETE on the {editable} editable endpoints |
+The two permission sets in the app only grant permission to **run** the API pages (Execute on the page objects). They contain no table permissions and do not decide whether a caller can write.
 
-Business Central checks the permission set *and* the caller's permissions on the underlying base tables, so an integration user needs both (for example `D365 BUS FULL ACCESS` or a narrower set covering the tables you read). The Access Control endpoints are special: assigning a permission set through `ocpfPermissionSetAssignments` requires `SUPER` or the `SECURITY` permission set.
+| Permission set | Contains |
+|---|---|
+| `OCPF - READ` | Execute on all {total} API pages |
+| `OCPF - READ/WRITE` | `OCPF - READ`, plus the {editable} editable pages again, so the same access as `OCPF - READ` |
+
+What a caller can do is decided by the endpoint and by the caller's permissions on the underlying Business Central tables:
+
+- The {readonly} read-only endpoints reject POST, PATCH and DELETE for everyone; some editable endpoints also reject POST or DELETE or lock fields (see each entity in the [Reference](/reference/)).
+- GET needs read permission on the tables; POST, PATCH and DELETE need insert, modify and delete permission.
+
+So give a **read-only integration** an OCPF set plus read-only table permissions such as `D365 READ`. Give an **integration that writes** an OCPF set plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set that includes insert/modify/delete. **`OCPF - READ` on its own does not stop writes.** Assigning a permission set through `ocpfPermissionSetAssignments` also requires `SUPER` or the `SECURITY` permission set.
 
 ## Authentication
 

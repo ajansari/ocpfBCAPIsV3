@@ -16,7 +16,7 @@
 |---|---|
 | BC Environment | BC v27.5+ SaaS tenant |
 | Extension | OCPFAPIs v3.0 installed (check **Extension Management**) |
-| Permission Set | Your user assigned `OCPF - READ` or `OCPF - READ/WRITE` |
+| Permission Set | Your user assigned `OCPF - READ` or `OCPF - READ/WRITE` (they grant the same access), plus table permissions: read-only ones (e.g. `D365 READ`) for read tests, ones with insert/modify/delete (e.g. `D365 BUS FULL ACCESS`) for write tests |
 | Tool | Any OData client: Postman, Insomnia, browser, Power BI, curl |
 | Base URL | `https://<your-tenant>.api.businesscentral.dynamics.com/v2.0/<tenant-id>/<environment>/api/OnlyCopilotFans` |
 
@@ -233,12 +233,22 @@ GET {baseUrl}/ocpf_{group}/v3.0/$metadata
 
 ---
 
-### GT-13 — Permission Set: Read-Only User Cannot Write
+### GT-13 — Permission Sets: Writes Depend on Table Permissions
 
-**Goal:** Confirm `OCPF - READ` prevents insert/modify/delete.
+**Goal:** Confirm that writes are governed by the caller's table permissions and by the endpoint, not by which OCPF permission set is assigned. Both OCPF sets only grant permission to run the API pages.
 
 | Step | Action | Expected Result |
 |---|---|---|
+| 1 | Sign in as a user with `OCPF - READ` and `D365 READ` only | Session established |
+| 2 | GET `.../ocpf_masterData/v3.1/ocpfCustomers?$top=1` | HTTP 200 — read succeeds |
+| 3 | PATCH a customer field; POST a new customer | Rejected (no modify/insert permission on the Customer table) |
+| 4 | Replace `D365 READ` with `D365 BUS FULL ACCESS`, keeping `OCPF - READ` (not READ/WRITE) | Session established |
+| 5 | PATCH the same customer field | HTTP 200 — the write succeeds; `OCPF - READ` does not block it |
+| 6 | PATCH a record through a read-only endpoint, e.g. `ocpfGeneralLedgerEntries` | HTTP 405 for every caller |
+
+✅ **Pass criteria:** Writes follow the table permissions (steps 3 and 5) and the endpoint's own rules (step 6), whichever OCPF set is assigned.
+
+---|---|---|
 | 1 | Sign in as a user with **only** `OCPF - READ` assigned | Session established |
 | 2 | GET `.../ocpf_masterData/v3.0/ocpfCustomers?$top=1` | HTTP 200 — read succeeds |
 | 3 | PATCH a customer field | HTTP 403 Forbidden |
@@ -657,4 +667,5 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 - **ETag behavior:** BC returns ETags on GET responses. PATCH without `If-Match` succeeds (last-write-wins). Provide `If-Match` for optimistic concurrency control.
 - **Time sheets are read-only (v3.1.5):** headers, lines and details are GET only. Create time sheets, enter hours, and submit/approve/post in BC; only comments can be written through the API.
 - **Warehouse documents are created by BC (v3.1.6):** warehouse activities and receipt, shipment and activity lines are created by BC actions; the API updates them (and deletes all but shipment lines). Posting numbers and cost-adjustment fields are locked. Posting and registering stay in BC.
+- **OCPF permission sets don't limit writes:** they only grant permission to run the API pages. A caller with `OCPF - READ` and write permissions on the tables can POST/PATCH/DELETE through every editable endpoint (GT-13).
 - **Deleted records:** Once a record is deleted, its `systemId` is gone permanently. There is no recycle bin in the API.

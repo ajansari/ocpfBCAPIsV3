@@ -73,23 +73,29 @@
 <p>The extension has no dependencies, no setup page and no data of its own: it only publishes API pages over standard Business Central tables. It installs and behaves identically in every localization because every country-specific field is deliberately left out.</p>
 <p>Minimum platform: Business Central 2025 Wave 2 (v27.5) or later, SaaS or on-premises.</p>
 <h2 id="permissions">Permissions</h2>
+<p>The two permission sets in the app only grant permission to <strong>run</strong> the API pages (Execute on the page objects). They contain no table permissions and do not decide whether a caller can write.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th scope="col">Permission set</th>
-<th scope="col">Grants</th>
+<th scope="col">Contains</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>OCPF - READ</code></td>
-<td>GET on all 258 endpoints</td>
+<td>Execute on all 258 API pages</td>
 </tr>
 <tr>
 <td><code>OCPF - READ/WRITE</code></td>
-<td>GET, POST, PATCH and DELETE on the 173 editable endpoints</td>
+<td><code>OCPF - READ</code>, plus the 173 editable pages again, so the same access as <code>OCPF - READ</code></td>
 </tr>
 </tbody></table></div>
-<p>Business Central checks the permission set <em>and</em> the caller&#39;s permissions on the underlying base tables, so an integration user needs both (for example <code>D365 BUS FULL ACCESS</code> or a narrower set covering the tables you read). The Access Control endpoints are special: assigning a permission set through <code>ocpfPermissionSetAssignments</code> requires <code>SUPER</code> or the <code>SECURITY</code> permission set.</p>
+<p>What a caller can do is decided by the endpoint and by the caller&#39;s permissions on the underlying Business Central tables:</p>
+<ul>
+<li>The 85 read-only endpoints reject POST, PATCH and DELETE for everyone; some editable endpoints also reject POST or DELETE or lock fields (see each entity in the <a href="/reference/">Reference</a>).</li>
+<li>GET needs read permission on the tables; POST, PATCH and DELETE need insert, modify and delete permission.</li>
+</ul>
+<p>So give a <strong>read-only integration</strong> an OCPF set plus read-only table permissions such as <code>D365 READ</code>. Give an <strong>integration that writes</strong> an OCPF set plus <code>D365 BUS FULL ACCESS</code>, <code>D365 AUTOMATION</code> or a narrower set that includes insert/modify/delete. <strong><code>OCPF - READ</code> on its own does not stop writes.</strong> Assigning a permission set through <code>ocpfPermissionSetAssignments</code> also requires <code>SUPER</code> or the <code>SECURITY</code> permission set.</p>
 <h2 id="authentication">Authentication</h2>
 <p>Business Central online uses OAuth 2.0. Register an application in Microsoft Entra ID with the <code>Financials.ReadWrite.All</code> (delegated) or <code>API.ReadWrite.All</code> (application) permission for Dynamics 365 Business Central, add it in BC under <strong>Microsoft Entra Applications</strong> with a permission set, and request a token for the <code>https://api.businesscentral.dynamics.com/.default</code> scope. Send it as a <code>Bearer</code> token.</p>
 <p>For a quick test from Postman or a browser you can also use Basic authentication with a <strong>web service access key</strong> on the user card, where your environment still allows it.</p>

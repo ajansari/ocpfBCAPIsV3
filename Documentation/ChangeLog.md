@@ -1,5 +1,19 @@
 # Build Change Log
 
+## Documentation correction — permission sets (2026-12-03)
+
+No code change; app version stays 3.1.7.0. Earlier documentation said `OCPF - READ` gives GET only and
+`OCPF - READ/WRITE` adds POST, PATCH and DELETE. That is not what they do. Both sets contain only Execute
+(`X`) permission on the API page objects — the only permission a page object has — and no table permissions;
+`OCPF - READ/WRITE` includes `OCPF - READ`, which already covers every page, so the two grant the same access.
+Whether a caller can write is decided by the endpoint (read-only pages, no-insert/no-delete pages, locked
+fields) and by the caller's permissions on the underlying tables. README.md, Documentation.md (new section
+*Permission sets — what they do and what they don't*), UserTestScript.md (GT-13 rewritten) and bcapi.ai
+(Getting Started, home page) now say so. The permission-set objects themselves are unchanged; their captions
+("Read Access", "Read/Write Access") still describe the intended use.
+
+---
+
 ## v3.1.7 — Bins, zones, bin contents, inventory documents, user setup (2026-12-03)
 
 12 new pages, `APIVersion = 'v3.1'` only, object IDs **91063–91074** (`app.json` 3.1.6.0 → 3.1.7.0;

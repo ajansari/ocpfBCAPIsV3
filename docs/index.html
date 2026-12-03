@@ -152,7 +152,7 @@
           <div class="opt-head"><span class="tag">Option 1</span><h3>Install the app</h3></div>
           <ol>
             <li>Download the <strong>.app</strong> and upload it in Business Central: <strong>Extension Management → Manage → Upload Extension</strong>. No dependencies, no setup page. It uses object IDs <code>90800–91099</code>.</li>
-            <li>Give the integration user <code>OCPF - READ</code> (every endpoint, GET) or <code>OCPF - READ/WRITE</code> (adds POST, PATCH and DELETE on the 173 editable endpoints), plus the standard permissions on the underlying tables.</li>
+            <li>Give the integration user <code>OCPF - READ</code>, which lets it call every endpoint, plus table permissions: read-only ones such as <code>D365 READ</code>, or ones with insert, modify and delete, such as <code>D365 BUS FULL ACCESS</code>, if it writes. The table permissions decide whether it can write, not the OCPF set.</li>
             <li>Authenticate with OAuth 2.0 and call any entity under the <code>/v3.1/</code> base URL.</li>
           </ol>
           <div class="pills"><a class="pill" href="https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.7.0.app" download><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v9M4.5 7.5 8 11l3.5-3.5M2 14h12"/></svg>Latest .app · v3.1.7.0</a><a class="pill ghost" href="/getting-started/">Getting Started guide</a></div>
@@ -169,7 +169,7 @@
 <span class="g">GET</span> {base}/companies({companyId})/<span class="m">ocpfItems</span>
     ?$filter=inventory gt 0&amp;$select=no,description,inventory&amp;$top=50
 
-<span class="c"># Create a customer (OCPF - READ/WRITE)</span>
+<span class="c"># Create a customer (needs insert permission on the Customer table)</span>
 <span class="g">POST</span> {base}/companies({companyId})/<span class="m">ocpfCustomers</span>
 { "no": "C-1001", "name": "Contoso Ltd." }</pre>
           </div>

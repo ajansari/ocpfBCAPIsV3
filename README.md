@@ -21,6 +21,17 @@ Each API page maps directly to a standard BC source table and exposes every stan
 
 ## For full documentation, view Documentation.md in the [Documentation](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md) folder.
 
+## Permissions
+
+The app ships two permission sets, `OCPF - READ` and `OCPF - READ/WRITE`. Both only grant permission to **run** the API pages. They contain no table permissions, and they currently grant the same access. **`OCPF - READ` does not stop writes.**
+
+Whether a caller can write is decided by:
+
+- **The endpoint:** the 85 read-only endpoints reject every write, and some editable endpoints reject POST or DELETE or lock fields.
+- **The caller's permissions on the underlying Business Central tables**, from their other permission sets.
+
+For a read-only integration, assign an OCPF set plus read-only table permissions such as `D365 READ`. For one that writes, assign an OCPF set plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set with insert/modify/delete. Details: [Permission sets — what they do and what they don't](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md#permission-sets--what-they-do-and-what-they-dont).
+
 ## What changed
 
 ### v3.1.7 (December 2026)

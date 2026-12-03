@@ -64,6 +64,17 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <article class="panel">
 <h1>BC API Catalog Changelog</h1>
+<h2 id="documentation-correction-permission-sets-2026-12-03">Documentation correction — permission sets (2026-12-03)</h2>
+<p>No code change; app version stays 3.1.7.0. Earlier documentation said <code>OCPF - READ</code> gives GET only and
+<code>OCPF - READ/WRITE</code> adds POST, PATCH and DELETE. That is not what they do. Both sets contain only Execute
+(<code>X</code>) permission on the API page objects — the only permission a page object has — and no table permissions;
+<code>OCPF - READ/WRITE</code> includes <code>OCPF - READ</code>, which already covers every page, so the two grant the same access.
+Whether a caller can write is decided by the endpoint (read-only pages, no-insert/no-delete pages, locked
+fields) and by the caller&#39;s permissions on the underlying tables. README.md, Documentation.md (new section
+<em>Permission sets — what they do and what they don&#39;t</em>), UserTestScript.md (GT-13 rewritten) and bcapi.ai
+(Getting Started, home page) now say so. The permission-set objects themselves are unchanged; their captions
+(&quot;Read Access&quot;, &quot;Read/Write Access&quot;) still describe the intended use.</p>
+<hr>
 <h2 id="v3-1-7-bins-zones-bin-contents-inventory-documents-user-setup-2026-12-03">v3.1.7 — Bins, zones, bin contents, inventory documents, user setup (2026-12-03)</h2>
 <p>12 new pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91063–91074</strong> (<code>app.json</code> 3.1.6.0 → 3.1.7.0;
 entity count 246 → 258, editable 166 → 173, read-only 80 → 85). No endpoint or field was added to or removed from an
@@ -1693,19 +1704,7 @@ tooltips, falling back to standard page-control tooltips, falling back to generi
 <li>Library total: <strong>113 API pages</strong> across 6 API groups.</li>
 </ul>
 <hr>
-<h2 id="batch-6-systemandsetup">Batch 6 — SystemAndSetup</h2>
-<p>No corrections. All 9 pages passed pre-flight validation on first run.</p>
-<p><strong>Notes:</strong></p>
-<ul>
-<li><code>Approval Entry</code> and <code>Workflow Step Instance</code> source from <code>System.Automation</code> namespace (not a <code>Microsoft.*</code> namespace) — this is correct for BC system automation tables.</li>
-<li>All 9 pages are read-only (<code>Editable = false</code>) — document attachments, company information, warehouse entries, reminders, finance charges, approvals, and workflow instances are all consumed read-only by API clients in standard integration scenarios.</li>
-</ul>
-<hr>
-<h2 id="batch-5-projectsandassets">Batch 5 — ProjectsAndAssets</h2>
-<h3 id="correction-b5-01-table-index-pattern-updated-to-handle-unquoted-single-word-table-names">CORRECTION B5-01 — Table Index Pattern Updated to Handle Unquoted Single-Word Table Names</h3>
-<p><strong>Problem:</strong> Table 167 (<code>Job</code>) and Table 81 (<code>Gen. Journal Line</code>) initially extracted 0 fields. Root cause was two distinct issues:</p>
-<ol>
-<li><p><strong>Wrong file matched (Tables 1001 and 81):</strong> The original search pattern <code>\btable\s+{id}\b</code> matc
+<h2>B
     </article>
   </div></main>
 </div>

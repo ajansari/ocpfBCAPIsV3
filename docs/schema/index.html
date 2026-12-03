@@ -76,6 +76,7 @@
 </blockquote>
 <blockquote>
 <p><strong>Revision note (v3.1.6, December 2026):</strong> added the <strong>Warehouse &amp; Inventory</strong> category (37 tables behind 39 API pages, family 10 below): transfer orders and their posted shipments, receipts and direct transfers; item and warehouse journals; warehouse receipts, shipments, activities (put-aways, picks, movements) and internal put-aways/picks with their posted and registered documents; and warehouse requests. The two reclassification journal pages are filtered views of the item and warehouse journal line tables, so they add no table.</p>
+<p><strong>Revision note (v3.1.7, December 2026):</strong> added Zone, Bin, Bin Content, the inventory document tables (Invt. Document Header/Line and the posted Invt. Receipt / Invt. Shipment Header/Line) to the Warehouse &amp; Inventory family, and User Setup to System and Setup (family 6). The receipt and shipment API pages are views of the same Invt. Document tables filtered on Document Type.</p>
 </blockquote>
 <h2 id="relationship-notation">Relationship Notation</h2>
 <ul>
@@ -302,6 +303,15 @@
         RIMH["Registered Invt. Movement Hdr."]
         RIML["Registered Invt. Movement Line"]
         WREQ["Warehouse Request"]
+        ZONE["Zone"]
+        BIN["Bin"]
+        BINC["Bin Content"]
+        IDH["Invt. Document Header"]
+        IDL["Invt. Document Line"]
+        IRH["Invt. Receipt Header"]
+        IRL["Invt. Receipt Line"]
+        ISH["Invt. Shipment Header"]
+        ISL["Invt. Shipment Line"]
     end
     subgraph Service["Service Management (new in v3.1)"]
         SMS["Service Mgt. Setup"]
@@ -347,6 +357,7 @@
         AE["Approval Entry"]
         WSI["Workflow Step Instance"]
         WHS["Warehouse Setup"]
+        USET["User Setup"]
         RFCE["Reminder/Fin. Charge Entry"]
     end
 
@@ -519,6 +530,17 @@
     LOC --&gt; WREQ
     WREQ --&gt; WRCH
     WREQ --&gt; WSHH
+    LOC --&gt; ZONE
+    ZONE --&gt; BIN
+    LOC --&gt; BIN
+    BIN --&gt; BINC
+    ITEM --&gt; BINC
+    IDH --&gt; IDL
+    IDH --&gt; IRH
+    IDH --&gt; ISH
+    IRH --&gt; IRL
+    ISH --&gt; ISL
+    ITEM --&gt; IDL
 </pre>
 <hr>
 <h2 id="relationship-families-with-driving-fields">Relationship Families with Driving Fields</h2>
@@ -1100,6 +1122,7 @@
 </tr>
 </tbody></table></div>
 <p>Module setup tables (<em>v3.1.5</em>): Sales &amp; Receivables Setup, Purchases &amp; Payables Setup, Inventory Setup, Resources Setup, Human Resources Setup, Marketing Setup and Warehouse Setup are one record per company. They hold number series, posting rules and defaults for their module and are not joined by key.</p>
+<p>User Setup (<em>v3.1.7</em>) is keyed by User ID (the BC user name) and is referenced by the time sheet owner/approver fields on Resource and by approval entries.</p>
 <h3 id="s-7-manufacturing-assembly-new-in-v3-1">7. Manufacturing &amp; Assembly <em>(new in v3.1)</em></h3>
 <div class="table-wrap"><table>
 <thead>
@@ -1637,6 +1660,48 @@
 <td>1:N</td>
 <td>Item No.</td>
 </tr>
+<tr>
+<td>Location</td>
+<td>Zone</td>
+<td>1:N</td>
+<td>Location Code <em>(v3.1.7)</em></td>
+</tr>
+<tr>
+<td>Zone</td>
+<td>Bin</td>
+<td>1:N</td>
+<td>Location Code + Zone Code <em>(v3.1.7)</em></td>
+</tr>
+<tr>
+<td>Bin</td>
+<td>Bin Content</td>
+<td>1:N</td>
+<td>Location Code + Bin Code <em>(v3.1.7)</em></td>
+</tr>
+<tr>
+<td>Item</td>
+<td>Bin Content</td>
+<td>1:N</td>
+<td>Item No. (+ Variant Code, Unit of Measure Code) <em>(v3.1.7)</em></td>
+</tr>
+<tr>
+<td>Invt. Document Header</td>
+<td>Invt. Document Line</td>
+<td>1:N</td>
+<td>Document Type + Document No. (Receipt or Shipment) <em>(v3.1.7)</em></td>
+</tr>
+<tr>
+<td>Invt. Receipt Header / Invt. Shipment Header</td>
+<td>Invt. Receipt Line / Invt. Shipment Line</td>
+<td>1:N</td>
+<td>Document No. <em>(v3.1.7)</em></td>
+</tr>
+<tr>
+<td>Invt. Document Header</td>
+<td>Invt. Receipt Header / Invt. Shipment Header</td>
+<td>1:N</td>
+<td>Receipt No. / Shipment No. on the posted header <em>(v3.1.7)</em></td>
+</tr>
 </tbody></table></div>
 <hr>
 <h2 id="practical-integration-view">Practical Integration View</h2>
@@ -1657,6 +1722,7 @@
 <li>Customer → Cust. Ledger Entry → Dispute Status / Reminder/Fin. Charge Entry (collections trail) <em>(v3.1.5)</em></li>
 <li>Sales / Purchase / Transfer order → Warehouse Request → Warehouse Shipment / Receipt → Warehouse Activity (pick / put-away) → posted and registered documents <em>(v3.1.6)</em></li>
 <li>Location → Transfer Order → Transfer Shipment → Transfer Receipt <em>(v3.1.6)</em></li>
+<li>Location → Zone → Bin → Bin Content → Item <em>(v3.1.7)</em></li>
 </ol>
 <h2 id="summary">Summary</h2>
 <p>The OCPF API catalog exposes a standard Business Central transactional model in which:</p>

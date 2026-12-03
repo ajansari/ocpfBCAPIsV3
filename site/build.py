@@ -92,7 +92,7 @@ for c in categories:
     c["readonly"] = len(c["entities"]) - c["editable"]
 editable = sum(c["editable"] for c in categories)
 readonly = total - editable
-assert total == 246 and len(categories) == 10, (total, len(categories))
+assert total == 258 and len(categories) == 10, (total, len(categories))
 AC = next(c for c in categories if c["slug"] == "access-control")
 
 GETTING_STARTED = f"""
@@ -190,7 +190,7 @@ Microsoft's `v2.0` APIs cover a curated set of entities with simplified, renamed
 
 ### Which version should I call, v3.0 or v3.1?
 
-Call `/v{API_VERSION}/`. Existing v3.0 integrations keep working unchanged; the newer entities (Manufacturing, Service Management, Access Control, time sheets, the module setup tables, Warehouse & Inventory and a few master-data tables) exist only at v3.1.
+Call `/v{API_VERSION}/`. Existing v3.0 integrations keep working unchanged; the newer entities (Manufacturing, Service Management, Access Control, time sheets, the module setup tables, Warehouse & Inventory, User Setup and a few master-data tables) exist only at v3.1.
 
 ### Can I write to every entity?
 

@@ -4,7 +4,7 @@ permissionset 90950 "OCPF - READ"
 {
     Assignable = true;
     Caption = 'OCPFAPIs v3.1 - Read Access';
-    // Grants access to all 246 OCPFAPIs v3.x API pages in read mode.
+    // Grants access to all 258 OCPFAPIs v3.x API pages in read mode.
     // NOTE: Consumers also require read permissions on the underlying
     // Business Central base application tables. Assign alongside the
     // relevant BC base permission sets (e.g. D365 READ).
@@ -258,5 +258,18 @@ permissionset 90950 "OCPF - READ"
         page "ocpfPostedInvtPickLines" = X,
         page "ocpfRegInvtMovements" = X,
         page "ocpfRegInvtMovementLines" = X,
-        page "ocpfWarehouseRequests" = X;
+        page "ocpfWarehouseRequests" = X,
+        // v3.1.7 — zones, bins, bin contents, inventory documents, user setup
+        page "ocpfZones" = X,
+        page "ocpfBins" = X,
+        page "ocpfBinContents" = X,
+        page "ocpfInvtReceipts" = X,
+        page "ocpfInvtReceiptLines" = X,
+        page "ocpfInvtShipments" = X,
+        page "ocpfInvtShipmentLines" = X,
+        page "ocpfPostedInvtReceipts" = X,
+        page "ocpfPostedInvtReceiptLines" = X,
+        page "ocpfPostedInvtShipments" = X,
+        page "ocpfPostedInvtShipmentLines" = X,
+        page "ocpfUserSetup" = X;
 }

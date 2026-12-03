@@ -39,6 +39,12 @@ page 91037 "ocpfWhseJournalBatches"
                     ToolTip = 'Specifies the name of the warehouse journal batch.';
                     ApplicationArea = All;
                 }
+                field(locationCode; Rec."Location Code")
+                {
+                    Caption = 'Location Code';
+                    ToolTip = 'Specifies the code of the location where the journal batch applies.';
+                    ApplicationArea = All;
+                }
                 field(description; Rec.Description)
                 {
                     Caption = 'Description';
@@ -61,12 +67,6 @@ page 91037 "ocpfWhseJournalBatches"
                 {
                     Caption = 'Registering No. Series';
                     ToolTip = 'Specifies the number series code used to assign document numbers to the warehouse entries that are registered from this journal batch.';
-                    ApplicationArea = All;
-                }
-                field(locationCode; Rec."Location Code")
-                {
-                    Caption = 'Location Code';
-                    ToolTip = 'Specifies the code of the location where the journal batch applies.';
                     ApplicationArea = All;
                 }
                 field(templateType; Rec."Template Type")

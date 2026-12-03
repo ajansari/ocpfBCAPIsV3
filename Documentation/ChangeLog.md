@@ -1,5 +1,71 @@
 # Build Change Log
 
+## v3.1.7 — Bins, zones, bin contents, inventory documents, user setup (2026-12-03)
+
+12 new pages, `APIVersion = 'v3.1'` only, object IDs **91063–91074** (`app.json` 3.1.6.0 → 3.1.7.0;
+entity count 246 → 258, editable 166 → 173, read-only 80 → 85). No endpoint or field was added to or removed from an
+existing entity; five 3.1.6 entities have their key fields moved first (see below).
+All twelve are declarative pages over Base Application tables, keyed on `SystemId`; no custom AL.
+
+| Page | ID | Source table | Category | Access | Fields |
+|---|---|---|---|---|---|
+| `ocpfZones` | 91063 | Zone (7300) | Warehouse & Inventory | GET / PATCH / DELETE | 9 |
+| `ocpfBins` | 91064 | Bin (7354) | Warehouse & Inventory | GET / PATCH / DELETE | 19 |
+| `ocpfBinContents` | 91065 | Bin Content (7302) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 34 |
+| `ocpfInvtReceipts` | 91066 | Invt. Document Header (5850) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 24 |
+| `ocpfInvtReceiptLines` | 91067 | Invt. Document Line (5851) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 55 |
+| `ocpfInvtShipments` | 91068 | Invt. Document Header (5850) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 24 |
+| `ocpfInvtShipmentLines` | 91069 | Invt. Document Line (5851) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 55 |
+| `ocpfPostedInvtReceipts` | 91070 | Invt. Receipt Header (5852) | Warehouse & Inventory | GET (read replica) | 21 |
+| `ocpfPostedInvtReceiptLines` | 91071 | Invt. Receipt Line (5853) | Warehouse & Inventory | GET (read replica) | 48 |
+| `ocpfPostedInvtShipments` | 91072 | Invt. Shipment Header (5854) | Warehouse & Inventory | GET (read replica) | 21 |
+| `ocpfPostedInvtShipmentLines` | 91073 | Invt. Shipment Line (5855) | Warehouse & Inventory | GET (read replica) | 48 |
+| `ocpfUserSetup` | 91074 | User Setup (91) | System & Setup | GET | 31 |
+
+Purpose: complete the warehouse surface added in 3.1.6 with the bin structure and bin contents, add the
+inventory receipt and shipment documents (item movements without a purchase or sale), and expose per-user
+posting and approval settings.
+
+Design notes / limitations:
+- **Each page allows what Business Central's own pages allow**, as in 3.1.6:
+  - `ocpfZones` and `ocpfBins` reject POST (`InsertAllowed = false`). BC creates zones and bins from the
+    location card, which supplies the location; `Location Code` is `Editable = false` on the tables, so an
+    API insert could not set it. PATCH and DELETE work. A bin's `Zone Code` is locked on the table but
+    BC's Bins page sets `Editable = true` on it, and so does `ocpfBins`.
+  - `ocpfInvtReceipts` / `ocpfInvtShipments` lock `status` (BC's pages lock it; Release/Reopen are actions)
+    and `postingNo` (not shown on BC's pages; Invt. Doc.-Post Receipt/Shipment uses it as the posted document
+    number instead of the number series) with `Editable = false` on the control.
+  - `ocpfInvtReceiptLines` / `ocpfInvtShipmentLines` lock `locationCode`, `postingDate`, `documentDate`,
+    `postingNoSeries`, `genBusPostingGroup` and `genProdPostingGroup`: BC's subforms do not show them, and
+    posting takes the location and dates from the header while writing the line values to the posted line.
+  - On a header POST, BC's insert trigger resets `postingDate` / `documentDate` to the work date and rewrites
+    `postingDescription`; send other values in a PATCH afterwards. Bin content created for a cross-dock bin
+    needs `crossDockBin` sent explicitly (BC's page fills it from the bin).
+- **Inventory documents are views by Document Type.** `ocpfInvtReceipts` / `ocpfInvtReceiptLines` filter the
+  Invt. Document Header/Line tables on `Document Type = Receipt`, `ocpfInvtShipments` /
+  `ocpfInvtShipmentLines` on `Shipment` — the same pattern as the sales and purchase document pages. Rows
+  created through a view get that document type automatically. Posting stays in BC.
+- **`ocpfUserSetup` is read-only.** User Setup controls what a user may post and approve (posting date ranges,
+  posting policies, approval limits, approval administrator). OCPF's permission sets cannot separate read from
+  write on an API page — page objects only carry Execute permission, and writes are governed by the caller's
+  table permissions, which D365 AUTOMATION grants for User Setup — so the page itself refuses writes. BC's
+  page also hides external users on SaaS; this endpoint returns every row.
+- **Key fields first.** API pages validate fields in page order. On `ocpfInvtReceiptLines` /
+  `ocpfInvtShipmentLines` and on the 3.1.6 pages `ocpfItemJournalLines`, `ocpfItemReclassJournalLines`,
+  `ocpfWhseJournalBatches`, `ocpfWhseJournalLines` and `ocpfWhseReclassJournalLines`, a key field came after
+  fields whose validation looks up the parent record (e.g. `Item No.` on an inventory document line needs
+  `Document No.`), so a POST could fail. Key fields now come first on every generated page; the field set is
+  unchanged.
+- **Every W1 field is exposed.** Localization fields left out: `FA No.`, `FA Entry No.` and
+  `Depreciation Book Code` (IDs 12450–12452) on Invt. Document Line and Invt. Shipment Line.
+- Permission sets: all 12 pages added to `OCPF - READ` (now 258); the 7 editable pages added to
+  `OCPF - READ/WRITE` (now 173). The four posted pages set `DataAccessIntent = ReadOnly` (77 pages in total).
+- **Build:** compiles clean against BC 27.5 symbols (only the two pre-existing `AL0432` warnings). Every new
+  page — and the 39 pages of 3.1.6 again — was checked against the Base Application symbols (fields and their
+  order, `SourceTableView`, `InsertAllowed`, locked and unlocked controls, `DataAccessIntent`).
+
+---
+
 ## v3.1.6 — Warehouse & Inventory category (2026-12-03)
 
 New API group **`ocpf_warehouseAndInventory`** — 39 pages, `APIVersion = 'v3.1'` only, object IDs **91024–91062**

@@ -14,6 +14,8 @@ This document expands the earlier relationship overview so it includes the full 
 
 >
 > **Revision note (v3.1.6, December 2026):** added the **Warehouse & Inventory** category (37 tables behind 39 API pages, family 10 below): transfer orders and their posted shipments, receipts and direct transfers; item and warehouse journals; warehouse receipts, shipments, activities (put-aways, picks, movements) and internal put-aways/picks with their posted and registered documents; and warehouse requests. The two reclassification journal pages are filtered views of the item and warehouse journal line tables, so they add no table.
+>
+> **Revision note (v3.1.7, December 2026):** added Zone, Bin, Bin Content, the inventory document tables (Invt. Document Header/Line and the posted Invt. Receipt / Invt. Shipment Header/Line) to the Warehouse & Inventory family, and User Setup to System and Setup (family 6). The receipt and shipment API pages are views of the same Invt. Document tables filtered on Document Type.
 ## Relationship Notation
 
 - 1:N = one parent record to many child records
@@ -244,6 +246,15 @@ flowchart LR
         RIMH["Registered Invt. Movement Hdr."]
         RIML["Registered Invt. Movement Line"]
         WREQ["Warehouse Request"]
+        ZONE["Zone"]
+        BIN["Bin"]
+        BINC["Bin Content"]
+        IDH["Invt. Document Header"]
+        IDL["Invt. Document Line"]
+        IRH["Invt. Receipt Header"]
+        IRL["Invt. Receipt Line"]
+        ISH["Invt. Shipment Header"]
+        ISL["Invt. Shipment Line"]
     end
     subgraph Service["Service Management (new in v3.1)"]
         SMS["Service Mgt. Setup"]
@@ -289,6 +300,7 @@ flowchart LR
         AE["Approval Entry"]
         WSI["Workflow Step Instance"]
         WHS["Warehouse Setup"]
+        USET["User Setup"]
         RFCE["Reminder/Fin. Charge Entry"]
     end
 
@@ -461,6 +473,17 @@ flowchart LR
     LOC --> WREQ
     WREQ --> WRCH
     WREQ --> WSHH
+    LOC --> ZONE
+    ZONE --> BIN
+    LOC --> BIN
+    BIN --> BINC
+    ITEM --> BINC
+    IDH --> IDL
+    IDH --> IRH
+    IDH --> ISH
+    IRH --> IRL
+    ISH --> ISL
+    ITEM --> IDL
 ```
 
 ---
@@ -586,6 +609,8 @@ Setup tables in this family (*v3.1.5*): **Jobs Setup** (project number series an
 
 Module setup tables (*v3.1.5*): Sales & Receivables Setup, Purchases & Payables Setup, Inventory Setup, Resources Setup, Human Resources Setup, Marketing Setup and Warehouse Setup are one record per company. They hold number series, posting rules and defaults for their module and are not joined by key.
 
+User Setup (*v3.1.7*) is keyed by User ID (the BC user name) and is referenced by the time sheet owner/approver fields on Resource and by approval entries.
+
 ### 7. Manufacturing & Assembly *(new in v3.1)*
 
 | Parent table | Child / related table | Relationship | Driving field(s) |
@@ -691,6 +716,13 @@ Platform virtual tables in `System.Security.AccessControl`. These are keyed by n
 | Posted Invt. Put-away Header / Posted Invt. Pick Header / Registered Invt. Movement Hdr. | their lines | 1:N | No. |
 | Location | Warehouse Request | 1:N | Location Code (+ Type, Source Type, Source Subtype, Source No.) |
 | Item | Transfer Line / Item Journal Line / Warehouse documents | 1:N | Item No. |
+| Location | Zone | 1:N | Location Code *(v3.1.7)* |
+| Zone | Bin | 1:N | Location Code + Zone Code *(v3.1.7)* |
+| Bin | Bin Content | 1:N | Location Code + Bin Code *(v3.1.7)* |
+| Item | Bin Content | 1:N | Item No. (+ Variant Code, Unit of Measure Code) *(v3.1.7)* |
+| Invt. Document Header | Invt. Document Line | 1:N | Document Type + Document No. (Receipt or Shipment) *(v3.1.7)* |
+| Invt. Receipt Header / Invt. Shipment Header | Invt. Receipt Line / Invt. Shipment Line | 1:N | Document No. *(v3.1.7)* |
+| Invt. Document Header | Invt. Receipt Header / Invt. Shipment Header | 1:N | Receipt No. / Shipment No. on the posted header *(v3.1.7)* |
 
 ---
 
@@ -713,6 +745,7 @@ For API integration, the most valuable join paths are:
 13. Customer → Cust. Ledger Entry → Dispute Status / Reminder/Fin. Charge Entry (collections trail) *(v3.1.5)*
 14. Sales / Purchase / Transfer order → Warehouse Request → Warehouse Shipment / Receipt → Warehouse Activity (pick / put-away) → posted and registered documents *(v3.1.6)*
 15. Location → Transfer Order → Transfer Shipment → Transfer Receipt *(v3.1.6)*
+16. Location → Zone → Bin → Bin Content → Item *(v3.1.7)*
 
 ## Summary
 

@@ -552,6 +552,59 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 
 ---
 
+## Part 5 — v3.1.7 Additions (bins, inventory documents, user setup)
+
+### GT-21 — Bins and Bin Contents
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | In BC, on a location with **Bin Mandatory**, create bin `API-01` | — |
+| 2 | GET `.../ocpf_warehouseAndInventory/v3.1/ocpfBins?$filter=locationCode eq '<loc>'` | `API-01` returned |
+| 3 | PATCH the bin `{ "description": "API test bin", "maximumCubage": 10 }` | HTTP 200 |
+| 4 | POST `ocpfBinContents` `{ "locationCode": "<loc>", "binCode": "API-01", "itemNo": "<item>", "unitOfMeasureCode": "<base UoM>", "fixed": true, "maxQty": 50 }` | HTTP 201; the bin content shows on the item's Bin Contents in BC |
+| 5 | GET `ocpfZones` at a directed put-away and pick location (e.g. `WHITE`) | Its zones returned |
+
+✅ **Pass criteria:** Bins are readable and updatable; bin contents can be created.
+
+---
+
+### GT-22 — Inventory Receipt and Shipment Documents
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_warehouseAndInventory/v3.1/ocpfInvtReceipts` `{ "locationCode": "<loc>" }` | HTTP 201; `documentType` = Receipt, `no` from Inventory Setup's Invt. Receipt Nos., `postingDate` = work date (PATCH it afterwards to back-date) |
+| 2 | POST `ocpfInvtReceiptLines` `{ "documentNo": "<no>", "lineNo": 10000, "itemNo": "<item>", "quantity": 4, "unitCost": 10 }` | HTTP 201; `locationCode` copied from the header |
+| 3 | GET `ocpfInvtShipments?$filter=no eq '<no>'` | No record (the receipt is not a shipment) |
+| 4 | Post the receipt in BC; GET `ocpfPostedInvtReceipts?$filter=receiptNo eq '<no>'` and `ocpfPostedInvtReceiptLines` | The posted receipt and its line |
+
+✅ **Pass criteria:** Receipt and line created through the API post in BC; views keep receipts and shipments apart.
+
+---
+
+### GT-23 — User Setup (read-only)
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | GET `.../ocpf_systemAndSetup/v3.1/ocpfUserSetup` | One row per configured user, with posting ranges and approval limits |
+| 2 | PATCH any row `{ "allowPostingTo": "<date>" }`, even as a caller with SUPER | HTTP 405; nothing changes |
+
+✅ **Pass criteria:** User Setup is readable and cannot be changed through the API.
+
+---
+
+### RT-13 — v3.1.7 Writes That Must Be Rejected
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `ocpfZones`, `ocpfBins` | Rejected (insert not allowed) |
+| 2 | PATCH an inventory receipt `{ "status": "Released" }` and `{ "postingNo": "X-1" }`, and a receipt line `{ "locationCode": "<other>" }` | Rejected (field not editable) |
+| 2b | POST or PATCH `ocpfUserSetup` | HTTP 405 |
+| 3 | POST or PATCH `ocpfPostedInvtReceipts`, `ocpfPostedInvtReceiptLines`, `ocpfPostedInvtShipments`, `ocpfPostedInvtShipmentLines` | HTTP 405 |
+
+✅ **Pass criteria:** Every write in this test is rejected and nothing changes in BC.
+
+---
+
 ## Test Results Log
 
 | Test | Result | Notes | Tester | Date |
@@ -588,6 +641,10 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 | GT-19 | | | | |
 | GT-20 | | | | |
 | RT-12 | | | | |
+| GT-21 | | | | |
+| GT-22 | | | | |
+| GT-23 | | | | |
+| RT-13 | | | | |
 
 ---
 

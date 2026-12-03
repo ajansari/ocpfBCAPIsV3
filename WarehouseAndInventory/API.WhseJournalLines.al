@@ -39,6 +39,12 @@ page 91038 "ocpfWhseJournalLines"
                     ToolTip = 'Specifies the name of the journal batch, a personalized journal layout, that the entries were posted from.';
                     ApplicationArea = All;
                 }
+                field(locationCode; Rec."Location Code")
+                {
+                    Caption = 'Location Code';
+                    ToolTip = 'Specifies the code of the location to which the journal line applies.';
+                    ApplicationArea = All;
+                }
                 field(lineNo; Rec."Line No.")
                 {
                     Caption = 'Line No.';
@@ -49,12 +55,6 @@ page 91038 "ocpfWhseJournalLines"
                 {
                     Caption = 'Registering Date';
                     ToolTip = 'Specifies the date the line is registered.';
-                    ApplicationArea = All;
-                }
-                field(locationCode; Rec."Location Code")
-                {
-                    Caption = 'Location Code';
-                    ToolTip = 'Specifies the code of the location to which the journal line applies.';
                     ApplicationArea = All;
                 }
                 field(fromZoneCode; Rec."From Zone Code")

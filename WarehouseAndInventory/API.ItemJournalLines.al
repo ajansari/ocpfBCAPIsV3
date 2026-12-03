@@ -33,6 +33,12 @@ page 91034 "ocpfItemJournalLines"
                     ToolTip = 'Specifies the name of the journal template, the basis of the journal batch, that the entries were posted from.';
                     ApplicationArea = All;
                 }
+                field(journalBatchName; Rec."Journal Batch Name")
+                {
+                    Caption = 'Journal Batch Name';
+                    ToolTip = 'Specifies the name of the journal batch, a personalized journal layout, that the entries were posted from.';
+                    ApplicationArea = All;
+                }
                 field(lineNo; Rec."Line No.")
                 {
                     Caption = 'Line No.';
@@ -181,12 +187,6 @@ page 91034 "ocpfItemJournalLines"
                 {
                     Caption = 'Shpt. Method Code';
                     ToolTip = 'Specifies the shpt. method code for this item journal line record.';
-                    ApplicationArea = All;
-                }
-                field(journalBatchName; Rec."Journal Batch Name")
-                {
-                    Caption = 'Journal Batch Name';
-                    ToolTip = 'Specifies the name of the journal batch, a personalized journal layout, that the entries were posted from.';
                     ApplicationArea = All;
                 }
                 field(reasonCode; Rec."Reason Code")

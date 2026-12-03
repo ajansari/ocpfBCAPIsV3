@@ -5,7 +5,7 @@ permissionset 90951 "OCPF - READ/WRITE"
     Assignable = true;
     Caption = 'OCPFAPIs v3.1 - Read/Write Access';
     // Grants access to all OCPFAPIs v3.x pages with write capability
-    // on the 166 editable API pages (master data, setup, open documents,
+    // on the 173 editable API pages (master data, setup, open documents,
     // and general journal lines).
     // NOTE: Consumers also require insert/modify/delete permissions on the
     // underlying BC base application tables. Assign alongside the relevant
@@ -184,5 +184,13 @@ permissionset 90951 "OCPF - READ/WRITE"
         page "ocpfWhseInternalPutAways" = X,
         page "ocpfWhseInternalPutAwayLines" = X,
         page "ocpfWhseInternalPicks" = X,
-        page "ocpfWhseInternalPickLines" = X;
+        page "ocpfWhseInternalPickLines" = X,
+        // v3.1.7 — zones, bins, bin contents, inventory documents, user setup
+        page "ocpfZones" = X,
+        page "ocpfBins" = X,
+        page "ocpfBinContents" = X,
+        page "ocpfInvtReceipts" = X,
+        page "ocpfInvtReceiptLines" = X,
+        page "ocpfInvtShipments" = X,
+        page "ocpfInvtShipmentLines" = X;
 }

@@ -27,6 +27,18 @@ page 91062 "ocpfWarehouseRequests"
                     ToolTip = 'Unique system-assigned identifier for this record. Used as the OData key.';
                     ApplicationArea = All;
                 }
+                field(type; Rec.Type)
+                {
+                    Caption = 'Type';
+                    ToolTip = 'Specifies the type for this warehouse request record.';
+                    ApplicationArea = All;
+                }
+                field(locationCode; Rec."Location Code")
+                {
+                    Caption = 'Location Code';
+                    ToolTip = 'Specifies the location code to which the request line is linked.';
+                    ApplicationArea = All;
+                }
                 field(sourceType; Rec."Source Type")
                 {
                     Caption = 'Source Type';
@@ -55,12 +67,6 @@ page 91062 "ocpfWarehouseRequests"
                 {
                     Caption = 'Document Status';
                     ToolTip = 'Specifies the document status for this warehouse request record.';
-                    ApplicationArea = All;
-                }
-                field(locationCode; Rec."Location Code")
-                {
-                    Caption = 'Location Code';
-                    ToolTip = 'Specifies the location code to which the request line is linked.';
                     ApplicationArea = All;
                 }
                 field(shipmentMethodCode; Rec."Shipment Method Code")
@@ -115,12 +121,6 @@ page 91062 "ocpfWarehouseRequests"
                 {
                     Caption = 'Shipment Date';
                     ToolTip = 'Specifies when items on the document are shipped or were shipped. A shipment date is usually calculated from a requested delivery date plus lead time.';
-                    ApplicationArea = All;
-                }
-                field(type; Rec.Type)
-                {
-                    Caption = 'Type';
-                    ToolTip = 'Specifies the type for this warehouse request record.';
                     ApplicationArea = All;
                 }
                 field(putAwayPickNo; Rec."Put-away / Pick No.")

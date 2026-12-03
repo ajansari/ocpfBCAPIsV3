@@ -4,15 +4,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0 for existing integrations)  
-**App Version:** 3.1.6.0  
+**App Version:** 3.1.7.0  
 **Object Range:** 90800–91099  
 **BC Version:** Business Central 2025 Wave 2 (v27.5+)  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 246 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 258 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -22,6 +22,18 @@ Each API page maps directly to a standard BC source table and exposes every stan
 ## For full documentation, view Documentation.md in the [Documentation](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md) folder.
 
 ## What changed
+
+### v3.1.7 (December 2026)
+
+**12 new entities**, v3.1-only, object IDs 91063–91074. Additive and non-breaking: no existing endpoint or field changed.
+
+- **Bins and zones** (Warehouse & Inventory): `ocpfZones`, `ocpfBins` and `ocpfBinContents`. Bin contents are fully editable. Zones and bins can be updated and deleted, but they're created from the location in Business Central, the same as in the client.
+- **Inventory documents** (Warehouse & Inventory):
+  - Editable: `ocpfInvtReceipts` and `ocpfInvtShipments`, with their lines, for adding or removing stock without a purchase or sale. Their `status` (released by a BC action) and `postingNo` (would override the posted number series) are locked, as are the line fields that posting takes from the header (location, dates, posting groups).
+  - Read-only: the posted receipts and shipments with their lines.
+- **User Setup** (System & Setup, read-only): `ocpfUserSetup`, per-user posting date ranges, posting policies and approval limits. It's read-only because these settings control what users may post and approve, and API permission sets can't separate read from write.
+- **Key fields first:** on the inventory document lines and five 3.1.6 journal pages, the key fields now come before the other fields, so a POST validates them in the right order. Nothing else about those pages changed.
+- Catalog: **258 entities (173 editable / 85 read-only)**. `OCPF - READ` covers all 258; `OCPF - READ/WRITE` covers 173. App version 3.1.6.0 → 3.1.7.0.
 
 ### v3.1.6 (December 2026)
 
@@ -96,4 +108,5 @@ The complete field-by-field delta is in [ChangeLog.md](https://github.com/ajansa
 - ~~Dispute Statuses~~ — ✅ shipped in v3.1.5
 - ~~Reminder Entries~~ — ✅ shipped in v3.1.5 as `ocpfReminderFinChargeEntries`
 - ~~Transfer orders, item and warehouse journals (including reclassification), and warehouse transaction documents~~ — ✅ shipped in v3.1.6 as the `ocpf_warehouseAndInventory` category
+- ~~Bins, zones, bin contents, inventory receipt/shipment documents, User Setup~~ — ✅ shipped in v3.1.7
 

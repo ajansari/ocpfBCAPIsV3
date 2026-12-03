@@ -1,5 +1,111 @@
 # Build Change Log
 
+## v3.1.6 — Warehouse & Inventory category (2026-12-03)
+
+New API group **`ocpf_warehouseAndInventory`** — 39 pages, `APIVersion = 'v3.1'` only, object IDs **91024–91062**
+(`app.json` 3.1.5.0 → 3.1.6.0; entity count 207 → 246, editable 146 → 166, read-only 61 → 80).
+No existing endpoint or field changed. All 39 are declarative pages over Base Application tables, keyed on
+`SystemId`; no custom AL.
+
+| Page | ID | Source table | Access | Fields |
+|---|---|---|---|---|
+| `ocpfTransferOrders` | 91024 | Transfer Header (5740) | GET / POST / PATCH / DELETE | 56 |
+| `ocpfTransferOrderLines` | 91025 | Transfer Line (5741) | GET / POST / PATCH / DELETE | 63 |
+| `ocpfPostedTransferShipments` | 91026 | Transfer Shipment Header (5744) | GET (read replica) | 44 |
+| `ocpfPostedTransferShptLines` | 91027 | Transfer Shipment Line (5745) | GET (read replica) | 35 |
+| `ocpfPostedTransferReceipts` | 91028 | Transfer Receipt Header (5746) | GET (read replica) | 44 |
+| `ocpfPostedTransferReceiptLines` | 91029 | Transfer Receipt Line (5747) | GET (read replica) | 32 |
+| `ocpfPostedDirectTransfers` | 91030 | Direct Trans. Header (5856) | GET (read replica) | 31 |
+| `ocpfPostedDirectTransferLines` | 91031 | Direct Trans. Line (5857) | GET (read replica) | 30 |
+| `ocpfItemJournalTemplates` | 91032 | Item Journal Template (82) | GET / POST / PATCH / DELETE | 19 |
+| `ocpfItemJournalBatches` | 91033 | Item Journal Batch (233) | GET / POST / PATCH / DELETE | 10 |
+| `ocpfItemJournalLines` | 91034 | Item Journal Line (83) | GET / POST / PATCH / DELETE | 170 |
+| `ocpfItemReclassJournalLines` | 91035 | Item Journal Line (83) | GET / POST / PATCH / DELETE | 170 |
+| `ocpfWhseJournalTemplates` | 91036 | Warehouse Journal Template (7309) | GET / POST / PATCH / DELETE | 16 |
+| `ocpfWhseJournalBatches` | 91037 | Warehouse Journal Batch (7310) | GET / POST / PATCH / DELETE | 10 |
+| `ocpfWhseJournalLines` | 91038 | Warehouse Journal Line (7311) | GET / POST / PATCH / DELETE | 58 |
+| `ocpfWhseReclassJournalLines` | 91039 | Warehouse Journal Line (7311) | GET / POST / PATCH / DELETE | 58 |
+| `ocpfWarehouseReceipts` | 91040 | Warehouse Receipt Header (7316) | GET / POST / PATCH / DELETE | 20 |
+| `ocpfWarehouseReceiptLines` | 91041 | Warehouse Receipt Line (7317) | GET / PATCH / DELETE | 42 |
+| `ocpfPostedWhseReceipts` | 91042 | Posted Whse. Receipt Header (7318) | GET (read replica) | 14 |
+| `ocpfPostedWhseReceiptLines` | 91043 | Posted Whse. Receipt Line (7319) | GET (read replica) | 44 |
+| `ocpfWarehouseShipments` | 91044 | Warehouse Shipment Header (7320) | GET / POST / PATCH / DELETE | 24 |
+| `ocpfWarehouseShipmentLines` | 91045 | Warehouse Shipment Line (7321) | GET / PATCH | 45 |
+| `ocpfPostedWhseShipments` | 91046 | Posted Whse. Shipment Header (7322) | GET (read replica) | 17 |
+| `ocpfPostedWhseShipmentLines` | 91047 | Posted Whse. Shipment Line (7323) | GET (read replica) | 32 |
+| `ocpfWarehouseActivityHeaders` | 91048 | Warehouse Activity Header (5766) | GET / PATCH / DELETE | 34 |
+| `ocpfWarehouseActivityLines` | 91049 | Warehouse Activity Line (5767) | GET / PATCH / DELETE | 65 |
+| `ocpfRegWhseActivityHeaders` | 91050 | Registered Whse. Activity Hdr. (5772) | GET (read replica) | 13 |
+| `ocpfRegWhseActivityLines` | 91051 | Registered Whse. Activity Line (5773) | GET (read replica) | 44 |
+| `ocpfWhseInternalPutAways` | 91052 | Whse. Internal Put-away Header (7331) | GET / POST / PATCH / DELETE | 14 |
+| `ocpfWhseInternalPutAwayLines` | 91053 | Whse. Internal Put-away Line (7332) | GET / POST / PATCH / DELETE | 26 |
+| `ocpfWhseInternalPicks` | 91054 | Whse. Internal Pick Header (7333) | GET / POST / PATCH / DELETE | 14 |
+| `ocpfWhseInternalPickLines` | 91055 | Whse. Internal Pick Line (7334) | GET / POST / PATCH / DELETE | 26 |
+| `ocpfPostedInvtPutAways` | 91056 | Posted Invt. Put-away Header (7340) | GET (read replica) | 21 |
+| `ocpfPostedInvtPutAwayLines` | 91057 | Posted Invt. Put-away Line (7341) | GET (read replica) | 37 |
+| `ocpfPostedInvtPicks` | 91058 | Posted Invt. Pick Header (7342) | GET (read replica) | 21 |
+| `ocpfPostedInvtPickLines` | 91059 | Posted Invt. Pick Line (7343) | GET (read replica) | 37 |
+| `ocpfRegInvtMovements` | 91060 | Registered Invt. Movement Hdr. (7344) | GET (read replica) | 21 |
+| `ocpfRegInvtMovementLines` | 91061 | Registered Invt. Movement Line (7345) | GET (read replica) | 37 |
+| `ocpfWarehouseRequests` | 91062 | Warehouse Request (5765) | GET | 19 |
+
+Purpose: let integrations, scanners and agents work with inventory movement end to end — create and maintain
+transfer orders and item and warehouse journal lines, follow warehouse receipts, shipments, put-aways and picks,
+set the quantities a warehouse worker handles, and read every posted and registered warehouse document.
+
+Design notes / limitations:
+- **Each page allows what Business Central's own pages allow.** Warehouse activities and receipt, shipment and
+  activity lines are created only by BC actions (Get Source Documents, Create Whse. Receipt/Shipment, Create
+  Put-away, Create Pick, …), and BC's pages set `InsertAllowed = false`; the API pages do the same.
+  `ocpfWarehouseShipmentLines` also sets `DeleteAllowed = false`, because BC's shipment subform runs a
+  direct-transfer check in page code when a line is deleted. BC locks source and identity fields on the tables.
+- **Fields BC protects only in page code are locked on the API page** (`Editable = false` on the control) — a
+  first for this catalog, found in review against BC's posting code:
+  - `ocpfWarehouseReceipts`: `createPostedHeader`, `receivingNo`, `lastReceivingNo`; `ocpfWarehouseShipments`:
+    `createPostedHeader`, `shippingNo`, `lastShippingNo`. Whse.-Post Receipt/Shipment reuse an existing posted
+    document when these are set, so a write could append lines to an old posted receipt or shipment.
+  - `ocpfWarehouseActivityHeaders`: `registeringNo`, `lastRegisteringNo` (override the number series).
+  - `ocpfWarehouseActivityLines`: `breakbulkNo`, `originalBreakbulk`, `breakbulk`, `quantity`.
+  - `ocpfItemJournalLines` / `ocpfItemReclassJournalLines`: `valueEntryType`, `correction`, `adjustment`,
+    `appliesToValueEntry`, `warehouseAdjustment` and the single-level / rolled-up cost fields — set by BC's cost
+    adjustment; Item Jnl.-Check Line skips the location and negative-transfer checks when they are set.
+  - `ocpfTransferOrderLines`: `derivedFromLineNo`, `directTransfer`.
+  Documentation.md marks them "— locked by this API".
+- **Known limits, documented rather than enforced:** `directTransfer` and `shipmentMethodCode` on a transfer
+  header are not status-checked by the table (BC's page locks them once the order is released or shipped);
+  bins/zones on activity lines are writable on every line, where BC's pages allow them only on place lines that
+  are not breakbulk; API pages are not filtered by warehouse employee, unlike BC's receipt, shipment and pick
+  pages.
+- **Transfer orders and journals are editable**, like sales orders and general journals. BC's table triggers
+  reject changes on a released transfer order to the locations, dates, shipping agent and handling times, and
+  line items and quantities (`TestStatusOpen`). Releasing, shipping, receiving, posting and registering stay in BC.
+- **Reclassification views.** `ocpfItemReclassJournalLines` is `Item Journal Line` filtered on
+  `Entry Type = Transfer`; `ocpfWhseReclassJournalLines` is `Warehouse Journal Line` filtered on
+  `Entry Type = Movement`. Lines created through them get that entry type automatically. The same lines also
+  appear in `ocpfItemJournalLines` / `ocpfWhseJournalLines`. The views filter on the entry type only, not on
+  the journal template's type.
+- **One activity entity for six document types.** `ocpfWarehouseActivityHeaders` / `Lines` cover warehouse and
+  inventory put-aways, picks and movements; filter on `type` / `activityType`.
+- **Every W1 field is exposed**, including the fields table extensions add to Item Journal Line (manufacturing,
+  service). Localization fields (IDs 10000–29999) are left out: 62 fields on transfer headers, lines and
+  shipments, almost all of them the Mexican CFDI / SAT electronic-invoicing and Carta Porte (transport) fields.
+- 18 read-only pages set `DataAccessIntent = ReadOnly` (73 pages in total now do). `ocpfWarehouseRequests`
+  does not: its rows change as source documents are released and handled. Posted warehouse receipt lines
+  update their put-away status later, so they can lag a few seconds on the replica.
+- Object names follow BC's abbreviations where the full name exceeds AL's 30-character limit:
+  `ocpfPostedTransferShptLines`, and `Reg` for registered documents (`ocpfRegWhseActivityHeaders`,
+  `ocpfRegInvtMovements`, …).
+- Permission sets: all 39 pages added to `OCPF - READ` (now 246); the 20 editable pages added to
+  `OCPF - READ/WRITE` (now 166).
+- **Build:** compiles clean against BC 27.5 symbols (only the two pre-existing `AL0432` warnings). Every new
+  page was checked against the Base Application symbols: each exposed control maps to a real field, no
+  localization or obsolete field is exposed, no other field is missing, and the page properties
+  (editability, `InsertAllowed`, `DeleteAllowed`, locked controls, `DataAccessIntent`, `SourceTableView`) are as
+  listed above. Also fixed: the `Source Table View` rows of the 20 sales and purchase document entities in
+  Documentation.md were missing a closing parenthesis.
+
+---
+
 ## v3.1.5 — Time sheets, module setup tables, dispute statuses, reminder entries (2026-12-03)
 
 20 new pages, `APIVersion = 'v3.1'` only, object IDs **91004–91023** (`app.json` 3.1.4.0 → 3.1.5.0;

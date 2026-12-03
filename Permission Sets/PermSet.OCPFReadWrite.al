@@ -5,7 +5,7 @@ permissionset 90951 "OCPF - READ/WRITE"
     Assignable = true;
     Caption = 'OCPFAPIs v3.1 - Read/Write Access';
     // Grants access to all OCPFAPIs v3.x pages with write capability
-    // on the 146 editable API pages (master data, setup, open documents,
+    // on the 166 editable API pages (master data, setup, open documents,
     // and general journal lines).
     // NOTE: Consumers also require insert/modify/delete permissions on the
     // underlying BC base application tables. Assign alongside the relevant
@@ -163,5 +163,26 @@ permissionset 90951 "OCPF - READ/WRITE"
         page "ocpfProjectsSetup" = X,
         page "ocpfFaSetup" = X,
         page "ocpfTimeSheetCommentLines" = X,
-        page "ocpfWarehouseSetup" = X;
+        page "ocpfWarehouseSetup" = X,
+        // v3.1.6 — Warehouse & Inventory category
+        page "ocpfTransferOrders" = X,
+        page "ocpfTransferOrderLines" = X,
+        page "ocpfItemJournalTemplates" = X,
+        page "ocpfItemJournalBatches" = X,
+        page "ocpfItemJournalLines" = X,
+        page "ocpfItemReclassJournalLines" = X,
+        page "ocpfWhseJournalTemplates" = X,
+        page "ocpfWhseJournalBatches" = X,
+        page "ocpfWhseJournalLines" = X,
+        page "ocpfWhseReclassJournalLines" = X,
+        page "ocpfWarehouseReceipts" = X,
+        page "ocpfWarehouseReceiptLines" = X,
+        page "ocpfWarehouseShipments" = X,
+        page "ocpfWarehouseShipmentLines" = X,
+        page "ocpfWarehouseActivityHeaders" = X,
+        page "ocpfWarehouseActivityLines" = X,
+        page "ocpfWhseInternalPutAways" = X,
+        page "ocpfWhseInternalPutAwayLines" = X,
+        page "ocpfWhseInternalPicks" = X,
+        page "ocpfWhseInternalPickLines" = X;
 }

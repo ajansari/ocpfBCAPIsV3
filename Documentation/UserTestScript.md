@@ -479,6 +479,79 @@ These entities exist at `/v3.1/` only. Run them in a sandbox (the write tests ch
 
 ---
 
+## Part 4 — v3.1.6 Additions (Warehouse & Inventory)
+
+Base URL segment: `.../ocpf_warehouseAndInventory/v3.1/`. Run in a sandbox; the write tests change data.
+
+### GT-18 — Transfer Orders: Create, Read, Update
+
+**Goal:** Confirm a transfer order can be created and maintained through the API.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `ocpfTransferOrders` `{ "transferFromCode": "<location A>", "transferToCode": "<location B>", "inTransitCode": "<in-transit location>" }` | HTTP 201; `no` assigned from Inventory Setup's Transfer Order Nos. |
+| 2 | POST `ocpfTransferOrderLines` `{ "documentNo": "<no>", "lineNo": 10000, "itemNo": "<item>", "quantity": 5 }` | HTTP 201; `transferFromCode` copied from the header, `outstandingQuantity` = 5 |
+| 3 | PATCH the line `{ "quantity": 7 }` | HTTP 200; `outstandingQuantity` = 7 |
+| 4 | Release the order in BC, then PATCH the line `{ "quantity": 8 }` | Rejected by BC (status must be Open) |
+| 5 | Reopen in BC, delete the order | — |
+
+✅ **Pass criteria:** Order and line round-trip; a released order rejects changes.
+
+---
+
+### GT-19 — Item Journals and the Reclassification View
+
+**Goal:** Confirm item journal lines can be written and the reclass view filters on Entry Type Transfer.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | GET `ocpfItemJournalTemplates?$filter=type eq 'Transfer'` | The reclassification template(s), e.g. `RECLASS` |
+| 2 | GET `ocpfItemJournalBatches?$filter=journalTemplateName eq 'RECLASS'` | Its batches |
+| 3 | POST `ocpfItemReclassJournalLines` `{ "journalTemplateName": "RECLASS", "journalBatchName": "<batch>", "lineNo": 10000, "postingDate": "<date>", "documentNo": "T-1", "itemNo": "<item>", "locationCode": "<A>", "newLocationCode": "<B>", "quantity": 1 }` | HTTP 201; `entryType` = Transfer |
+| 4 | GET `ocpfItemJournalLines?$filter=journalTemplateName eq 'RECLASS'` | The same line appears |
+| 5 | Open the Item Reclass. Journal in BC and post the line | Item ledger entries for the transfer |
+| 6 | POST `ocpfItemJournalLines` with `entryType` = `Positive Adjmt.` into an item journal batch; GET `ocpfItemReclassJournalLines` | The positive adjustment does **not** appear in the reclass view |
+
+✅ **Pass criteria:** Lines are created; the reclass view shows Transfer lines only; posting in BC works on API-created lines.
+
+---
+
+### GT-20 — Warehouse Documents: Update What a Worker Handles
+
+**Goal:** Confirm warehouse lines accept the quantities a warehouse worker sets and lock everything else.
+
+Use a location that requires receive **and** put-away (or a directed put-away and pick location such as `WHITE` in the demo company).
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | In BC, release a purchase order for that location. GET `ocpfWarehouseRequests?$filter=sourceNo eq '<purchase order>'` | The released order is listed as an inbound request |
+| 2 | In BC, create the warehouse receipt for the order. GET `ocpfWarehouseReceipts` and `ocpfWarehouseReceiptLines?$filter=no eq '<receipt no.>'` | Header and lines returned; `sourceNo` = the purchase order |
+| 3 | PATCH a line `{ "qtyToReceive": 1 }` | HTTP 200; BC shows Qty. to Receive = 1 |
+| 4 | Post the receipt in BC (this creates the put-away). GET `ocpfWarehouseActivityLines?$filter=no eq '<put-away no.>'` | Take and place lines returned |
+| 5 | PATCH a place line `{ "qtyToHandle": 1 }` | HTTP 200 |
+| 6 | Register the put-away in BC; GET `ocpfPostedWhseReceipts`, `ocpfPostedWhseReceiptLines`, `ocpfRegWhseActivityHeaders`, `ocpfRegWhseActivityLines` | The posted and registered documents are returned |
+
+✅ **Pass criteria:** Quantities to handle are writable through the API and BC posts/registers with them.
+
+---
+
+### RT-12 — Warehouse & Inventory: Writes That Must Be Rejected
+
+**Goal:** Confirm the guarded pages reject inserts, deletes, locked fields and writes to posted documents.
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `ocpfWarehouseActivityHeaders`, `ocpfWarehouseReceiptLines`, `ocpfWarehouseShipmentLines`, `ocpfWarehouseActivityLines` | Rejected (insert not allowed) |
+| 2 | DELETE a line through `ocpfWarehouseShipmentLines` | Rejected (delete not allowed) |
+| 3 | PATCH a warehouse receipt line `{ "sourceNo": "<another order>" }` and a warehouse activity line `{ "itemNo": "<another item>" }` | Rejected (field not editable); lines unchanged |
+| 4 | PATCH a warehouse receipt `{ "receivingNo": "<an existing posted receipt no.>" }` and a warehouse shipment `{ "createPostedHeader": false }` | Rejected (field not editable) |
+| 5 | PATCH an item journal line `{ "correction": true }` and an activity line `{ "quantity": 99 }` | Rejected (field not editable) |
+| 6 | POST or PATCH any of `ocpfPostedTransferShipments`, `ocpfPostedTransferReceipts`, `ocpfPostedDirectTransfers`, `ocpfPostedWhseReceipts`, `ocpfPostedWhseShipments`, `ocpfRegWhseActivityHeaders`, `ocpfPostedInvtPutAways`, `ocpfPostedInvtPicks`, `ocpfRegInvtMovements`, `ocpfWarehouseRequests` (and their line pages) | HTTP 405 |
+
+✅ **Pass criteria:** Every write in this test is rejected and nothing changes in BC.
+
+---
+
 ## Test Results Log
 
 | Test | Result | Notes | Tester | Date |
@@ -511,6 +584,10 @@ These entities exist at `/v3.1/` only. Run them in a sandbox (the write tests ch
 | GT-16 | | | | |
 | GT-17 | | | | |
 | RT-11 | | | | |
+| GT-18 | | | | |
+| GT-19 | | | | |
+| GT-20 | | | | |
+| RT-12 | | | | |
 
 ---
 
@@ -522,4 +599,5 @@ These entities exist at `/v3.1/` only. Run them in a sandbox (the write tests ch
 - **$expand not supported (v3.0):** Navigation properties between headers and lines are not configured. Use separate GET calls for header and line data.
 - **ETag behavior:** BC returns ETags on GET responses. PATCH without `If-Match` succeeds (last-write-wins). Provide `If-Match` for optimistic concurrency control.
 - **Time sheets are read-only (v3.1.5):** headers, lines and details are GET only. Create time sheets, enter hours, and submit/approve/post in BC; only comments can be written through the API.
+- **Warehouse documents are created by BC (v3.1.6):** warehouse activities and receipt, shipment and activity lines are created by BC actions; the API updates them (and deletes all but shipment lines). Posting numbers and cost-adjustment fields are locked. Posting and registering stay in BC.
 - **Deleted records:** Once a record is deleted, its `systemId` is gone permanently. There is no recycle bin in the API.

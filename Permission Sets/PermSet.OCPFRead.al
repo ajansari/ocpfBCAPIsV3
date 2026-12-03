@@ -4,7 +4,7 @@ permissionset 90950 "OCPF - READ"
 {
     Assignable = true;
     Caption = 'OCPFAPIs v3.1 - Read Access';
-    // Grants access to all 207 OCPFAPIs v3.x API pages in read mode.
+    // Grants access to all 246 OCPFAPIs v3.x API pages in read mode.
     // NOTE: Consumers also require read permissions on the underlying
     // Business Central base application tables. Assign alongside the
     // relevant BC base permission sets (e.g. D365 READ).
@@ -218,5 +218,45 @@ permissionset 90950 "OCPF - READ"
         page "ocpfTimeSheetDetailArchives" = X,
         page "ocpfTimeSheetCmtLineArchives" = X,
         page "ocpfWarehouseSetup" = X,
-        page "ocpfReminderFinChargeEntries" = X;
+        page "ocpfReminderFinChargeEntries" = X,
+        // v3.1.6 — Warehouse & Inventory category
+        page "ocpfTransferOrders" = X,
+        page "ocpfTransferOrderLines" = X,
+        page "ocpfPostedTransferShipments" = X,
+        page "ocpfPostedTransferShptLines" = X,
+        page "ocpfPostedTransferReceipts" = X,
+        page "ocpfPostedTransferReceiptLines" = X,
+        page "ocpfPostedDirectTransfers" = X,
+        page "ocpfPostedDirectTransferLines" = X,
+        page "ocpfItemJournalTemplates" = X,
+        page "ocpfItemJournalBatches" = X,
+        page "ocpfItemJournalLines" = X,
+        page "ocpfItemReclassJournalLines" = X,
+        page "ocpfWhseJournalTemplates" = X,
+        page "ocpfWhseJournalBatches" = X,
+        page "ocpfWhseJournalLines" = X,
+        page "ocpfWhseReclassJournalLines" = X,
+        page "ocpfWarehouseReceipts" = X,
+        page "ocpfWarehouseReceiptLines" = X,
+        page "ocpfPostedWhseReceipts" = X,
+        page "ocpfPostedWhseReceiptLines" = X,
+        page "ocpfWarehouseShipments" = X,
+        page "ocpfWarehouseShipmentLines" = X,
+        page "ocpfPostedWhseShipments" = X,
+        page "ocpfPostedWhseShipmentLines" = X,
+        page "ocpfWarehouseActivityHeaders" = X,
+        page "ocpfWarehouseActivityLines" = X,
+        page "ocpfRegWhseActivityHeaders" = X,
+        page "ocpfRegWhseActivityLines" = X,
+        page "ocpfWhseInternalPutAways" = X,
+        page "ocpfWhseInternalPutAwayLines" = X,
+        page "ocpfWhseInternalPicks" = X,
+        page "ocpfWhseInternalPickLines" = X,
+        page "ocpfPostedInvtPutAways" = X,
+        page "ocpfPostedInvtPutAwayLines" = X,
+        page "ocpfPostedInvtPicks" = X,
+        page "ocpfPostedInvtPickLines" = X,
+        page "ocpfRegInvtMovements" = X,
+        page "ocpfRegInvtMovementLines" = X,
+        page "ocpfWarehouseRequests" = X;
 }

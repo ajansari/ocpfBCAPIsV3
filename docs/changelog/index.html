@@ -64,6 +64,353 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <article class="panel">
 <h1>BC API Catalog Changelog</h1>
+<h2 id="v3-1-6-warehouse-inventory-category-2026-12-03">v3.1.6 — Warehouse &amp; Inventory category (2026-12-03)</h2>
+<p>New API group <strong><code>ocpf_warehouseAndInventory</code></strong> — 39 pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91024–91062</strong>
+(<code>app.json</code> 3.1.5.0 → 3.1.6.0; entity count 207 → 246, editable 146 → 166, read-only 61 → 80).
+No existing endpoint or field changed. All 39 are declarative pages over Base Application tables, keyed on
+<code>SystemId</code>; no custom AL.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">ID</th>
+<th scope="col">Source table</th>
+<th scope="col">Access</th>
+<th scope="col">Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ocpfTransferOrders</code></td>
+<td>91024</td>
+<td>Transfer Header (5740)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>56</td>
+</tr>
+<tr>
+<td><code>ocpfTransferOrderLines</code></td>
+<td>91025</td>
+<td>Transfer Line (5741)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>63</td>
+</tr>
+<tr>
+<td><code>ocpfPostedTransferShipments</code></td>
+<td>91026</td>
+<td>Transfer Shipment Header (5744)</td>
+<td>GET (read replica)</td>
+<td>44</td>
+</tr>
+<tr>
+<td><code>ocpfPostedTransferShptLines</code></td>
+<td>91027</td>
+<td>Transfer Shipment Line (5745)</td>
+<td>GET (read replica)</td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>ocpfPostedTransferReceipts</code></td>
+<td>91028</td>
+<td>Transfer Receipt Header (5746)</td>
+<td>GET (read replica)</td>
+<td>44</td>
+</tr>
+<tr>
+<td><code>ocpfPostedTransferReceiptLines</code></td>
+<td>91029</td>
+<td>Transfer Receipt Line (5747)</td>
+<td>GET (read replica)</td>
+<td>32</td>
+</tr>
+<tr>
+<td><code>ocpfPostedDirectTransfers</code></td>
+<td>91030</td>
+<td>Direct Trans. Header (5856)</td>
+<td>GET (read replica)</td>
+<td>31</td>
+</tr>
+<tr>
+<td><code>ocpfPostedDirectTransferLines</code></td>
+<td>91031</td>
+<td>Direct Trans. Line (5857)</td>
+<td>GET (read replica)</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>ocpfItemJournalTemplates</code></td>
+<td>91032</td>
+<td>Item Journal Template (82)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>19</td>
+</tr>
+<tr>
+<td><code>ocpfItemJournalBatches</code></td>
+<td>91033</td>
+<td>Item Journal Batch (233)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>ocpfItemJournalLines</code></td>
+<td>91034</td>
+<td>Item Journal Line (83)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>170</td>
+</tr>
+<tr>
+<td><code>ocpfItemReclassJournalLines</code></td>
+<td>91035</td>
+<td>Item Journal Line (83)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>170</td>
+</tr>
+<tr>
+<td><code>ocpfWhseJournalTemplates</code></td>
+<td>91036</td>
+<td>Warehouse Journal Template (7309)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ocpfWhseJournalBatches</code></td>
+<td>91037</td>
+<td>Warehouse Journal Batch (7310)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>ocpfWhseJournalLines</code></td>
+<td>91038</td>
+<td>Warehouse Journal Line (7311)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>58</td>
+</tr>
+<tr>
+<td><code>ocpfWhseReclassJournalLines</code></td>
+<td>91039</td>
+<td>Warehouse Journal Line (7311)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>58</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseReceipts</code></td>
+<td>91040</td>
+<td>Warehouse Receipt Header (7316)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseReceiptLines</code></td>
+<td>91041</td>
+<td>Warehouse Receipt Line (7317)</td>
+<td>GET / PATCH / DELETE</td>
+<td>42</td>
+</tr>
+<tr>
+<td><code>ocpfPostedWhseReceipts</code></td>
+<td>91042</td>
+<td>Posted Whse. Receipt Header (7318)</td>
+<td>GET (read replica)</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfPostedWhseReceiptLines</code></td>
+<td>91043</td>
+<td>Posted Whse. Receipt Line (7319)</td>
+<td>GET (read replica)</td>
+<td>44</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseShipments</code></td>
+<td>91044</td>
+<td>Warehouse Shipment Header (7320)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>24</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseShipmentLines</code></td>
+<td>91045</td>
+<td>Warehouse Shipment Line (7321)</td>
+<td>GET / PATCH</td>
+<td>45</td>
+</tr>
+<tr>
+<td><code>ocpfPostedWhseShipments</code></td>
+<td>91046</td>
+<td>Posted Whse. Shipment Header (7322)</td>
+<td>GET (read replica)</td>
+<td>17</td>
+</tr>
+<tr>
+<td><code>ocpfPostedWhseShipmentLines</code></td>
+<td>91047</td>
+<td>Posted Whse. Shipment Line (7323)</td>
+<td>GET (read replica)</td>
+<td>32</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseActivityHeaders</code></td>
+<td>91048</td>
+<td>Warehouse Activity Header (5766)</td>
+<td>GET / PATCH / DELETE</td>
+<td>34</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseActivityLines</code></td>
+<td>91049</td>
+<td>Warehouse Activity Line (5767)</td>
+<td>GET / PATCH / DELETE</td>
+<td>65</td>
+</tr>
+<tr>
+<td><code>ocpfRegWhseActivityHeaders</code></td>
+<td>91050</td>
+<td>Registered Whse. Activity Hdr. (5772)</td>
+<td>GET (read replica)</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>ocpfRegWhseActivityLines</code></td>
+<td>91051</td>
+<td>Registered Whse. Activity Line (5773)</td>
+<td>GET (read replica)</td>
+<td>44</td>
+</tr>
+<tr>
+<td><code>ocpfWhseInternalPutAways</code></td>
+<td>91052</td>
+<td>Whse. Internal Put-away Header (7331)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfWhseInternalPutAwayLines</code></td>
+<td>91053</td>
+<td>Whse. Internal Put-away Line (7332)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>26</td>
+</tr>
+<tr>
+<td><code>ocpfWhseInternalPicks</code></td>
+<td>91054</td>
+<td>Whse. Internal Pick Header (7333)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfWhseInternalPickLines</code></td>
+<td>91055</td>
+<td>Whse. Internal Pick Line (7334)</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>26</td>
+</tr>
+<tr>
+<td><code>ocpfPostedInvtPutAways</code></td>
+<td>91056</td>
+<td>Posted Invt. Put-away Header (7340)</td>
+<td>GET (read replica)</td>
+<td>21</td>
+</tr>
+<tr>
+<td><code>ocpfPostedInvtPutAwayLines</code></td>
+<td>91057</td>
+<td>Posted Invt. Put-away Line (7341)</td>
+<td>GET (read replica)</td>
+<td>37</td>
+</tr>
+<tr>
+<td><code>ocpfPostedInvtPicks</code></td>
+<td>91058</td>
+<td>Posted Invt. Pick Header (7342)</td>
+<td>GET (read replica)</td>
+<td>21</td>
+</tr>
+<tr>
+<td><code>ocpfPostedInvtPickLines</code></td>
+<td>91059</td>
+<td>Posted Invt. Pick Line (7343)</td>
+<td>GET (read replica)</td>
+<td>37</td>
+</tr>
+<tr>
+<td><code>ocpfRegInvtMovements</code></td>
+<td>91060</td>
+<td>Registered Invt. Movement Hdr. (7344)</td>
+<td>GET (read replica)</td>
+<td>21</td>
+</tr>
+<tr>
+<td><code>ocpfRegInvtMovementLines</code></td>
+<td>91061</td>
+<td>Registered Invt. Movement Line (7345)</td>
+<td>GET (read replica)</td>
+<td>37</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseRequests</code></td>
+<td>91062</td>
+<td>Warehouse Request (5765)</td>
+<td>GET</td>
+<td>19</td>
+</tr>
+</tbody></table></div>
+<p>Purpose: let integrations, scanners and agents work with inventory movement end to end — create and maintain
+transfer orders and item and warehouse journal lines, follow warehouse receipts, shipments, put-aways and picks,
+set the quantities a warehouse worker handles, and read every posted and registered warehouse document.</p>
+<p>Design notes / limitations:</p>
+<ul>
+<li><strong>Each page allows what Business Central&#39;s own pages allow.</strong> Warehouse activities and receipt, shipment and
+activity lines are created only by BC actions (Get Source Documents, Create Whse. Receipt/Shipment, Create
+Put-away, Create Pick, …), and BC&#39;s pages set <code>InsertAllowed = false</code>; the API pages do the same.
+<code>ocpfWarehouseShipmentLines</code> also sets <code>DeleteAllowed = false</code>, because BC&#39;s shipment subform runs a
+direct-transfer check in page code when a line is deleted. BC locks source and identity fields on the tables.</li>
+<li><strong>Fields BC protects only in page code are locked on the API page</strong> (<code>Editable = false</code> on the control) — a
+first for this catalog, found in review against BC&#39;s posting code:<ul>
+<li><code>ocpfWarehouseReceipts</code>: <code>createPostedHeader</code>, <code>receivingNo</code>, <code>lastReceivingNo</code>; <code>ocpfWarehouseShipments</code>:
+<code>createPostedHeader</code>, <code>shippingNo</code>, <code>lastShippingNo</code>. Whse.-Post Receipt/Shipment reuse an existing posted
+document when these are set, so a write could append lines to an old posted receipt or shipment.</li>
+<li><code>ocpfWarehouseActivityHeaders</code>: <code>registeringNo</code>, <code>lastRegisteringNo</code> (override the number series).</li>
+<li><code>ocpfWarehouseActivityLines</code>: <code>breakbulkNo</code>, <code>originalBreakbulk</code>, <code>breakbulk</code>, <code>quantity</code>.</li>
+<li><code>ocpfItemJournalLines</code> / <code>ocpfItemReclassJournalLines</code>: <code>valueEntryType</code>, <code>correction</code>, <code>adjustment</code>,
+<code>appliesToValueEntry</code>, <code>warehouseAdjustment</code> and the single-level / rolled-up cost fields — set by BC&#39;s cost
+adjustment; Item Jnl.-Check Line skips the location and negative-transfer checks when they are set.</li>
+<li><code>ocpfTransferOrderLines</code>: <code>derivedFromLineNo</code>, <code>directTransfer</code>.
+Documentation.md marks them &quot;— locked by this API&quot;.</li>
+</ul>
+</li>
+<li><strong>Known limits, documented rather than enforced:</strong> <code>directTransfer</code> and <code>shipmentMethodCode</code> on a transfer
+header are not status-checked by the table (BC&#39;s page locks them once the order is released or shipped);
+bins/zones on activity lines are writable on every line, where BC&#39;s pages allow them only on place lines that
+are not breakbulk; API pages are not filtered by warehouse employee, unlike BC&#39;s receipt, shipment and pick
+pages.</li>
+<li><strong>Transfer orders and journals are editable</strong>, like sales orders and general journals. BC&#39;s table triggers
+reject changes on a released transfer order to the locations, dates, shipping agent and handling times, and
+line items and quantities (<code>TestStatusOpen</code>). Releasing, shipping, receiving, posting and registering stay in BC.</li>
+<li><strong>Reclassification views.</strong> <code>ocpfItemReclassJournalLines</code> is <code>Item Journal Line</code> filtered on
+<code>Entry Type = Transfer</code>; <code>ocpfWhseReclassJournalLines</code> is <code>Warehouse Journal Line</code> filtered on
+<code>Entry Type = Movement</code>. Lines created through them get that entry type automatically. The same lines also
+appear in <code>ocpfItemJournalLines</code> / <code>ocpfWhseJournalLines</code>. The views filter on the entry type only, not on
+the journal template&#39;s type.</li>
+<li><strong>One activity entity for six document types.</strong> <code>ocpfWarehouseActivityHeaders</code> / <code>Lines</code> cover warehouse and
+inventory put-aways, picks and movements; filter on <code>type</code> / <code>activityType</code>.</li>
+<li><strong>Every W1 field is exposed</strong>, including the fields table extensions add to Item Journal Line (manufacturing,
+service). Localization fields (IDs 10000–29999) are left out: 62 fields on transfer headers, lines and
+shipments, almost all of them the Mexican CFDI / SAT electronic-invoicing and Carta Porte (transport) fields.</li>
+<li>18 read-only pages set <code>DataAccessIntent = ReadOnly</code> (73 pages in total now do). <code>ocpfWarehouseRequests</code>
+does not: its rows change as source documents are released and handled. Posted warehouse receipt lines
+update their put-away status later, so they can lag a few seconds on the replica.</li>
+<li>Object names follow BC&#39;s abbreviations where the full name exceeds AL&#39;s 30-character limit:
+<code>ocpfPostedTransferShptLines</code>, and <code>Reg</code> for registered documents (<code>ocpfRegWhseActivityHeaders</code>,
+<code>ocpfRegInvtMovements</code>, …).</li>
+<li>Permission sets: all 39 pages added to <code>OCPF - READ</code> (now 246); the 20 editable pages added to
+<code>OCPF - READ/WRITE</code> (now 166).</li>
+<li><strong>Build:</strong> compiles clean against BC 27.5 symbols (only the two pre-existing <code>AL0432</code> warnings). Every new
+page was checked against the Base Application symbols: each exposed control maps to a real field, no
+localization or obsolete field is exposed, no other field is missing, and the page properties
+(editability, <code>InsertAllowed</code>, <code>DeleteAllowed</code>, locked controls, <code>DataAccessIntent</code>, <code>SourceTableView</code>) are as
+listed above. Also fixed: the <code>Source Table View</code> rows of the 20 sales and purchase document entities in
+Documentation.md were missing a closing parenthesis.</li>
+</ul>
+<hr>
 <h2 id="v3-1-5-time-sheets-module-setup-tables-dispute-statuses-reminder-entries-2026-12-03">v3.1.5 — Time sheets, module setup tables, dispute statuses, reminder entries (2026-12-03)</h2>
 <p>20 new pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91004–91023</strong> (<code>app.json</code> 3.1.4.0 → 3.1.5.0;
 entity count 187 → 207, editable 135 → 146, read-only 52 → 61). No existing endpoint or field changed.
@@ -1331,187 +1678,7 @@ Editable = false;
 <h3 id="correction-b3-01-character-in-field-identifiers-all-16-sales-files">CORRECTION B3-01 — <code>%</code> Character in Field Identifiers (All 16 Sales Files)</h3>
 <p><strong>Fields affected:</strong> Any BC field whose name ends with <code>%</code> (e.g., <code>Payment Discount %</code>, <code>VAT %</code>, <code>Prepayment %</code>, <code>Line Discount %</code>, <code>Profit %</code>, <code>VAT Base Discount %</code>, <code>Prepmt. Payment Discount %</code>, <code>Prepayment VAT %</code>)</p>
 <p><strong>Problem:</strong> The <code>to_camel()</code> generator function did not strip the <code>%</code> character. AL identifiers may only contain letters, digits, and underscores — <code>%</code> is illegal and causes a compiler error.</p>
-<p><strong>Fix:</strong> Appended <code>Pct</code> suffix to replace the trailing <code>%</code> in the identifier. Source field reference remains unchanged (still quotes the <code>%</code> in the BC field name).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Before</th>
-<th scope="col">After</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>field(paymentDiscount%; Rec.&quot;Payment Discount %&quot;)</code></td>
-<td><code>field(paymentDiscountPct; Rec.&quot;Payment Discount %&quot;)</code></td>
-</tr>
-<tr>
-<td><code>field(vat%; Rec.&quot;VAT %&quot;)</code></td>
-<td><code>field(vatPct; Rec.&quot;VAT %&quot;)</code></td>
-</tr>
-<tr>
-<td><code>field(lineDiscount%; Rec.&quot;Line Discount %&quot;)</code></td>
-<td><code>field(lineDiscountPct; Rec.&quot;Line Discount %&quot;)</code></td>
-</tr>
-</tbody></table></div>
-<p><strong>Files affected:</strong> All 16 Sales API pages</p>
-<p><strong>Generator rule added:</strong> Strip all non-alphanumeric characters from camelCase identifiers. Specifically: <code>%</code> → <code>Pct</code>; apply before the reserved-keyword check.</p>
-<hr>
-<h3 id="correction-b2-01-invoice-copies-field-not-excluded-by-existing-obsolete-filter">CORRECTION B2-01 — <code>Invoice Copies</code> Field Not Excluded by Existing Obsolete Filter</h3>
-<p><strong>Field removed:</strong> <code>Invoice Copies</code> (field 40) from Table 18 <code>Customer</code></p>
-<p><strong>Why it slipped through:</strong> The field uses the <code>#if not CLEAN27</code> conditional compilation pattern:</p>
-<ul>
-<li>Under <code>CLEAN27</code> = not set (default in v27.5 symbol file): <code>ObsoleteState = Pending</code>, <code>ObsoleteTag = &#39;27.0&#39;</code></li>
-<li>Under <code>CLEAN27</code> = set: <code>ObsoleteState = Removed</code>, <code>ObsoleteTag = &#39;30.0&#39;</code></li>
-</ul>
-<p>The existing filter excluded <code>Pending</code> fields only when <code>ObsoleteRemovalVersion</code> was explicitly set and ≤ 28.0. This field has no <code>ObsoleteRemovalVersion</code> property — only <code>ObsoleteTag</code>, which the filter did not check.</p>
-<p><strong>Policy change:</strong> Exclude <strong>all</strong> <code>ObsoleteState = Pending</code> fields regardless of whether <code>ObsoleteRemovalVersion</code> is set. A deprecated field has no place in a new API library irrespective of its scheduled removal version.</p>
-<p><strong>Going forward:</strong> The generator for Batches 3–6 treats any <code>Pending</code> state as an immediate exclusion, no version check required.</p>
-<p><strong>File affected:</strong> <code>API.Customers.al</code></p>
-<hr>
-<h3 id="correction-b2-02-area-field-identifier-conflicts-with-al-page-layout-keyword">CORRECTION B2-02 — <code>Area</code> Field Identifier Conflicts with AL Page Layout Keyword</h3>
-<p><strong>Field fixed:</strong> <code>Area</code> (field 62) on Table 32 <code>Item Ledger Entry</code></p>
-<p><strong>Problem:</strong> The <code>to_camel()</code> generator function produced <code>area</code> as the AL identifier for this field. In BC AL page syntax, <code>area</code> is a layout section keyword (<code>area(content)</code>, <code>area(actions)</code>, <code>area(factboxes)</code>). Using it as a <code>field()</code> identifier inside a repeater causes a compiler error.</p>
-<p><strong>How identified:</strong> User reported compiler error on the field. Diagnosis confirmed <code>area</code> is an AL page-context reserved word. Audit of all 53 Batch 1+2 source tables found this as the only occurrence.</p>
-<p><strong>Fix:</strong> Identifier renamed from <code>area</code> to <code>areaCode</code> in <code>API.ItemLedgerEntries.al</code>.</p>
-<p><strong>Generator rule added:</strong> The following identifiers are treated as reserved page-layout keywords and will be suffixed with their field type (e.g., <code>Code</code>, <code>Option</code>, <code>Boolean</code>) if produced by <code>to_camel()</code>:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Reserved identifier</th>
-<th scope="col">AL usage context</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>area</code></td>
-<td><code>area(content)</code>, <code>area(actions)</code> etc.</td>
-</tr>
-<tr>
-<td><code>group</code></td>
-<td><code>group(name)</code> in page layout</td>
-</tr>
-<tr>
-<td><code>value</code></td>
-<td><code>value(option)</code> in option definitions</td>
-</tr>
-<tr>
-<td><code>key</code></td>
-<td><code>key(name; fields)</code> in keys section</td>
-</tr>
-<tr>
-<td><code>label</code></td>
-<td><code>label</code> keyword</td>
-</tr>
-<tr>
-<td><code>index</code></td>
-<td>key index definitions</td>
-</tr>
-<tr>
-<td><code>trigger</code></td>
-<td><code>trigger OnXxx()</code></td>
-</tr>
-<tr>
-<td><code>field</code></td>
-<td><code>field(id; source)</code> — the declaration keyword itself</td>
-</tr>
-</tbody></table></div>
-<p><strong>File affected:</strong> <code>API.ItemLedgerEntries.al</code></p>
-<hr>
-<h2 id="batch-1-corefinancial">Batch 1 — CoreFinancial</h2>
-<h3 id="correction-b1-01-vat-business-posting-group-wrong-table-number-in-tdd">CORRECTION B1-01 — VAT Business Posting Group: Wrong Table Number in TDD</h3>
-<p><strong>TDD stated:</strong> <code>VAT Business Posting Group (320)</code><br><strong>Actual BC v27 table:</strong> <code>VAT Business Posting Group</code> = <strong>Table 323</strong><br><strong>Table 320 in BC v27:</strong> <code>Tax Jurisdiction</code> — a US Sales Tax localization table, explicitly out of scope per FRD Section 1.1</p>
-<p><strong>How discovered:</strong> Direct inspection of the BC Base Application v27.5 AL source extracted from the <code>.alpackages</code> symbol file. The <code>TaxJurisdiction.Table.al</code> file declared <code>table 320</code>, not a VAT table.</p>
-<p><strong>Impact:</strong> Object 90817 (<code>ocpfVatBusinessPostingGroups</code>) correctly sources from Table 323. Had the TDD number been used, the page would have exposed US localization data in violation of the W1 compatibility requirement.</p>
-<p><strong>TDD/FRD updated:</strong> Yes — both documents corrected from <code>(320)</code> to <code>(323)</code>.</p>
-<hr>
-<h3 id="correction-b1-02-vat-product-posting-group-wrong-table-number-in-tdd">CORRECTION B1-02 — VAT Product Posting Group: Wrong Table Number in TDD</h3>
-<p><strong>TDD stated:</strong> <code>VAT Product Posting Group (321)</code><br><strong>Actual BC v27 table:</strong> <code>VAT Product Posting Group</code> = <strong>Table 324</strong><br><strong>Table 321 in BC v27:</strong> <code>Tax Group</code> — a US Sales Tax localization table, explicitly out of scope per FRD Section 1.1</p>
-<p><strong>How discovered:</strong> Same symbol file inspection as B1-01. The <code>TaxGroup.Table.al</code> file declared <code>table 321</code>.</p>
-<p><strong>Impact:</strong> Object 90818 (<code>ocpfVatProductPostingGroups</code>) correctly sources from Table 324.</p>
-<p><strong>TDD/FRD updated:</strong> Yes — both documents corrected from <code>(321)</code> to <code>(324)</code>.</p>
-<hr>
-<h3 id="notes-not-deviations-confirmed-design-decisions">NOTES (not deviations — confirmed design decisions)</h3>
-<ul>
-<li><p><strong>FlowFilter fields excluded:</strong> All 24 source tables were scanned. Any field with type <code>FlowFilter</code> was excluded from the API pages. FlowFilter fields are virtual filter fields, not real data fields — they cannot be meaningfully returned in an OData response and are not part of the table&#39;s stored data.</p>
-</li>
-<li><p><strong>BLOB fields excluded:</strong> No raw BLOB fields were present in any Batch 1 source table. Policy applied cleanly with nothing to exclude.</p>
-</li>
-<li><p><strong>Obsolete fields:</strong> Several fields across Batch 1 tables carried <code>ObsoleteState = Pending</code> with removal versions ≤ 28.0 and were excluded per TDD Section 7.6 policy. No <code>ObsoleteState = Removed</code> fields were encountered (they no longer exist in the compiled table and cannot be referenced).</p>
-</li>
-<li><p><strong>ToolTip sourcing:</strong> Where the BC source table defined a <code>ToolTip</code> on a field, that tooltip was used directly. Where none was defined, a generic description was generated in the form <em>&quot;Specifies the [field name] for this [table name] record.&quot;</em> This is consistent with BC&#39;s own API library convention.</p>
-</li>
-</ul>
-<h3 id="correction-b1-05-44-localization-specific-fields-removed-across-5-files">CORRECTION B1-05 — 44 Localization-Specific Fields Removed Across 5 Files</h3>
-<p><strong>Root cause:</strong> The field extraction script filtered on <code>ObsoleteState</code> and field type but did not filter on field ID range. In BC, fields with IDs 10000–29999 are reserved for localization-specific content. These fields are physically present in the Base Application <code>.app</code> symbol file (which bundles W1 + NA + MX content) and were extracted alongside W1 fields.</p>
-<p><strong>Localizations affected and fields removed:</strong></p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Localization</th>
-<th scope="col">Tables Affected</th>
-<th scope="col">Example Fields Removed</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>CA (Canada)</td>
-<td>G/L Account, G/L Entry, Cust. Ledger Entry</td>
-<td>GIFI Code, STE Transaction ID, GST/HST</td>
-</tr>
-<tr>
-<td>MX (Mexico — CFDI e-invoicing)</td>
-<td>G/L Account, Cust. Ledger Entry, GL Setup, VAT Posting Setup</td>
-<td>SAT Account Code, CFDI Enabled, PAC Code, CFDI VAT Exemption</td>
-</tr>
-<tr>
-<td>NA/US</td>
-<td>Cust. Ledger Entry, GL Setup, Vendor Ledger Entry</td>
-<td>Tax Exemption No., Bank Rec. Adj. Doc. Nos., Deposit Nos.</td>
-</tr>
-</tbody></table></div>
-<p><strong>Total removed:</strong> 44 fields across 5 files (<code>API.ChartOfAccounts.al</code>, <code>API.CustLedgerEntries.al</code>, <code>API.GeneralLedgerEntries.al</code>, <code>API.GeneralLedgerSetup.al</code>, <code>API.VatPostingSetup.al</code>)</p>
-<p><strong>Fields retained from the 10000+ range:</strong> Fields 99000752–99000754 on <code>General Posting Setup</code> (Direct Cost Applied Account, Overhead Applied Account, Purchase Variance Account) are W1 Manufacturing module fields, not localization fields, and were correctly retained.</p>
-<p><strong>Going forward:</strong> All future batch generators will exclude fields with IDs 10000–89999 by default, retaining only the 99000000+ range for W1 Manufacturing fields on a case-by-case basis.</p>
-<hr>
-<h3 id="correction-b1-06-irs-1099-fields-vendor-ledger-entry-separate-entry">CORRECTION B1-06 — IRS 1099 Fields (Vendor Ledger Entry) — Separate Entry</h3>
-<p><em>(These two fields were caught and removed in the same pass as B1-05 above. Documented separately as they were the trigger for the broader audit.)</em></p>
-<p><strong>Fields removed:</strong> <code>IRS 1099 Code</code> (field 10020), <code>IRS 1099 Amount</code> (field 10021) from Table 25.<br>See B1-05 for full context.</p>
-<hr>
-<h3 id="correction-b1-05-original-irs-1099-fields-removed-from-vendor-ledger-entries">CORRECTION B1-05 (original) — IRS 1099 Fields Removed from Vendor Ledger Entries</h3>
-<p><strong>Fields removed:</strong> <code>IRS 1099 Code</code> (field 10020), <code>IRS 1099 Amount</code> (field 10021) from Table 25 <code>Vendor Ledger Entry</code></p>
-<p><strong>Why:</strong> Both fields carry <code>ObsoleteState = Pending</code> with <code>ObsoleteTag = &#39;25.0&#39;</code> and <code>ObsoleteRemovalVersion = &#39;28.0&#39;</code>, placing them squarely within the TDD Section 7.6 exclusion rule (<code>Pending</code> with removal ≤ 28.0 → exclude). They were included by the initial field extraction script because the conditional compilation block (<code>#if not CLEAN25</code>) presented them as Pending rather than Removed in the v27.5 symbol file.</p>
-<p><strong>Additional context:</strong> These are US localization fields (IRS = Internal Revenue Service) that Microsoft has moved to the separate <strong>IRS Forms</strong> app. They were never populated on W1 tenants. On US tenants, Microsoft is actively migrating data to the IRS Forms app. At v28 these fields will be physically removed from the table — keeping them would cause a compile failure at the next major upgrade.</p>
-<p><strong>Decision:</strong> Excluded permanently. US customers needing IRS 1099 data should consume it from the IRS Forms app, not from these deprecated columns. No v3.1 deferral warranted.</p>
-<p><strong>File affected:</strong> <code>API.VendorLedgerEntries.al</code></p>
-<hr>
-<h3 id="correction-b1-03-four-entity-names-exceeded-the-30-character-al-identifier-limit">CORRECTION B1-03 — Four Entity Names Exceeded the 30-Character AL Identifier Limit</h3>
-<p><strong>AL rule:</strong> Object names and identifiers must not exceed 30 characters.</p>
-<p>The following names from the TDD exceeded this limit and were shortened using standard BC abbreviations (Gen = General, Bus = Business, Prod = Product, Dtld = Detailed, Ledg = Ledger):</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Original (TDD)</th>
-<th scope="col">Length</th>
-<th scope="col">Shortened</th>
-<th scope="col">Length</th>
-<th scope="col">Used in</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>ocpfGeneralBusinessPostingGroups</code></td>
-<td>32</td>
-<td><code>ocpfGenBusPostingGroups</code></td>
-<td>24</td>
-<td>Page name, EntitySetName</td>
-</tr>
-<tr>
-<td><code>ocpfGeneralBusinessPostingGroup</code></td>
-<td>31</td>
-<td><code>ocpfGenBusPostingGroup</code></td>
-<td>23</td>
-<td>EntityName</td>
-</tr>
-<tr>
-<td><code>ocpfGeneralProductPostingGroups</code></td>
-<td>31</td>
-<td><code>ocpfGenProdPostingGroups</code></
+<p><strong>Fix
     </article>
   </div></main>
 </div>

@@ -12,6 +12,8 @@ This document expands the earlier relationship overview so it includes the full 
 >
 > **Revision note (v3.1.5, December 2026):** added 20 tables — the nine time sheet tables (Projects & Assets), the module setup tables (Sales & Receivables, Purchases & Payables, Inventory, Resources, Jobs, FA, Human Resources, Marketing and Warehouse Setup), Dispute Status (Core Financial) and Reminder/Fin. Charge Entry (System & Setup) — to the entity map and to families 1, 5 and 6. Setup tables are one record per company; they carry number series and defaults rather than parent/child keys, so the map shows them without arrows.
 
+>
+> **Revision note (v3.1.6, December 2026):** added the **Warehouse & Inventory** category (37 tables behind 39 API pages, family 10 below): transfer orders and their posted shipments, receipts and direct transfers; item and warehouse journals; warehouse receipts, shipments, activities (put-aways, picks, movements) and internal put-aways/picks with their posted and registered documents; and warehouse requests. The two reclassification journal pages are filtered views of the item and warehouse journal line tables, so they add no table.
 ## Relationship Notation
 
 - 1:N = one parent record to many child records
@@ -204,6 +206,45 @@ flowchart LR
         PAL["Posted Assembly Line"]
     end
 
+    subgraph WarehouseInv["Warehouse & Inventory (new in v3.1.6)"]
+        TRO["Transfer Header"]
+        TROL["Transfer Line"]
+        TSHP["Transfer Shipment Header"]
+        TSHPL["Transfer Shipment Line"]
+        TRCP["Transfer Receipt Header"]
+        TRCPL["Transfer Receipt Line"]
+        DTR["Direct Trans. Header"]
+        DTRL["Direct Trans. Line"]
+        IJT["Item Journal Template"]
+        IJB["Item Journal Batch"]
+        IJL["Item Journal Line"]
+        WJT["Warehouse Journal Template"]
+        WJB["Warehouse Journal Batch"]
+        WJL["Warehouse Journal Line"]
+        WRCH["Warehouse Receipt Header"]
+        WRCL["Warehouse Receipt Line"]
+        PWRCH["Posted Whse. Receipt Header"]
+        PWRCL["Posted Whse. Receipt Line"]
+        WSHH["Warehouse Shipment Header"]
+        WSHL["Warehouse Shipment Line"]
+        PWSHH["Posted Whse. Shipment Header"]
+        PWSHL["Posted Whse. Shipment Line"]
+        WACH["Warehouse Activity Header"]
+        WACL["Warehouse Activity Line"]
+        RWACH["Registered Whse. Activity Hdr."]
+        RWACL["Registered Whse. Activity Line"]
+        WIPAH["Whse. Internal Put-away Header"]
+        WIPAL["Whse. Internal Put-away Line"]
+        WIPKH["Whse. Internal Pick Header"]
+        WIPKL["Whse. Internal Pick Line"]
+        PIPAH["Posted Invt. Put-away Header"]
+        PIPAL["Posted Invt. Put-away Line"]
+        PIPKH["Posted Invt. Pick Header"]
+        PIPKL["Posted Invt. Pick Line"]
+        RIMH["Registered Invt. Movement Hdr."]
+        RIML["Registered Invt. Movement Line"]
+        WREQ["Warehouse Request"]
+    end
     subgraph Service["Service Management (new in v3.1)"]
         SMS["Service Mgt. Setup"]
         SOT["Service Order Type"]
@@ -388,6 +429,38 @@ flowchart LR
     TSHA --> TSLA
     TSLA --> TSDA
     TSHA --> TSCA
+    TRO --> TROL
+    TRO --> TSHP
+    TSHP --> TSHPL
+    TRO --> TRCP
+    TRCP --> TRCPL
+    DTR --> DTRL
+    LOC --> TRO
+    ITEM --> TROL
+    IJT --> IJB
+    IJB --> IJL
+    ITEM --> IJL
+    WJT --> WJB
+    WJB --> WJL
+    WRCH --> WRCL
+    WRCL --> PL
+    WRCH --> PWRCH
+    PWRCH --> PWRCL
+    WSHH --> WSHL
+    WSHL --> SL
+    WSHH --> PWSHH
+    PWSHH --> PWSHL
+    WACH --> WACL
+    WACH --> RWACH
+    RWACH --> RWACL
+    WIPAH --> WIPAL
+    WIPKH --> WIPKL
+    PIPAH --> PIPAL
+    PIPKH --> PIPKL
+    RIMH --> RIML
+    LOC --> WREQ
+    WREQ --> WRCH
+    WREQ --> WSHH
 ```
 
 ---
@@ -593,6 +666,32 @@ Platform virtual tables in `System.Security.AccessControl`. These are keyed by n
 | User | Access Control | 1:N | User Security ID — individual users only (assigning a permission set to a security group is done in the BC UI, not this API) |
 | Access Control | Company (Company Name) | N:1 | Company Name (blank = all companies) |
 
+### 10. Warehouse & Inventory *(new in v3.1.6)*
+
+| Parent table | Child / related table | Relationship | Driving field(s) |
+|---|---|---|---|
+| Transfer Header | Transfer Line | 1:N | Document No. |
+| Location | Transfer Header | 1:N | Transfer-from Code / Transfer-to Code / In-Transit Code |
+| Transfer Header | Transfer Shipment Header / Transfer Receipt Header | 1:N | Transfer Order No. |
+| Transfer Shipment Header | Transfer Shipment Line | 1:N | Document No. |
+| Transfer Receipt Header | Transfer Receipt Line | 1:N | Document No. |
+| Direct Trans. Header | Direct Trans. Line | 1:N | Document No. |
+| Item Journal Template | Item Journal Batch | 1:N | Journal Template Name |
+| Item Journal Batch | Item Journal Line | 1:N | Journal Template Name + Journal Batch Name (reclassification lines: Entry Type = Transfer) |
+| Warehouse Journal Template | Warehouse Journal Batch | 1:N | Journal Template Name (+ Location Code) |
+| Warehouse Journal Batch | Warehouse Journal Line | 1:N | Journal Template Name + Journal Batch Name + Location Code (reclassification lines: Entry Type = Movement) |
+| Warehouse Receipt Header | Warehouse Receipt Line | 1:N | No. |
+| Warehouse Shipment Header | Warehouse Shipment Line | 1:N | No. |
+| Warehouse Receipt / Shipment / Activity Line | Purchase Line / Sales Line / Transfer Line / Prod. Order Component / … | N:1 | Source Type + Source Subtype + Source No. + Source Line No. |
+| Posted Whse. Receipt Header | Posted Whse. Receipt Line | 1:N | No. (Whse. Receipt No. links back to the open receipt) |
+| Posted Whse. Shipment Header | Posted Whse. Shipment Line | 1:N | No. (Whse. Shipment No. links back to the open shipment) |
+| Warehouse Activity Header | Warehouse Activity Line | 1:N | Type + No. (Activity Type + No. on the line) |
+| Registered Whse. Activity Hdr. | Registered Whse. Activity Line | 1:N | Type + No. (Whse. Activity No. links back to the activity) |
+| Whse. Internal Put-away Header / Pick Header | Whse. Internal Put-away Line / Pick Line | 1:N | No. |
+| Posted Invt. Put-away Header / Posted Invt. Pick Header / Registered Invt. Movement Hdr. | their lines | 1:N | No. |
+| Location | Warehouse Request | 1:N | Location Code (+ Type, Source Type, Source Subtype, Source No.) |
+| Item | Transfer Line / Item Journal Line / Warehouse documents | 1:N | Item No. |
+
 ---
 
 ## Practical Integration View
@@ -612,6 +711,8 @@ For API integration, the most valuable join paths are:
 11. Permission Set → Permission Set Permissions, and Permission Set → Permission Set Assignment → User *(v3.1.3)*
 12. Resource → Time Sheet Header → Time Sheet Line → Time Sheet Detail (hours per day) → Time Sheet Posting Entry, and the archived copies once posted *(v3.1.5)*
 13. Customer → Cust. Ledger Entry → Dispute Status / Reminder/Fin. Charge Entry (collections trail) *(v3.1.5)*
+14. Sales / Purchase / Transfer order → Warehouse Request → Warehouse Shipment / Receipt → Warehouse Activity (pick / put-away) → posted and registered documents *(v3.1.6)*
+15. Location → Transfer Order → Transfer Shipment → Transfer Receipt *(v3.1.6)*
 
 ## Summary
 

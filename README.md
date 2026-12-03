@@ -4,15 +4,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0 for existing integrations)  
-**App Version:** 3.1.5.0  
+**App Version:** 3.1.6.0  
 **Object Range:** 90800–91099  
 **BC Version:** Business Central 2025 Wave 2 (v27.5+)  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 207 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 246 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -22,6 +22,19 @@ Each API page maps directly to a standard BC source table and exposes every stan
 ## For full documentation, view Documentation.md in the [Documentation](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md) folder.
 
 ## What changed
+
+### v3.1.6 (December 2026)
+
+**New Warehouse & Inventory category** (`ocpf_warehouseAndInventory`): **39 entities**, v3.1-only, object IDs 91024–91062. Additive and non-breaking: no existing endpoint or field changed.
+
+- **Transfer orders:** `ocpfTransferOrders` and `ocpfTransferOrderLines` (editable), plus posted transfer shipments, receipts and direct transfers with their lines (read-only).
+- **Item journals** (editable): templates, batches and `ocpfItemJournalLines` for every item journal type. `ocpfItemReclassJournalLines` is a view of the reclassification lines (Entry Type Transfer).
+- **Warehouse journals** (editable): templates, batches and `ocpfWhseJournalLines`. `ocpfWhseReclassJournalLines` is a view of the reclassification lines (Entry Type Movement).
+- **Warehouse documents:**
+  - Editable: warehouse receipts and shipments, warehouse activities (put-aways, picks and movements, for both warehouse and inventory), and internal put-aways and picks.
+  - Read-only: posted receipts and shipments, registered warehouse activities, posted inventory put-aways and picks, registered inventory movements, and warehouse requests.
+- **Each API page allows what Business Central's own pages allow.** BC creates warehouse activities and receipt, shipment and activity lines with its own actions, so the API can update them but not create them. Shipment lines can't be deleted through the API either. Fields that tie a line to its source document stay locked, and so do fields BC protects in its own pages, such as the posting numbers on receipts and shipments and the cost-adjustment fields on item journal lines. A scanner or WMS can set quantities to handle, bins and lot/serial numbers, but can't re-point a line or redirect posting. Releasing, posting and registering stay in BC.
+- Catalog: **246 entities (166 editable / 80 read-only)**. `OCPF - READ` covers all 246; `OCPF - READ/WRITE` covers 166. App version 3.1.5.0 → 3.1.6.0.
 
 ### v3.1.5 (December 2026)
 
@@ -82,4 +95,5 @@ The complete field-by-field delta is in [ChangeLog.md](https://github.com/ajansa
 - ~~Module setup tables~~ — ✅ shipped in v3.1.5: Sales & Receivables, Purchases & Payables, Inventory, Resources, Projects (Jobs), Fixed Asset, Human Resources, Marketing, and Warehouse Setup.
 - ~~Dispute Statuses~~ — ✅ shipped in v3.1.5
 - ~~Reminder Entries~~ — ✅ shipped in v3.1.5 as `ocpfReminderFinChargeEntries`
+- ~~Transfer orders, item and warehouse journals (including reclassification), and warehouse transaction documents~~ — ✅ shipped in v3.1.6 as the `ocpf_warehouseAndInventory` category
 

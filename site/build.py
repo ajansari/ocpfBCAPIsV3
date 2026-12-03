@@ -55,7 +55,7 @@ while i < len(lines):
         cat["group"] = re.search(r"`(ocpf_[A-Za-z]+)`", ln).group(1)
     elif ln.startswith("### ocpf"):
         ent = {"name": ln[4:].strip(), "desc": "", "table": "", "id": 0, "editable": False, "v31only": False,
-               "replica": False, "key": "", "fields": [], "notes": []}
+               "replica": False, "noinsert": False, "nodelete": False, "view": "", "key": "", "fields": [], "notes": []}
         cat["entities"].append(ent)
     elif ent is not None:
         if ln.startswith("**Description:**"):
@@ -66,8 +66,12 @@ while i < len(lines):
             ent["id"] = int(ln.split("|")[2].strip())
         elif ln.startswith("| Editable |"):
             ent["editable"] = "✅" in ln
+            ent["noinsert"] = "no POST" in ln
+            ent["nodelete"] = "or DELETE" in ln
         elif ln.startswith("| API Version |"):
             ent["v31only"] = "only" in ln
+        elif ln.startswith("| Source Table View |"):
+            ent["view"] = ln.split("|")[2].strip().strip("`")
         elif ln.startswith("| Data Access Intent |"):
             ent["replica"] = True
         elif ln.startswith("| OData Key |"):
@@ -88,7 +92,8 @@ for c in categories:
     c["readonly"] = len(c["entities"]) - c["editable"]
 editable = sum(c["editable"] for c in categories)
 readonly = total - editable
-assert total == 207 and len(categories) == 9, (total, len(categories))
+assert total == 246 and len(categories) == 10, (total, len(categories))
+AC = next(c for c in categories if c["slug"] == "access-control")
 
 GETTING_STARTED = f"""
 ## Install
@@ -185,7 +190,7 @@ Microsoft's `v2.0` APIs cover a curated set of entities with simplified, renamed
 
 ### Which version should I call, v3.0 or v3.1?
 
-Call `/v{API_VERSION}/`. Existing v3.0 integrations keep working unchanged; the newer entities (Manufacturing, Service Management, Access Control, time sheets, the module setup tables and a few master-data tables) exist only at v3.1.
+Call `/v{API_VERSION}/`. Existing v3.0 integrations keep working unchanged; the newer entities (Manufacturing, Service Management, Access Control, time sheets, the module setup tables, Warehouse & Inventory and a few master-data tables) exist only at v3.1.
 
 ### Can I write to every entity?
 
@@ -220,7 +225,7 @@ ac_tab = "## What you can and cannot do\n" + ac + f"""
 
 | Entity | Source table | Page ID | Access |
 |---|---|---|---|
-""" + "".join(f'| [{e["name"]}](/reference/access-control/#{e["name"]}) | {e["table"]} | {e["id"]} | {"GET · POST · DELETE" if e["editable"] else "GET"} |\n' for e in categories[-1]["entities"]) + """
+""" + "".join(f'| [{e["name"]}](/reference/access-control/#{e["name"]}) | {e["table"]} | {e["id"]} | {"GET · POST · DELETE" if e["editable"] else "GET"} |\n' for e in AC["entities"]) + """
 All four are served at `/v3.1/` under the `ocpf_accessControl` API group and are keyed on natural composite keys rather than `systemId`.
 
 ## Assigning a permission set to a user
@@ -285,6 +290,7 @@ def entity_html(c, e):
     badges += f'<span class="b id">{e["id"]}</span>'
     if not e["editable"]: ops = "GET"
     elif c["slug"] == "access-control": ops = "GET · POST · DELETE"
+    elif e["noinsert"]: ops = "GET · PATCH" if e["nodelete"] else "GET · PATCH · DELETE"
     else: ops = "GET · POST · PATCH · DELETE"
     n = len(e["fields"])
     h = [f'<details class="ent" id="{esc(e["name"])}"><summary><h3><span class="en">{esc(e["name"])}</span><span class="eb">{badges}</span>'
@@ -292,6 +298,7 @@ def entity_html(c, e):
     props = [("Source table", esc(e["table"])), ("Page ID", str(e["id"])), ("API group", f'<code>{esc(c["group"])}</code>'),
              ("API versions", "v3.1 only" if e["v31only"] else "v3.0 and v3.1"), ("Operations", ops),
              ("OData key", e["key"] or "<code>systemId</code>")]
+    if e["view"]: props.append(("Filter", f'<code>{esc(e["view"])}</code>'))
     if e["replica"]: props.append(("Data access intent", "ReadOnly (SQL read replica)"))
     props.append(("Fields", str(n)))
     h += [f"<div><span>{k}</span><b>{v}</b></div>" for k, v in props]
@@ -312,7 +319,7 @@ TAB_DEFS = [("getting-started", "Getting Started"), ("reference", "Reference"), 
 def tabs_html(active):
     return "".join(f'<a class="tab" href="/{k}/"' + (' aria-current="page"' if k == active else "") + f'>{t}</a>' for k, t in TAB_DEFS)
 
-LEGEND = '<p class="legend2">Field legend: 🔑 key · ✅ writable stored field · 🧮 computed (FlowField, read-only) · 🔍 filter (FlowFilter) · — read-only stored field (every field of a read-only entity, and fields Business Central itself marks as not editable).</p>'
+LEGEND = '<p class="legend2">Field legend: 🔑 key · ✅ writable stored field · 🧮 computed (FlowField, read-only) · 🔍 filter (FlowFilter) · — read-only stored field (every field of a read-only entity, fields Business Central itself marks as not editable, and fields this API locks because Business Central protects them in its own pages).</p>'
 
 # ─────────────────────────── page definitions ───────────────────────────
 pages = []   # path (with trailing slash), title, desc, h1, body, crumbs [(name, path)], tab, extra_ld, scripts
@@ -409,7 +416,7 @@ for c in categories:
 SOURCE_ZIP = f"{REPO}/archive/refs/heads/main.zip"
 ID_FROM, ID_TO = app["idRanges"][0]["from"], app["idRanges"][0]["to"]
 AL_DIRS = sorted(d.name for d in ROOT.iterdir() if d.is_dir() and d.name != "Permission Sets" and not d.name.startswith((".", "_")) and any(d.glob("*.al")) and d.name != "ATS")
-assert (ROOT / "Permission Sets").is_dir() and len(AL_DIRS) == 9, AL_DIRS
+assert (ROOT / "Permission Sets").is_dir() and len(AL_DIRS) == 10, AL_DIRS
 AL_FOLDERS = ", ".join(f"<code>{d}</code>" for d in AL_DIRS)
 AL_TREE = "".join(f'<a href="{REPO}/tree/main/{d.replace(" ", "%20")}" target="_blank" rel="noopener"><span>{d}/</span><small>{sum(1 for _ in (ROOT / d).glob("*.al"))} {"AL files" if d == "Permission Sets" else "API pages"}</small></a>' for d in AL_DIRS + ["Permission Sets"])
 
@@ -448,6 +455,7 @@ page = bust((HERE / "template.html").read_text())
 def verbs(c, e):
     if not e["editable"]: return '<i class="get">GET</i><i class="ro">READ-ONLY</i>'
     if c["slug"] == "access-control": return '<i class="get">GET</i><i class="post">POST</i><i class="del">DEL</i>'
+    if e["noinsert"]: return '<i class="get">GET</i><i class="patch">PATCH</i>' + ('' if e["nodelete"] else '<i class="del">DEL</i>')
     return '<i class="get">GET</i><i class="post">POST</i><i class="patch">PATCH</i><i class="del">DEL</i>'
 ticker = "".join(f'<span class="e">{esc(e["name"])}<span class="v">{verbs(c, e)}</span></span>' for c in categories for e in c["entities"])
 ENTMAP = {k: [c["slug"], e["name"]] for k, (c, e) in ENT.items()}

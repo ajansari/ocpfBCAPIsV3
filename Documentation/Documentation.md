@@ -2,15 +2,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0; see ChangeLog)  
-**App Version:** 3.1.5.0  
+**App Version:** 3.1.6.0  
 **BC Version:** 2025 Wave 2 (v27.5+)  
 **Object Range:** 90800–91099  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Business Central extension that exposes 207 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Business Central extension that exposes 246 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -66,14 +66,27 @@ Additive, non-breaking. **20 new entities, v3.1-only, object IDs 91004–91023.*
 - **Reminder/Finance Charge Entries** (*System & Setup*, +1, read-only): `ocpfReminderFinChargeEntries`, the log of issued reminders and finance charge memos per customer ledger entry.
 - Six of the nine new read-only pages (posting entries, archives, reminder/fin. charge entries) set `DataAccessIntent = ReadOnly`. Catalog totals: **207 entities, 146 editable / 61 read-only**. `OCPF - READ` covers all 207 pages; `OCPF - READ/WRITE` covers the 146 editable ones. App version `app.json` 3.1.4.0 → 3.1.5.0.
 
+#### v3.1.6 (December 2026)
+
+Additive, non-breaking. New **Warehouse & Inventory** category (`ocpf_warehouseAndInventory`), **39 entities, v3.1-only, object IDs 91024–91062.** Every existing endpoint is unchanged.
+
+- **Transfer orders** (+8): `ocpfTransferOrders` and `ocpfTransferOrderLines` (editable); posted transfer shipments, receipts and direct transfers with their lines (read-only).
+- **Item journals** (+4, editable): `ocpfItemJournalTemplates`, `ocpfItemJournalBatches`, `ocpfItemJournalLines` (every item journal type), and `ocpfItemReclassJournalLines`, a filtered view of the lines with Entry Type Transfer.
+- **Warehouse journals** (+4, editable): `ocpfWhseJournalTemplates`, `ocpfWhseJournalBatches`, `ocpfWhseJournalLines`, and `ocpfWhseReclassJournalLines`, a filtered view of the lines with Entry Type Movement.
+- **Warehouse documents** (+22): warehouse receipts and shipments, warehouse activities (put-aways, picks and movements, warehouse and inventory) and internal put-aways and picks are editable; posted receipts and shipments, registered warehouse activities, posted inventory put-aways and picks, and registered inventory movements are read-only.
+- **Locations are not filtered by warehouse employee.** BC's receipt, shipment and pick pages show only the locations the user is a warehouse employee for; API pages, like every other OCPF page, return all locations the caller's permissions allow.
+- **Warehouse requests** (+1, read-only): the released source documents waiting for warehouse handling.
+- **Each page allows what Business Central's own pages allow.** Warehouse activities and receipt, shipment and activity lines are created by BC actions, so their API pages reject POST (`InsertAllowed = false`, as in BC's pages); shipment lines also reject DELETE. BC locks source and identity fields on the tables, and this release locks with `Editable = false` the fields BC's pages hide or lock in page code: the posting numbers on receipts, shipments and activities, the breakbulk fields and `quantity` on activity lines, the cost-adjustment fields on item journal lines, and `derivedFromLineNo` / `directTransfer` on transfer lines. Integrations can set the quantities to handle, bins and lot/serial numbers but cannot re-point a line or redirect posting. Releasing, posting and registering stay in BC.
+- 18 of the 19 new read-only pages set `DataAccessIntent = ReadOnly` (warehouse requests keep changing, so they don't). Catalog totals: **246 entities, 166 editable / 80 read-only**. `OCPF - READ` covers all 246 pages; `OCPF - READ/WRITE` covers the 166 editable ones. App version `app.json` 3.1.5.0 → 3.1.6.0.
+
 The complete field-by-field delta is recorded in [ChangeLog.md](ChangeLog.md).
 
 ### Key characteristics
 
-- **Broad coverage** — 207 standard BC tables across core financials, master data, sales, purchasing, projects, time sheets, fixed assets, module setup, manufacturing, assembly, service management, system setup, and access control
+- **Broad coverage** — 246 API pages over standard BC tables across core financials, master data, sales, purchasing, projects, time sheets, fixed assets, module setup, warehouse and inventory transactions, manufacturing, assembly, service management, system setup, and access control
 - **Full field exposure** — every non-localization field on each source table is available, including flow fields and filter fields
 - **Consistent shape** — all pages follow the same API group/entity naming convention and use `SystemId` as the OData key (the access-control pages are the exception — they key on natural composite keys)
-- **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (146 editable, 61 read-only). 55 of the 61 read-only pages (immutable ledger/register/posted-document/archive entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
+- **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (166 editable, 80 read-only). 73 of the 80 read-only pages (immutable ledger/register/posted-document/archive entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
 - **Localization-neutral** — fields tied to specific country/region localizations are intentionally excluded so the package installs and behaves identically in any market
 
 #### Access control endpoints — what's possible and what isn't
@@ -102,7 +115,7 @@ In short: use these endpoints to *understand* the security setup and to *hand an
 
 This document lists every API page, its source table, editability, and every exposed field.
 
-**Field-level Editable legend:** 🔑 Key (OData key, read-only) · ✅ writable stored field · 🧮 computed (FlowField — calculated on read, never writable) · 🔍 filter (FlowFilter — not stored; used only to parameterize computed fields) · — stored field that cannot be written: every field on a read-only page, and, on the pages added in app 3.1.5, a field that Business Central itself marks as not editable ("— not editable in BC").
+**Field-level Editable legend:** 🔑 Key (OData key, read-only) · ✅ writable stored field · 🧮 computed (FlowField — calculated on read, never writable) · 🔍 filter (FlowFilter — not stored; used only to parameterize computed fields) · — stored field that cannot be written: every field on a read-only page, and, on the pages added in app 3.1.5, a field that Business Central itself marks as not editable ("— not editable in BC"); the same applies to the pages added in app 3.1.6, which also mark "— locked by this API" for fields locked on the API page because Business Central protects them in its own pages.
 On read-only pages (❌ at page level) every field is read-only regardless of its glyph. Where a read-only page is also served from the read-only replica, its property table carries a `Data Access Intent = ReadOnly` row.
 
 ---
@@ -121,8 +134,9 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [System & Setup](#system--setup) | `ocpf_systemAndSetup` | 11 | 7 | 4 |
 | [Manufacturing](#manufacturing) 🆕 | `ocpf_manufacturing` | 34 | 29 | 5 |
 | [Service Management](#service-management) 🆕 | `ocpf_serviceManagement` | 30 | 20 | 10 |
+| [Warehouse & Inventory](#warehouse--inventory) 🆕 | `ocpf_warehouseAndInventory` | 39 | 20 | 19 |
 | [Access Control](#access-control) 🆕 | `ocpf_accessControl` | 4 | 1 | 3 |
-| **Total** | | **207** | **146** | **61** |
+| **Total** | | **246** | **166** | **80** |
 
 <details>
 <summary><b>Core Financial</b> — 26 entities · <code>ocpf_coreFinancial</code></summary>
@@ -388,6 +402,53 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfServiceInvoiceLines](#ocpfserviceinvoicelines) | Service Invoice Line | 90997 | 👁 |
 | [ocpfServiceCrMemoHeaders](#ocpfservicecrmemoheaders) | Service Cr.Memo Header | 90998 | 👁 |
 | [ocpfServiceCrMemoLines](#ocpfservicecrmemolines) | Service Cr.Memo Line | 90999 | 👁 |
+
+</details>
+
+<details>
+<summary><b>Warehouse & Inventory</b> — 39 entities · <code>ocpf_warehouseAndInventory</code> · 🆕 new in app 3.1.6</summary>
+
+| Entity | Source Table | Page ID | Access |
+|---|---|---|:---:|
+| [ocpfTransferOrders](#ocpftransferorders) | Transfer Header | 91024 | ✏️ |
+| [ocpfTransferOrderLines](#ocpftransferorderlines) | Transfer Line | 91025 | ✏️ |
+| [ocpfPostedTransferShipments](#ocpfpostedtransfershipments) | Transfer Shipment Header | 91026 | 👁 |
+| [ocpfPostedTransferShptLines](#ocpfpostedtransfershptlines) | Transfer Shipment Line | 91027 | 👁 |
+| [ocpfPostedTransferReceipts](#ocpfpostedtransferreceipts) | Transfer Receipt Header | 91028 | 👁 |
+| [ocpfPostedTransferReceiptLines](#ocpfpostedtransferreceiptlines) | Transfer Receipt Line | 91029 | 👁 |
+| [ocpfPostedDirectTransfers](#ocpfposteddirecttransfers) | Direct Trans. Header | 91030 | 👁 |
+| [ocpfPostedDirectTransferLines](#ocpfposteddirecttransferlines) | Direct Trans. Line | 91031 | 👁 |
+| [ocpfItemJournalTemplates](#ocpfitemjournaltemplates) | Item Journal Template | 91032 | ✏️ |
+| [ocpfItemJournalBatches](#ocpfitemjournalbatches) | Item Journal Batch | 91033 | ✏️ |
+| [ocpfItemJournalLines](#ocpfitemjournallines) | Item Journal Line | 91034 | ✏️ |
+| [ocpfItemReclassJournalLines](#ocpfitemreclassjournallines) | Item Journal Line | 91035 | ✏️ |
+| [ocpfWhseJournalTemplates](#ocpfwhsejournaltemplates) | Warehouse Journal Template | 91036 | ✏️ |
+| [ocpfWhseJournalBatches](#ocpfwhsejournalbatches) | Warehouse Journal Batch | 91037 | ✏️ |
+| [ocpfWhseJournalLines](#ocpfwhsejournallines) | Warehouse Journal Line | 91038 | ✏️ |
+| [ocpfWhseReclassJournalLines](#ocpfwhsereclassjournallines) | Warehouse Journal Line | 91039 | ✏️ |
+| [ocpfWarehouseReceipts](#ocpfwarehousereceipts) | Warehouse Receipt Header | 91040 | ✏️ |
+| [ocpfWarehouseReceiptLines](#ocpfwarehousereceiptlines) | Warehouse Receipt Line | 91041 | ✏️ |
+| [ocpfPostedWhseReceipts](#ocpfpostedwhsereceipts) | Posted Whse. Receipt Header | 91042 | 👁 |
+| [ocpfPostedWhseReceiptLines](#ocpfpostedwhsereceiptlines) | Posted Whse. Receipt Line | 91043 | 👁 |
+| [ocpfWarehouseShipments](#ocpfwarehouseshipments) | Warehouse Shipment Header | 91044 | ✏️ |
+| [ocpfWarehouseShipmentLines](#ocpfwarehouseshipmentlines) | Warehouse Shipment Line | 91045 | ✏️ |
+| [ocpfPostedWhseShipments](#ocpfpostedwhseshipments) | Posted Whse. Shipment Header | 91046 | 👁 |
+| [ocpfPostedWhseShipmentLines](#ocpfpostedwhseshipmentlines) | Posted Whse. Shipment Line | 91047 | 👁 |
+| [ocpfWarehouseActivityHeaders](#ocpfwarehouseactivityheaders) | Warehouse Activity Header | 91048 | ✏️ |
+| [ocpfWarehouseActivityLines](#ocpfwarehouseactivitylines) | Warehouse Activity Line | 91049 | ✏️ |
+| [ocpfRegWhseActivityHeaders](#ocpfregwhseactivityheaders) | Registered Whse. Activity Hdr. | 91050 | 👁 |
+| [ocpfRegWhseActivityLines](#ocpfregwhseactivitylines) | Registered Whse. Activity Line | 91051 | 👁 |
+| [ocpfWhseInternalPutAways](#ocpfwhseinternalputaways) | Whse. Internal Put-away Header | 91052 | ✏️ |
+| [ocpfWhseInternalPutAwayLines](#ocpfwhseinternalputawaylines) | Whse. Internal Put-away Line | 91053 | ✏️ |
+| [ocpfWhseInternalPicks](#ocpfwhseinternalpicks) | Whse. Internal Pick Header | 91054 | ✏️ |
+| [ocpfWhseInternalPickLines](#ocpfwhseinternalpicklines) | Whse. Internal Pick Line | 91055 | ✏️ |
+| [ocpfPostedInvtPutAways](#ocpfpostedinvtputaways) | Posted Invt. Put-away Header | 91056 | 👁 |
+| [ocpfPostedInvtPutAwayLines](#ocpfpostedinvtputawaylines) | Posted Invt. Put-away Line | 91057 | 👁 |
+| [ocpfPostedInvtPicks](#ocpfpostedinvtpicks) | Posted Invt. Pick Header | 91058 | 👁 |
+| [ocpfPostedInvtPickLines](#ocpfpostedinvtpicklines) | Posted Invt. Pick Line | 91059 | 👁 |
+| [ocpfRegInvtMovements](#ocpfreginvtmovements) | Registered Invt. Movement Hdr. | 91060 | 👁 |
+| [ocpfRegInvtMovementLines](#ocpfreginvtmovementlines) | Registered Invt. Movement Line | 91061 | 👁 |
+| [ocpfWarehouseRequests](#ocpfwarehouserequests) | Warehouse Request | 91062 | 👁 |
 
 </details>
 
@@ -4274,7 +4335,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesQuotes` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Quote)` |
+| Source Table View | `where("Document Type" = const(Quote))` |
 | Field Count | 182 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -4479,7 +4540,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesQuoteLines` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Quote)` |
+| Source Table View | `where("Document Type" = const(Quote))` |
 | Field Count | 194 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -4696,7 +4757,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesOrders` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Order)` |
+| Source Table View | `where("Document Type" = const(Order))` |
 | Field Count | 182 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -4901,7 +4962,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesOrderLines` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Order)` |
+| Source Table View | `where("Document Type" = const(Order))` |
 | Field Count | 194 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -5118,7 +5179,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesInvoices` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Invoice)` |
+| Source Table View | `where("Document Type" = const(Invoice))` |
 | Field Count | 182 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -5323,7 +5384,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesInvoiceLines` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Invoice)` |
+| Source Table View | `where("Document Type" = const(Invoice))` |
 | Field Count | 194 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -5540,7 +5601,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesCreditMemos` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Credit Memo")` |
+| Source Table View | `where("Document Type" = const("Credit Memo"))` |
 | Field Count | 182 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -5745,7 +5806,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesCreditMemoLines` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Credit Memo")` |
+| Source Table View | `where("Document Type" = const("Credit Memo"))` |
 | Field Count | 194 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -6994,7 +7055,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesBlanketOrders` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Blanket Order")` |
+| Source Table View | `where("Document Type" = const("Blanket Order"))` |
 | Field Count | 182 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -7199,7 +7260,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfSalesBlanketOrderLines` |
 | API Group | `ocpf_sales` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Blanket Order")` |
+| Source Table View | `where("Document Type" = const("Blanket Order"))` |
 | Field Count | 194 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -7601,7 +7662,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseOrders` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Order)` |
+| Source Table View | `where("Document Type" = const(Order))` |
 | Field Count | 159 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -7783,7 +7844,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseOrderLines` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Order)` |
+| Source Table View | `where("Document Type" = const(Order))` |
 | Field Count | 211 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -8017,7 +8078,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseInvoices` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Invoice)` |
+| Source Table View | `where("Document Type" = const(Invoice))` |
 | Field Count | 159 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -8199,7 +8260,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseInvoiceLines` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Invoice)` |
+| Source Table View | `where("Document Type" = const(Invoice))` |
 | Field Count | 211 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -8433,7 +8494,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseCreditMemos` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Credit Memo")` |
+| Source Table View | `where("Document Type" = const("Credit Memo"))` |
 | Field Count | 159 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -8615,7 +8676,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseCreditMemoLines` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Credit Memo")` |
+| Source Table View | `where("Document Type" = const("Credit Memo"))` |
 | Field Count | 211 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -9873,7 +9934,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseQuotes` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Quote)` |
+| Source Table View | `where("Document Type" = const(Quote))` |
 | Field Count | 159 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -10055,7 +10116,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseQuoteLines` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const(Quote)` |
+| Source Table View | `where("Document Type" = const(Quote))` |
 | Field Count | 211 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -10289,7 +10350,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseBlanketOrders` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Blanket Order")` |
+| Source Table View | `where("Document Type" = const("Blanket Order"))` |
 | Field Count | 159 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -10471,7 +10532,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Entity Set Name | `ocpfPurchaseBlanketOrderLines` |
 | API Group | `ocpf_purchasing` |
 | Editable | ✅ Yes (POST/PATCH/DELETE supported) |
-| Source Table View | `where("Document Type" = const("Blanket Order")` |
+| Source Table View | `where("Document Type" = const("Blanket Order"))` |
 | Field Count | 211 |
 
 | # | Identifier | BC Field Name | Caption | Editable |
@@ -17098,6 +17159,2473 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | 97 | `priceCalculationMethod` | Price Calculation Method | Price Calculation Method | — |
 | 98 | `allowLineDisc` | Allow Line Disc. | Allow Line Disc. | — |
 | 99 | `customerDiscGroup` | Customer Disc. Group | Customer Disc. Group | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+## Warehouse & Inventory
+
+[↑ Table of Contents](#table-of-contents)
+
+*Category introduced in app 3.1.6 (`ocpf_warehouseAndInventory`), object IDs 91024–91062. Transfer orders, item and warehouse journals, warehouse receipts, shipments, put-aways, picks and movements, and their posted and registered documents.*
+
+**API Group URL segment:** `ocpf_warehouseAndInventory`  
+**Pages:** 39 (20 editable, 19 read-only)  
+
+### ocpfTransferOrders
+
+**Description:** Transfer Orders — open orders that move inventory from one location to another, optionally through an in-transit location.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Header |
+| Page ID | 91024 |
+| Page Name | `ocpfTransferOrders` |
+| Entity Set Name | `ocpfTransferOrders` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 56 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `transferFromCode` | Transfer-from Code | Transfer-from Code | ✅ |
+| 4 | `transferFromName` | Transfer-from Name | Transfer-from Name | ✅ |
+| 5 | `transferFromName2` | Transfer-from Name 2 | Transfer-from Name 2 | ✅ |
+| 6 | `transferFromAddress` | Transfer-from Address | Transfer-from Address | ✅ |
+| 7 | `transferFromAddress2` | Transfer-from Address 2 | Transfer-from Address 2 | ✅ |
+| 8 | `transferFromPostCode` | Transfer-from Post Code | Transfer-from Post Code | ✅ |
+| 9 | `transferFromCity` | Transfer-from City | Transfer-from City | ✅ |
+| 10 | `transferFromCounty` | Transfer-from County | Transfer-from County | ✅ |
+| 11 | `trsfFromCountryRegionCode` | Trsf.-from Country/Region Code | Trsf.-from Country/Region Code | ✅ |
+| 12 | `transferToCode` | Transfer-to Code | Transfer-to Code | ✅ |
+| 13 | `transferToName` | Transfer-to Name | Transfer-to Name | ✅ |
+| 14 | `transferToName2` | Transfer-to Name 2 | Transfer-to Name 2 | ✅ |
+| 15 | `transferToAddress` | Transfer-to Address | Transfer-to Address | ✅ |
+| 16 | `transferToAddress2` | Transfer-to Address 2 | Transfer-to Address 2 | ✅ |
+| 17 | `transferToPostCode` | Transfer-to Post Code | Transfer-to Post Code | ✅ |
+| 18 | `transferToCity` | Transfer-to City | Transfer-to City | ✅ |
+| 19 | `transferToCounty` | Transfer-to County | Transfer-to County | ✅ |
+| 20 | `trsfToCountryRegionCode` | Trsf.-to Country/Region Code | Trsf.-to Country/Region Code | ✅ |
+| 21 | `postingDate` | Posting Date | Posting Date | ✅ |
+| 22 | `shipmentDate` | Shipment Date | Shipment Date | ✅ |
+| 23 | `receiptDate` | Receipt Date | Receipt Date | ✅ |
+| 24 | `status` | Status | Status | — not editable in BC |
+| 25 | `comment` | Comment | Comment | 🧮 computed |
+| 26 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | ✅ |
+| 27 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | ✅ |
+| 28 | `inTransitCode` | In-Transit Code | In-Transit Code | ✅ |
+| 29 | `noSeries` | No. Series | No. Series | ✅ |
+| 30 | `lastShipmentNo` | Last Shipment No. | Last Shipment No. | — not editable in BC |
+| 31 | `lastReceiptNo` | Last Receipt No. | Last Receipt No. | — not editable in BC |
+| 32 | `transferFromContact` | Transfer-from Contact | Transfer-from Contact | ✅ |
+| 33 | `transferToContact` | Transfer-to Contact | Transfer-to Contact | ✅ |
+| 34 | `externalDocumentNo` | External Document No. | External Document No. | ✅ |
+| 35 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | ✅ |
+| 36 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | ✅ |
+| 37 | `shippingTime` | Shipping Time | Shipping Time | ✅ |
+| 38 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | ✅ |
+| 39 | `transactionType` | Transaction Type | Transaction Type | ✅ |
+| 40 | `transportMethod` | Transport Method | Transport Method | ✅ |
+| 41 | `partnerVatId` | Partner VAT ID | Partner VAT ID | ✅ |
+| 42 | `entryExitPoint` | Entry/Exit Point | Entry/Exit Point | ✅ |
+| 43 | `area` | Area | Area | ✅ |
+| 44 | `transactionSpecification` | Transaction Specification | Transaction Specification | ✅ |
+| 45 | `directTransfer` | Direct Transfer | Direct Transfer | ✅ |
+| 46 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — not editable in BC |
+| 47 | `shippingAdvice` | Shipping Advice | Shipping Advice | ✅ |
+| 48 | `postingFromWhseRef` | Posting from Whse. Ref. | Posting from Whse. Ref. | ✅ |
+| 49 | `completelyShipped` | Completely Shipped | Completely Shipped | 🧮 computed |
+| 50 | `completelyReceived` | Completely Received | Completely Received | 🧮 computed |
+| 51 | `locationFilter` | Location Filter | Location Filter | 🔍 filter |
+| 52 | `outboundWhseHandlingTime` | Outbound Whse. Handling Time | Outbound Whse. Handling Time | ✅ |
+| 53 | `inboundWhseHandlingTime` | Inbound Whse. Handling Time | Inbound Whse. Handling Time | ✅ |
+| 54 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 55 | `hasShippedLines` | Has Shipped Lines | Has Shipped Lines | 🧮 computed |
+| 56 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+
+> Releasing, shipping, receiving and posting a transfer order are Business Central actions; the API creates and maintains open orders. On a released order BC rejects changes to the locations, dates, shipping agent and handling times and to line items and quantities. `directTransfer` and `shipmentMethodCode` are not checked by the table (BC's page locks them in page code): change them only while `status` is Open and nothing has been shipped.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTransferOrderLines
+
+**Description:** Transfer Order Lines — the items and quantities to ship and receive on each transfer order.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Line |
+| Page ID | 91025 |
+| Page Name | `ocpfTransferOrderLines` |
+| Entity Set Name | `ocpfTransferOrderLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 63 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `documentNo` | Document No. | Document No. | ✅ |
+| 3 | `lineNo` | Line No. | Line No. | ✅ |
+| 4 | `itemNo` | Item No. | Item No. | ✅ |
+| 5 | `quantity` | Quantity | Quantity | ✅ |
+| 6 | `unitOfMeasure` | Unit of Measure | Unit of Measure | ✅ |
+| 7 | `qtyToShip` | Qty. to Ship | Qty. to Ship | ✅ |
+| 8 | `qtyToReceive` | Qty. to Receive | Qty. to Receive | ✅ |
+| 9 | `quantityShipped` | Quantity Shipped | Quantity Shipped | — not editable in BC |
+| 10 | `quantityReceived` | Quantity Received | Quantity Received | — not editable in BC |
+| 11 | `status` | Status | Status | — not editable in BC |
+| 12 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | ✅ |
+| 13 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | ✅ |
+| 14 | `description` | Description | Description | ✅ |
+| 15 | `genProdPostingGroup` | Gen. Prod. Posting Group | Gen. Prod. Posting Group | ✅ |
+| 16 | `inventoryPostingGroup` | Inventory Posting Group | Inventory Posting Group | ✅ |
+| 17 | `quantityBase` | Quantity (Base) | Quantity (Base) | ✅ |
+| 18 | `outstandingQtyBase` | Outstanding Qty. (Base) | Outstanding Qty. (Base) | — not editable in BC |
+| 19 | `qtyToShipBase` | Qty. to Ship (Base) | Qty. to Ship (Base) | ✅ |
+| 20 | `qtyShippedBase` | Qty. Shipped (Base) | Qty. Shipped (Base) | — not editable in BC |
+| 21 | `qtyToReceiveBase` | Qty. to Receive (Base) | Qty. to Receive (Base) | ✅ |
+| 22 | `qtyReceivedBase` | Qty. Received (Base) | Qty. Received (Base) | — not editable in BC |
+| 23 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 24 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 25 | `outstandingQuantity` | Outstanding Quantity | Outstanding Quantity | — not editable in BC |
+| 26 | `grossWeight` | Gross Weight | Gross Weight | ✅ |
+| 27 | `netWeight` | Net Weight | Net Weight | ✅ |
+| 28 | `unitVolume` | Unit Volume | Unit Volume | ✅ |
+| 29 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 30 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 31 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 32 | `unitsPerParcel` | Units per Parcel | Units per Parcel | ✅ |
+| 33 | `description2` | Description 2 | Description 2 | ✅ |
+| 34 | `inTransitCode` | In-Transit Code | In-Transit Code | — not editable in BC |
+| 35 | `qtyInTransit` | Qty. in Transit | Qty. in Transit | — not editable in BC |
+| 36 | `qtyInTransitBase` | Qty. in Transit (Base) | Qty. in Transit (Base) | — not editable in BC |
+| 37 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — not editable in BC |
+| 38 | `transferToCode` | Transfer-to Code | Transfer-to Code | — not editable in BC |
+| 39 | `shipmentDate` | Shipment Date | Shipment Date | ✅ |
+| 40 | `receiptDate` | Receipt Date | Receipt Date | ✅ |
+| 41 | `derivedFromLineNo` | Derived From Line No. | Derived From Line No. | — locked by this API |
+| 42 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | ✅ |
+| 43 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | ✅ |
+| 44 | `applToItemEntry` | Appl.-to Item Entry | Appl.-to Item Entry | ✅ |
+| 45 | `reservedQuantityInbnd` | Reserved Quantity Inbnd. | Reserved Quantity Inbnd. | 🧮 computed |
+| 46 | `reservedQuantityOutbnd` | Reserved Quantity Outbnd. | Reserved Quantity Outbnd. | 🧮 computed |
+| 47 | `reservedQtyInbndBase` | Reserved Qty. Inbnd. (Base) | Reserved Qty. Inbnd. (Base) | 🧮 computed |
+| 48 | `reservedQtyOutbndBase` | Reserved Qty. Outbnd. (Base) | Reserved Qty. Outbnd. (Base) | 🧮 computed |
+| 49 | `shippingTime` | Shipping Time | Shipping Time | ✅ |
+| 50 | `reservedQuantityShipped` | Reserved Quantity Shipped | Reserved Quantity Shipped | 🧮 computed |
+| 51 | `reservedQtyShippedBase` | Reserved Qty. Shipped (Base) | Reserved Qty. Shipped (Base) | 🧮 computed |
+| 52 | `directTransfer` | Direct Transfer | Direct Transfer | — locked by this API |
+| 53 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — not editable in BC |
+| 54 | `itemCategoryCode` | Item Category Code | Item Category Code | ✅ |
+| 55 | `whseInbndOtsdgQtyBase` | Whse. Inbnd. Otsdg. Qty (Base) | Whse. Inbnd. Otsdg. Qty (Base) | 🧮 computed |
+| 56 | `whseOutbndOtsdgQtyBase` | Whse Outbnd. Otsdg. Qty (Base) | Whse Outbnd. Otsdg. Qty (Base) | 🧮 computed |
+| 57 | `completelyShipped` | Completely Shipped | Completely Shipped | — not editable in BC |
+| 58 | `completelyReceived` | Completely Received | Completely Received | — not editable in BC |
+| 59 | `outboundWhseHandlingTime` | Outbound Whse. Handling Time | Outbound Whse. Handling Time | ✅ |
+| 60 | `inboundWhseHandlingTime` | Inbound Whse. Handling Time | Inbound Whse. Handling Time | ✅ |
+| 61 | `transferFromBinCode` | Transfer-from Bin Code | Transfer-from Bin Code | ✅ |
+| 62 | `transferToBinCode` | Transfer-To Bin Code | Transfer-To Bin Code | ✅ |
+| 63 | `planningFlexibility` | Planning Flexibility | Planning Flexibility | ✅ |
+
+> Lines with `derivedFromLineNo` other than 0 are created by BC when a line is shipped in parts; leave them to BC. `derivedFromLineNo` and `directTransfer` (copied from the header) are locked by this API.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedTransferShipments
+
+**Description:** Posted Transfer Shipments — transfer orders shipped from the transfer-from location. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Shipment Header |
+| Page ID | 91026 |
+| Page Name | `ocpfPostedTransferShipments` |
+| Entity Set Name | `ocpfPostedTransferShipments` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 44 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — |
+| 4 | `transferFromName` | Transfer-from Name | Transfer-from Name | — |
+| 5 | `transferFromName2` | Transfer-from Name 2 | Transfer-from Name 2 | — |
+| 6 | `transferFromAddress` | Transfer-from Address | Transfer-from Address | — |
+| 7 | `transferFromAddress2` | Transfer-from Address 2 | Transfer-from Address 2 | — |
+| 8 | `transferFromPostCode` | Transfer-from Post Code | Transfer-from Post Code | — |
+| 9 | `transferFromCity` | Transfer-from City | Transfer-from City | — |
+| 10 | `transferFromCounty` | Transfer-from County | Transfer-from County | — |
+| 11 | `trsfFromCountryRegionCode` | Trsf.-from Country/Region Code | Trsf.-from Country/Region Code | — |
+| 12 | `transferToCode` | Transfer-to Code | Transfer-to Code | — |
+| 13 | `transferToName` | Transfer-to Name | Transfer-to Name | — |
+| 14 | `transferToName2` | Transfer-to Name 2 | Transfer-to Name 2 | — |
+| 15 | `transferToAddress` | Transfer-to Address | Transfer-to Address | — |
+| 16 | `transferToAddress2` | Transfer-to Address 2 | Transfer-to Address 2 | — |
+| 17 | `transferToPostCode` | Transfer-to Post Code | Transfer-to Post Code | — |
+| 18 | `transferToCity` | Transfer-to City | Transfer-to City | — |
+| 19 | `transferToCounty` | Transfer-to County | Transfer-to County | — |
+| 20 | `trsfToCountryRegionCode` | Trsf.-to Country/Region Code | Trsf.-to Country/Region Code | — |
+| 21 | `transferOrderDate` | Transfer Order Date | Transfer Order Date | — |
+| 22 | `postingDate` | Posting Date | Posting Date | — |
+| 23 | `comment` | Comment | Comment | 🧮 computed |
+| 24 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | — |
+| 25 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | — |
+| 26 | `transferOrderNo` | Transfer Order No. | Transfer Order No. | — |
+| 27 | `noSeries` | No. Series | No. Series | — |
+| 28 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 29 | `receiptDate` | Receipt Date | Receipt Date | — |
+| 30 | `inTransitCode` | In-Transit Code | In-Transit Code | — |
+| 31 | `transferFromContact` | Transfer-from Contact | Transfer-from Contact | — |
+| 32 | `transferToContact` | Transfer-to Contact | Transfer-to Contact | — |
+| 33 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 34 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 35 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 36 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 37 | `transactionType` | Transaction Type | Transaction Type | — |
+| 38 | `transportMethod` | Transport Method | Transport Method | — |
+| 39 | `partnerVatId` | Partner VAT ID | Partner VAT ID | — |
+| 40 | `entryExitPoint` | Entry/Exit Point | Entry/Exit Point | — |
+| 41 | `area` | Area | Area | — |
+| 42 | `transactionSpecification` | Transaction Specification | Transaction Specification | — |
+| 43 | `directTransfer` | Direct Transfer | Direct Transfer | — |
+| 44 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedTransferShptLines
+
+**Description:** Posted Transfer Shipment Lines — the lines of posted transfer shipments. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Shipment Line |
+| Page ID | 91027 |
+| Page Name | `ocpfPostedTransferShptLines` |
+| Entity Set Name | `ocpfPostedTransferShptLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 35 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `documentNo` | Document No. | Document No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `itemNo` | Item No. | Item No. | — |
+| 5 | `quantity` | Quantity | Quantity | — |
+| 6 | `unitOfMeasure` | Unit of Measure | Unit of Measure | — |
+| 7 | `description` | Description | Description | — |
+| 8 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | — |
+| 9 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | — |
+| 10 | `genProdPostingGroup` | Gen. Prod. Posting Group | Gen. Prod. Posting Group | — |
+| 11 | `inventoryPostingGroup` | Inventory Posting Group | Inventory Posting Group | — |
+| 12 | `quantityBase` | Quantity (Base) | Quantity (Base) | — |
+| 13 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 14 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 15 | `grossWeight` | Gross Weight | Gross Weight | — |
+| 16 | `netWeight` | Net Weight | Net Weight | — |
+| 17 | `unitVolume` | Unit Volume | Unit Volume | — |
+| 18 | `variantCode` | Variant Code | Variant Code | — |
+| 19 | `unitsPerParcel` | Units per Parcel | Units per Parcel | — |
+| 20 | `description2` | Description 2 | Description 2 | — |
+| 21 | `transferOrderNo` | Transfer Order No. | Transfer Order No. | — |
+| 22 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 23 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 24 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 25 | `inTransitCode` | In-Transit Code | In-Transit Code | — |
+| 26 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — |
+| 27 | `transferToCode` | Transfer-to Code | Transfer-to Code | — |
+| 28 | `itemShptEntryNo` | Item Shpt. Entry No. | Item Shpt. Entry No. | — |
+| 29 | `shippingTime` | Shipping Time | Shipping Time | — |
+| 30 | `transOrderLineNo` | Trans. Order Line No. | Transfer Order Line No. | — |
+| 31 | `derivedTransOrderLineNo` | Derived Trans. Order Line No. | Derived Transfer Order Line No. | — |
+| 32 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+| 33 | `itemCategoryCode` | Item Category Code | Item Category Code | — |
+| 34 | `correctionLine` | Correction Line | Correction | — |
+| 35 | `transferFromBinCode` | Transfer-from Bin Code | Transfer-from Bin Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedTransferReceipts
+
+**Description:** Posted Transfer Receipts — transfer orders received at the transfer-to location. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Receipt Header |
+| Page ID | 91028 |
+| Page Name | `ocpfPostedTransferReceipts` |
+| Entity Set Name | `ocpfPostedTransferReceipts` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 44 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — |
+| 4 | `transferFromName` | Transfer-from Name | Transfer-from Name | — |
+| 5 | `transferFromName2` | Transfer-from Name 2 | Transfer-from Name 2 | — |
+| 6 | `transferFromAddress` | Transfer-from Address | Transfer-from Address | — |
+| 7 | `transferFromAddress2` | Transfer-from Address 2 | Transfer-from Address 2 | — |
+| 8 | `transferFromPostCode` | Transfer-from Post Code | Transfer-from Post Code | — |
+| 9 | `transferFromCity` | Transfer-from City | Transfer-from City | — |
+| 10 | `transferFromCounty` | Transfer-from County | Transfer-from County | — |
+| 11 | `trsfFromCountryRegionCode` | Trsf.-from Country/Region Code | Trsf.-from Country/Region Code | — |
+| 12 | `transferToCode` | Transfer-to Code | Transfer-to Code | — |
+| 13 | `transferToName` | Transfer-to Name | Transfer-to Name | — |
+| 14 | `transferToName2` | Transfer-to Name 2 | Transfer-to Name 2 | — |
+| 15 | `transferToAddress` | Transfer-to Address | Transfer-to Address | — |
+| 16 | `transferToAddress2` | Transfer-to Address 2 | Transfer-to Address 2 | — |
+| 17 | `transferToPostCode` | Transfer-to Post Code | Transfer-to Post Code | — |
+| 18 | `transferToCity` | Transfer-to City | Transfer-to City | — |
+| 19 | `transferToCounty` | Transfer-to County | Transfer-to County | — |
+| 20 | `trsfToCountryRegionCode` | Trsf.-to Country/Region Code | Trsf.-to Country/Region Code | — |
+| 21 | `transferOrderDate` | Transfer Order Date | Transfer Order Date | — |
+| 22 | `postingDate` | Posting Date | Posting Date | — |
+| 23 | `comment` | Comment | Comment | 🧮 computed |
+| 24 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | — |
+| 25 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | — |
+| 26 | `transferOrderNo` | Transfer Order No. | Transfer Order No. | — |
+| 27 | `noSeries` | No. Series | No. Series | — |
+| 28 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 29 | `receiptDate` | Receipt Date | Receipt Date | — |
+| 30 | `inTransitCode` | In-Transit Code | In-Transit Code | — |
+| 31 | `transferFromContact` | Transfer-from Contact | Transfer-from Contact | — |
+| 32 | `transferToContact` | Transfer-to Contact | Transfer-to Contact | — |
+| 33 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 34 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 35 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 36 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 37 | `transactionType` | Transaction Type | Transaction Type | — |
+| 38 | `transportMethod` | Transport Method | Transport Method | — |
+| 39 | `partnerVatId` | Partner VAT ID | Partner VAT ID | — |
+| 40 | `entryExitPoint` | Entry/Exit Point | Entry/Exit Point | — |
+| 41 | `area` | Area | Area | — |
+| 42 | `transactionSpecification` | Transaction Specification | Transaction Specification | — |
+| 43 | `directTransfer` | Direct Transfer | Direct Transfer | — |
+| 44 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedTransferReceiptLines
+
+**Description:** Posted Transfer Receipt Lines — the lines of posted transfer receipts. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Receipt Line |
+| Page ID | 91029 |
+| Page Name | `ocpfPostedTransferReceiptLines` |
+| Entity Set Name | `ocpfPostedTransferReceiptLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 32 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `documentNo` | Document No. | Document No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `itemNo` | Item No. | Item No. | — |
+| 5 | `quantity` | Quantity | Quantity | — |
+| 6 | `unitOfMeasure` | Unit of Measure | Unit of Measure | — |
+| 7 | `description` | Description | Description | — |
+| 8 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | — |
+| 9 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | — |
+| 10 | `genProdPostingGroup` | Gen. Prod. Posting Group | Gen. Prod. Posting Group | — |
+| 11 | `inventoryPostingGroup` | Inventory Posting Group | Inventory Posting Group | — |
+| 12 | `quantityBase` | Quantity (Base) | Quantity (Base) | — |
+| 13 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 14 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 15 | `grossWeight` | Gross Weight | Gross Weight | — |
+| 16 | `netWeight` | Net Weight | Net Weight | — |
+| 17 | `unitVolume` | Unit Volume | Unit Volume | — |
+| 18 | `variantCode` | Variant Code | Variant Code | — |
+| 19 | `unitsPerParcel` | Units per Parcel | Units per Parcel | — |
+| 20 | `description2` | Description 2 | Description 2 | — |
+| 21 | `transferOrderNo` | Transfer Order No. | Transfer Order No. | — |
+| 22 | `receiptDate` | Receipt Date | Receipt Date | — |
+| 23 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 24 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 25 | `inTransitCode` | In-Transit Code | In-Transit Code | — |
+| 26 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — |
+| 27 | `transferToCode` | Transfer-to Code | Transfer-to Code | — |
+| 28 | `itemRcptEntryNo` | Item Rcpt. Entry No. | Item Rcpt. Entry No. | — |
+| 29 | `shippingTime` | Shipping Time | Shipping Time | — |
+| 30 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+| 31 | `itemCategoryCode` | Item Category Code | Item Category Code | — |
+| 32 | `transferToBinCode` | Transfer-To Bin Code | Transfer-To Bin Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedDirectTransfers
+
+**Description:** Posted Direct Transfers — transfers posted in one step, without a separate shipment and receipt. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Direct Trans. Header |
+| Page ID | 91030 |
+| Page Name | `ocpfPostedDirectTransfers` |
+| Entity Set Name | `ocpfPostedDirectTransfers` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 31 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — |
+| 4 | `transferFromName` | Transfer-from Name | Transfer-from Name | — |
+| 5 | `transferFromName2` | Transfer-from Name 2 | Transfer-from Name 2 | — |
+| 6 | `transferFromAddress` | Transfer-from Address | Transfer-from Address | — |
+| 7 | `transferFromAddress2` | Transfer-from Address 2 | Transfer-from Address 2 | — |
+| 8 | `transferFromPostCode` | Transfer-from Post Code | Transfer-from Post Code | — |
+| 9 | `transferFromCity` | Transfer-from City | Transfer-from City | — |
+| 10 | `transferFromCounty` | Transfer-from County | Transfer-from County | — |
+| 11 | `trsfFromCountryRegionCode` | Trsf.-from Country/Region Code | Trsf.-from Country/Region Code | — |
+| 12 | `transferToCode` | Transfer-to Code | Transfer-to Code | — |
+| 13 | `transferToName` | Transfer-to Name | Transfer-to Name | — |
+| 14 | `transferToName2` | Transfer-to Name 2 | Transfer-to Name 2 | — |
+| 15 | `transferToAddress` | Transfer-to Address | Transfer-to Address | — |
+| 16 | `transferToAddress2` | Transfer-to Address 2 | Transfer-to Address 2 | — |
+| 17 | `transferToPostCode` | Transfer-to Post Code | Transfer-to Post Code | — |
+| 18 | `transferToCity` | Transfer-to City | Transfer-to City | — |
+| 19 | `transferToCounty` | Transfer-to County | Transfer-to County | — |
+| 20 | `trsfToCountryRegionCode` | Trsf.-to Country/Region Code | Trsf.-to Country/Region Code | — |
+| 21 | `transferOrderDate` | Transfer Order Date | Transfer Order Date | — |
+| 22 | `postingDate` | Posting Date | Posting Date | — |
+| 23 | `comment` | Comment | Comment | 🧮 computed |
+| 24 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | — |
+| 25 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | — |
+| 26 | `transferOrderNo` | Transfer Order No. | Transfer Order No. | — |
+| 27 | `noSeries` | No. Series | No. Series | — |
+| 28 | `transferFromContact` | Transfer-from Contact | Transfer-from Contact | — |
+| 29 | `transferToContact` | Transfer-to Contact | Transfer-to Contact | — |
+| 30 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 31 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedDirectTransferLines
+
+**Description:** Posted Direct Transfer Lines — the lines of posted direct transfers. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Direct Trans. Line |
+| Page ID | 91031 |
+| Page Name | `ocpfPostedDirectTransferLines` |
+| Entity Set Name | `ocpfPostedDirectTransferLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 30 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `documentNo` | Document No. | Document No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `itemNo` | Item No. | Item No. | — |
+| 5 | `quantity` | Quantity | Quantity | — |
+| 6 | `unitOfMeasure` | Unit of Measure | Unit of Measure | — |
+| 7 | `description` | Description | Description | — |
+| 8 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | — |
+| 9 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | — |
+| 10 | `genProdPostingGroup` | Gen. Prod. Posting Group | Gen. Prod. Posting Group | — |
+| 11 | `inventoryPostingGroup` | Inventory Posting Group | Inventory Posting Group | — |
+| 12 | `quantityBase` | Quantity (Base) | Quantity (Base) | — |
+| 13 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 14 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 15 | `grossWeight` | Gross Weight | Gross Weight | — |
+| 16 | `netWeight` | Net Weight | Net Weight | — |
+| 17 | `unitVolume` | Unit Volume | Unit Volume | — |
+| 18 | `variantCode` | Variant Code | Variant Code | — |
+| 19 | `unitsPerParcel` | Units per Parcel | Units per Parcel | — |
+| 20 | `description2` | Description 2 | Description 2 | — |
+| 21 | `transferOrderNo` | Transfer Order No. | Transfer Order No. | — |
+| 22 | `postingDate` | Posting Date | Posting Date | — |
+| 23 | `transferFromCode` | Transfer-from Code | Transfer-from Code | — |
+| 24 | `transferToCode` | Transfer-to Code | Transfer-to Code | — |
+| 25 | `itemShptEntryNo` | Item Shpt. Entry No. | Item Shpt. Entry No. | — |
+| 26 | `itemRcptEntryNo` | Item Rcpt. Entry No. | Item Rcpt. Entry No. | — |
+| 27 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — |
+| 28 | `itemCategoryCode` | Item Category Code | Item Category Code | — |
+| 29 | `transferFromBinCode` | Transfer-from Bin Code | Transfer-from Bin Code | — |
+| 30 | `transferToBinCode` | Transfer-To Bin Code | Transfer-To Bin Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemJournalTemplates
+
+**Description:** Item Journal Templates — the journal types for item transactions (item, reclassification, physical inventory, revaluation, consumption, output, capacity) with their number series and source codes.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Journal Template |
+| Page ID | 91032 |
+| Page Name | `ocpfItemJournalTemplates` |
+| Entity Set Name | `ocpfItemJournalTemplates` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 19 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `name` | Name | Name | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `testReportId` | Test Report ID | Test Report ID | ✅ |
+| 5 | `pageId` | Page ID | Page ID | ✅ |
+| 6 | `postingReportId` | Posting Report ID | Posting Report ID | ✅ |
+| 7 | `forcePostingReport` | Force Posting Report | Force Posting Report | ✅ |
+| 8 | `type` | Type | Type | ✅ |
+| 9 | `sourceCode` | Source Code | Source Code | ✅ |
+| 10 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 11 | `recurring` | Recurring | Recurring | ✅ |
+| 12 | `testReportCaption` | Test Report Caption | Test Report Caption | 🧮 computed |
+| 13 | `pageCaption` | Page Caption | Page Caption | 🧮 computed |
+| 14 | `postingReportCaption` | Posting Report Caption | Posting Report Caption | 🧮 computed |
+| 15 | `noSeries` | No. Series | No. Series | ✅ |
+| 16 | `postingNoSeries` | Posting No. Series | Posting No. Series | ✅ |
+| 17 | `whseRegisterReportId` | Whse. Register Report ID | Whse. Register Report ID | ✅ |
+| 18 | `whseRegisterReportCaption` | Whse. Register Report Caption | Whse. Register Report Caption | 🧮 computed |
+| 19 | `incrementBatchName` | Increment Batch Name | Increment Batch Name | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemJournalBatches
+
+**Description:** Item Journal Batches — named batches within an item journal template.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Journal Batch |
+| Page ID | 91033 |
+| Page Name | `ocpfItemJournalBatches` |
+| Entity Set Name | `ocpfItemJournalBatches` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 10 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `journalTemplateName` | Journal Template Name | Journal Template Name | ✅ |
+| 3 | `name` | Name | Name | ✅ |
+| 4 | `description` | Description | Description | ✅ |
+| 5 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 6 | `noSeries` | No. Series | No. Series | ✅ |
+| 7 | `postingNoSeries` | Posting No. Series | Posting No. Series | ✅ |
+| 8 | `templateType` | Template Type | Template Type | 🧮 computed |
+| 9 | `recurring` | Recurring | Recurring | 🧮 computed |
+| 10 | `itemTrackingOnLines` | Item Tracking on Lines | Item Tracking on Lines | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemJournalLines
+
+**Description:** Item Journal Lines — unposted lines of every item journal type: item, reclassification, physical inventory, revaluation, consumption, output and capacity. Posting happens in Business Central.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Journal Line |
+| Page ID | 91034 |
+| Page Name | `ocpfItemJournalLines` |
+| Entity Set Name | `ocpfItemJournalLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 170 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `journalTemplateName` | Journal Template Name | Journal Template Name | ✅ |
+| 3 | `lineNo` | Line No. | Line No. | ✅ |
+| 4 | `itemNo` | Item No. | Item No. | ✅ |
+| 5 | `postingDate` | Posting Date | Posting Date | ✅ |
+| 6 | `entryType` | Entry Type | Entry Type | ✅ |
+| 7 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 8 | `documentNo` | Document No. | Document No. | ✅ |
+| 9 | `description` | Description | Description | ✅ |
+| 10 | `locationCode` | Location Code | Location Code | ✅ |
+| 11 | `inventoryPostingGroup` | Inventory Posting Group | Inventory Posting Group | — not editable in BC |
+| 12 | `sourcePostingGroup` | Source Posting Group | Source Posting Group | — not editable in BC |
+| 13 | `quantity` | Quantity | Quantity | ✅ |
+| 14 | `invoicedQuantity` | Invoiced Quantity | Invoiced Quantity | — not editable in BC |
+| 15 | `unitAmount` | Unit Amount | Unit Amount | ✅ |
+| 16 | `unitCost` | Unit Cost | Unit Cost | ✅ |
+| 17 | `amount` | Amount | Amount | ✅ |
+| 18 | `discountAmount` | Discount Amount | Discount Amount | — not editable in BC |
+| 19 | `salespersPurchCode` | Salespers./Purch. Code | Salespers./Purch. Code | ✅ |
+| 20 | `sourceCode` | Source Code | Source Code | — not editable in BC |
+| 21 | `appliesToEntry` | Applies-to Entry | Applies-to Entry | ✅ |
+| 22 | `itemShptEntryNo` | Item Shpt. Entry No. | Item Shpt. Entry No. | — not editable in BC |
+| 23 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | ✅ |
+| 24 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | ✅ |
+| 25 | `indirectCostPct` | Indirect Cost % | Indirect Cost % | ✅ |
+| 26 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 27 | `shptMethodCode` | Shpt. Method Code | Shpt. Method Code | ✅ |
+| 28 | `journalBatchName` | Journal Batch Name | Journal Batch Name | ✅ |
+| 29 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 30 | `recurringMethod` | Recurring Method | Recurring Method | ✅ |
+| 31 | `expirationDate` | Expiration Date | Expiration Date | ✅ |
+| 32 | `recurringFrequency` | Recurring Frequency | Recurring Frequency | ✅ |
+| 33 | `dropShipment` | Drop Shipment | Drop Shipment | — not editable in BC |
+| 34 | `transactionType` | Transaction Type | Transaction Type | ✅ |
+| 35 | `transportMethod` | Transport Method | Transport Method | ✅ |
+| 36 | `countryRegionCode` | Country/Region Code | Country/Region Code | ✅ |
+| 37 | `newLocationCode` | New Location Code | New Location Code | ✅ |
+| 38 | `newShortcutDimension1Code` | New Shortcut Dimension 1 Code | New Shortcut Dimension 1 Code | ✅ |
+| 39 | `newShortcutDimension2Code` | New Shortcut Dimension 2 Code | New Shortcut Dimension 2 Code | ✅ |
+| 40 | `qtyCalculated` | Qty. (Calculated) | Qty. (Calculated) | — not editable in BC |
+| 41 | `qtyPhysInventory` | Qty. (Phys. Inventory) | Qty. (Phys. Inventory) | ✅ |
+| 42 | `lastItemLedgerEntryNo` | Last Item Ledger Entry No. | Last Item Ledger Entry No. | — not editable in BC |
+| 43 | `physInventory` | Phys. Inventory | Phys. Inventory | — not editable in BC |
+| 44 | `genBusPostingGroup` | Gen. Bus. Posting Group | Gen. Bus. Posting Group | ✅ |
+| 45 | `genProdPostingGroup` | Gen. Prod. Posting Group | Gen. Prod. Posting Group | ✅ |
+| 46 | `entryExitPoint` | Entry/Exit Point | Entry/Exit Point | ✅ |
+| 47 | `documentDate` | Document Date | Document Date | ✅ |
+| 48 | `externalDocumentNo` | External Document No. | External Document No. | ✅ |
+| 49 | `area` | Area | Area | ✅ |
+| 50 | `transactionSpecification` | Transaction Specification | Transaction Specification | ✅ |
+| 51 | `postingNoSeries` | Posting No. Series | Posting No. Series | ✅ |
+| 52 | `reservedQuantity` | Reserved Quantity | Reserved Quantity | 🧮 computed |
+| 53 | `unitCostAcy` | Unit Cost (ACY) | Unit Cost (ACY) | — not editable in BC |
+| 54 | `sourceCurrencyCode` | Source Currency Code | Source Currency Code | — not editable in BC |
+| 55 | `documentType` | Document Type | Document Type | ✅ |
+| 56 | `documentLineNo` | Document Line No. | Document Line No. | ✅ |
+| 57 | `vatReportingDate` | VAT Reporting Date | VAT Date | ✅ |
+| 58 | `orderType` | Order Type | Order Type | — not editable in BC |
+| 59 | `orderNo` | Order No. | Order No. | ✅ |
+| 60 | `orderLineNo` | Order Line No. | Order Line No. | ✅ |
+| 61 | `appliesToRemQuantity` | Applies-to Rem. Quantity | Applies-to Remaining Quantity | 🧮 computed |
+| 62 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — not editable in BC |
+| 63 | `newDimensionSetId` | New Dimension Set ID | New Dimension Set ID | — not editable in BC |
+| 64 | `assembleToOrder` | Assemble to Order | Assemble to Order | — not editable in BC |
+| 65 | `jobNo` | Job No. | Project No. | ✅ |
+| 66 | `jobTaskNo` | Job Task No. | Project Task No. | ✅ |
+| 67 | `jobPurchase` | Job Purchase | Project Purchase | ✅ |
+| 68 | `jobContractEntryNo` | Job Contract Entry No. | Project Contract Entry No. | — not editable in BC |
+| 69 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 70 | `binCode` | Bin Code | Bin Code | ✅ |
+| 71 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 72 | `newBinCode` | New Bin Code | New Bin Code | ✅ |
+| 73 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 74 | `derivedFromBlanketOrder` | Derived from Blanket Order | Derived from Blanket Order | — not editable in BC |
+| 75 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 76 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 77 | `quantityBase` | Quantity (Base) | Quantity (Base) | ✅ |
+| 78 | `invoicedQtyBase` | Invoiced Qty. (Base) | Invoiced Qty. (Base) | — not editable in BC |
+| 79 | `reservedQtyBase` | Reserved Qty. (Base) | Reserved Qty. (Base) | 🧮 computed |
+| 80 | `level` | Level | Level | — not editable in BC |
+| 81 | `flushingMethod` | Flushing Method | Flushing Method | — not editable in BC |
+| 82 | `changedByUser` | Changed by User | Changed by User | — not editable in BC |
+| 83 | `originallyOrderedNo` | Originally Ordered No. | Originally Ordered No. | ✅ |
+| 84 | `originallyOrderedVarCode` | Originally Ordered Var. Code | Originally Ordered Var. Code | ✅ |
+| 85 | `outOfStockSubstitution` | Out-of-Stock Substitution | Out-of-Stock Substitution | ✅ |
+| 86 | `itemCategoryCode` | Item Category Code | Item Category Code | ✅ |
+| 87 | `nonstock` | Nonstock | Catalog | ✅ |
+| 88 | `purchasingCode` | Purchasing Code | Purchasing Code | ✅ |
+| 89 | `itemReferenceNo` | Item Reference No. | Item Reference No. | ✅ |
+| 90 | `itemReferenceUnitOfMeasure` | Item Reference Unit of Measure | Item Reference Unit of Measure | ✅ |
+| 91 | `itemReferenceType` | Item Reference Type | Item Reference Type | ✅ |
+| 92 | `itemReferenceTypeNo` | Item Reference Type No. | Item Reference Type No. | ✅ |
+| 93 | `plannedDeliveryDate` | Planned Delivery Date | Planned Delivery Date | ✅ |
+| 94 | `orderDate` | Order Date | Order Date | ✅ |
+| 95 | `valueEntryType` | Value Entry Type | Value Entry Type | — locked by this API |
+| 96 | `itemChargeNo` | Item Charge No. | Item Charge No. | ✅ |
+| 97 | `inventoryValueCalculated` | Inventory Value (Calculated) | Inventory Value (Calculated) | — not editable in BC |
+| 98 | `inventoryValueRevalued` | Inventory Value (Revalued) | Inventory Value (Revalued) | ✅ |
+| 99 | `varianceType` | Variance Type | Variance Type | ✅ |
+| 100 | `inventoryValuePer` | Inventory Value Per | Inventory Value Per | — not editable in BC |
+| 101 | `partialRevaluation` | Partial Revaluation | Partial Revaluation | — not editable in BC |
+| 102 | `appliesFromEntry` | Applies-from Entry | Applies-from Entry | ✅ |
+| 103 | `invoiceNo` | Invoice No. | Invoice No. | ✅ |
+| 104 | `unitCostCalculated` | Unit Cost (Calculated) | Unit Cost (Calculated) | — not editable in BC |
+| 105 | `unitCostRevalued` | Unit Cost (Revalued) | Unit Cost (Revalued) | ✅ |
+| 106 | `appliedAmount` | Applied Amount | Applied Amount | — not editable in BC |
+| 107 | `updateStandardCost` | Update Standard Cost | Update Standard Cost | ✅ |
+| 108 | `amountAcy` | Amount (ACY) | Amount (ACY) | ✅ |
+| 109 | `correction` | Correction | Correction | — locked by this API |
+| 110 | `adjustment` | Adjustment | Adjustment | — locked by this API |
+| 111 | `appliesToValueEntry` | Applies-to Value Entry | Applies-to Value Entry | — locked by this API |
+| 112 | `invoiceToSourceNo` | Invoice-to Source No. | Invoice-to Source No. | ✅ |
+| 113 | `type` | Type | Type | ✅ |
+| 114 | `no` | No. | No. | ✅ |
+| 115 | `capUnitOfMeasureCode` | Cap. Unit of Measure Code | Cap. Unit of Measure Code | ✅ |
+| 116 | `qtyPerCapUnitOfMeasure` | Qty. per Cap. Unit of Measure | Qty. per Cap. Unit of Measure | ✅ |
+| 117 | `unitCostCalculation` | Unit Cost Calculation | Unit Cost Calculation | ✅ |
+| 118 | `subcontracting` | Subcontracting | Subcontracting | ✅ |
+| 119 | `serialNo` | Serial No. | Serial No. | ✅ |
+| 120 | `lotNo` | Lot No. | Lot No. | ✅ |
+| 121 | `warrantyDate` | Warranty Date | Warranty Date | ✅ |
+| 122 | `newSerialNo` | New Serial No. | New Serial No. | — not editable in BC |
+| 123 | `newLotNo` | New Lot No. | New Lot No. | — not editable in BC |
+| 124 | `newItemExpirationDate` | New Item Expiration Date | New Item Expiration Date | ✅ |
+| 125 | `itemExpirationDate` | Item Expiration Date | Item Expiration Date | — not editable in BC |
+| 126 | `packageNo` | Package No. | Package No. | ✅ |
+| 127 | `newPackageNo` | New Package No. | New Package No. | — not editable in BC |
+| 128 | `returnReasonCode` | Return Reason Code | Return Reason Code | ✅ |
+| 129 | `priceCalculationMethod` | Price Calculation Method | Price Calculation Method | ✅ |
+| 130 | `warehouseAdjustment` | Warehouse Adjustment | Warehouse Adjustment | — locked by this API |
+| 131 | `directTransfer` | Direct Transfer | Direct Transfer | ✅ |
+| 132 | `physInvtCountingPeriodCode` | Phys Invt Counting Period Code | Phys Invt Counting Period Code | — not editable in BC |
+| 133 | `physInvtCountingPeriodType` | Phys Invt Counting Period Type | Phys Invt Counting Period Type | — not editable in BC |
+| 134 | `overheadRate` | Overhead Rate | Overhead Rate | ✅ |
+| 135 | `singleLevelMaterialCost` | Single-Level Material Cost | Single-Level Material Cost | — locked by this API |
+| 136 | `singleLevelCapacityCost` | Single-Level Capacity Cost | Single-Level Capacity Cost | — locked by this API |
+| 137 | `singleLevelSubcontrdCost` | Single-Level Subcontrd. Cost | Single-Level Subcontrd. Cost | — locked by this API |
+| 138 | `singleLevelCapOvhdCost` | Single-Level Cap. Ovhd Cost | Single-Level Cap. Ovhd Cost | — locked by this API |
+| 139 | `singleLevelMfgOvhdCost` | Single-Level Mfg. Ovhd Cost | Single-Level Mfg. Ovhd Cost | — locked by this API |
+| 140 | `rolledUpMaterialCost` | Rolled-up Material Cost | Rolled-up Material Cost | — locked by this API |
+| 141 | `rolledUpCapacityCost` | Rolled-up Capacity Cost | Rolled-up Capacity Cost | — locked by this API |
+| 142 | `rolledUpSubcontractedCost` | Rolled-up Subcontracted Cost | Rolled-up Subcontracted Cost | — locked by this API |
+| 143 | `rolledUpMfgOvhdCost` | Rolled-up Mfg. Ovhd Cost | Rolled-up Mfg. Ovhd Cost | — locked by this API |
+| 144 | `rolledUpCapOverheadCost` | Rolled-up Cap. Overhead Cost | Rolled-up Cap. Overhead Cost | — locked by this API |
+| 145 | `singleLvlMatNonInvtCost` | Single-Lvl Mat. Non-Invt. Cost | Single-Level Material Non-Inventory Cost | ✅ |
+| 146 | `rolledUpMatNonInvtCost` | Rolled-up Mat. Non-Invt. Cost | Rolled-up Material Non-Inventory Cost | — locked by this API |
+| 147 | `operationNo` | Operation No. | Operation No. | ✅ |
+| 148 | `concurrentCapacity` | Concurrent Capacity | Concurrent Capacity | ✅ |
+| 149 | `workCenterNo` | Work Center No. | Work Center No. | — not editable in BC |
+| 150 | `setupTime` | Setup Time | Setup Time | ✅ |
+| 151 | `runTime` | Run Time | Run Time | ✅ |
+| 152 | `stopTime` | Stop Time | Stop Time | ✅ |
+| 153 | `outputQuantity` | Output Quantity | Output Quantity | ✅ |
+| 154 | `scrapQuantity` | Scrap Quantity | Scrap Quantity | ✅ |
+| 155 | `setupTimeBase` | Setup Time (Base) | Setup Time (Base) | ✅ |
+| 156 | `runTimeBase` | Run Time (Base) | Run Time (Base) | ✅ |
+| 157 | `stopTimeBase` | Stop Time (Base) | Stop Time (Base) | ✅ |
+| 158 | `outputQuantityBase` | Output Quantity (Base) | Output Quantity (Base) | ✅ |
+| 159 | `scrapQuantityBase` | Scrap Quantity (Base) | Scrap Quantity (Base) | ✅ |
+| 160 | `startingTime` | Starting Time | Starting Time | ✅ |
+| 161 | `endingTime` | Ending Time | Ending Time | ✅ |
+| 162 | `routingNo` | Routing No. | Routing No. | — not editable in BC |
+| 163 | `routingReferenceNo` | Routing Reference No. | Routing Reference No. | ✅ |
+| 164 | `prodOrderCompLineNo` | Prod. Order Comp. Line No. | Prod. Order Comp. Line No. | ✅ |
+| 165 | `finished` | Finished | Finished | ✅ |
+| 166 | `stopCode` | Stop Code | Stop Code | ✅ |
+| 167 | `scrapCode` | Scrap Code | Scrap Code | ✅ |
+| 168 | `workCenterGroupCode` | Work Center Group Code | Work Center Group Code | — not editable in BC |
+| 169 | `workShiftCode` | Work Shift Code | Work Shift Code | ✅ |
+| 170 | `revCapacityLedgerEntryNo` | Rev. Capacity Ledger Entry No. | Reversed Capacity Ledger Entry No. | ✅ |
+
+> All item journal types share this table: the journal template (`ocpfItemJournalTemplates.type`) tells an item journal from a reclassification, physical inventory, revaluation, consumption or output journal. Reclassification lines also appear in [ocpfItemReclassJournalLines](#ocpfitemreclassjournallines). Posting happens in Business Central. The cost-adjustment fields (`correction`, `adjustment`, `valueEntryType`, `appliesToValueEntry`, `warehouseAdjustment`, and the single-level and rolled-up costs) are locked by this API: BC sets them in its cost adjustment and revaluation runs, and posting skips checks when they are set.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemReclassJournalLines
+
+**Description:** Item Reclassification Journal Lines — item journal lines with Entry Type Transfer, which move items between locations, bins, dimensions, or lot and serial numbers. A filtered view of ocpfItemJournalLines.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Journal Line |
+| Page ID | 91035 |
+| Page Name | `ocpfItemReclassJournalLines` |
+| Entity Set Name | `ocpfItemReclassJournalLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Source Table View | `where("Entry Type" = const(Transfer))` |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 170 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `journalTemplateName` | Journal Template Name | Journal Template Name | ✅ |
+| 3 | `lineNo` | Line No. | Line No. | ✅ |
+| 4 | `itemNo` | Item No. | Item No. | ✅ |
+| 5 | `postingDate` | Posting Date | Posting Date | ✅ |
+| 6 | `entryType` | Entry Type | Entry Type | ✅ |
+| 7 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 8 | `documentNo` | Document No. | Document No. | ✅ |
+| 9 | `description` | Description | Description | ✅ |
+| 10 | `locationCode` | Location Code | Location Code | ✅ |
+| 11 | `inventoryPostingGroup` | Inventory Posting Group | Inventory Posting Group | — not editable in BC |
+| 12 | `sourcePostingGroup` | Source Posting Group | Source Posting Group | — not editable in BC |
+| 13 | `quantity` | Quantity | Quantity | ✅ |
+| 14 | `invoicedQuantity` | Invoiced Quantity | Invoiced Quantity | — not editable in BC |
+| 15 | `unitAmount` | Unit Amount | Unit Amount | ✅ |
+| 16 | `unitCost` | Unit Cost | Unit Cost | ✅ |
+| 17 | `amount` | Amount | Amount | ✅ |
+| 18 | `discountAmount` | Discount Amount | Discount Amount | — not editable in BC |
+| 19 | `salespersPurchCode` | Salespers./Purch. Code | Salespers./Purch. Code | ✅ |
+| 20 | `sourceCode` | Source Code | Source Code | — not editable in BC |
+| 21 | `appliesToEntry` | Applies-to Entry | Applies-to Entry | ✅ |
+| 22 | `itemShptEntryNo` | Item Shpt. Entry No. | Item Shpt. Entry No. | — not editable in BC |
+| 23 | `shortcutDimension1Code` | Shortcut Dimension 1 Code | Shortcut Dimension 1 Code | ✅ |
+| 24 | `shortcutDimension2Code` | Shortcut Dimension 2 Code | Shortcut Dimension 2 Code | ✅ |
+| 25 | `indirectCostPct` | Indirect Cost % | Indirect Cost % | ✅ |
+| 26 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 27 | `shptMethodCode` | Shpt. Method Code | Shpt. Method Code | ✅ |
+| 28 | `journalBatchName` | Journal Batch Name | Journal Batch Name | ✅ |
+| 29 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 30 | `recurringMethod` | Recurring Method | Recurring Method | ✅ |
+| 31 | `expirationDate` | Expiration Date | Expiration Date | ✅ |
+| 32 | `recurringFrequency` | Recurring Frequency | Recurring Frequency | ✅ |
+| 33 | `dropShipment` | Drop Shipment | Drop Shipment | — not editable in BC |
+| 34 | `transactionType` | Transaction Type | Transaction Type | ✅ |
+| 35 | `transportMethod` | Transport Method | Transport Method | ✅ |
+| 36 | `countryRegionCode` | Country/Region Code | Country/Region Code | ✅ |
+| 37 | `newLocationCode` | New Location Code | New Location Code | ✅ |
+| 38 | `newShortcutDimension1Code` | New Shortcut Dimension 1 Code | New Shortcut Dimension 1 Code | ✅ |
+| 39 | `newShortcutDimension2Code` | New Shortcut Dimension 2 Code | New Shortcut Dimension 2 Code | ✅ |
+| 40 | `qtyCalculated` | Qty. (Calculated) | Qty. (Calculated) | — not editable in BC |
+| 41 | `qtyPhysInventory` | Qty. (Phys. Inventory) | Qty. (Phys. Inventory) | ✅ |
+| 42 | `lastItemLedgerEntryNo` | Last Item Ledger Entry No. | Last Item Ledger Entry No. | — not editable in BC |
+| 43 | `physInventory` | Phys. Inventory | Phys. Inventory | — not editable in BC |
+| 44 | `genBusPostingGroup` | Gen. Bus. Posting Group | Gen. Bus. Posting Group | ✅ |
+| 45 | `genProdPostingGroup` | Gen. Prod. Posting Group | Gen. Prod. Posting Group | ✅ |
+| 46 | `entryExitPoint` | Entry/Exit Point | Entry/Exit Point | ✅ |
+| 47 | `documentDate` | Document Date | Document Date | ✅ |
+| 48 | `externalDocumentNo` | External Document No. | External Document No. | ✅ |
+| 49 | `area` | Area | Area | ✅ |
+| 50 | `transactionSpecification` | Transaction Specification | Transaction Specification | ✅ |
+| 51 | `postingNoSeries` | Posting No. Series | Posting No. Series | ✅ |
+| 52 | `reservedQuantity` | Reserved Quantity | Reserved Quantity | 🧮 computed |
+| 53 | `unitCostAcy` | Unit Cost (ACY) | Unit Cost (ACY) | — not editable in BC |
+| 54 | `sourceCurrencyCode` | Source Currency Code | Source Currency Code | — not editable in BC |
+| 55 | `documentType` | Document Type | Document Type | ✅ |
+| 56 | `documentLineNo` | Document Line No. | Document Line No. | ✅ |
+| 57 | `vatReportingDate` | VAT Reporting Date | VAT Date | ✅ |
+| 58 | `orderType` | Order Type | Order Type | — not editable in BC |
+| 59 | `orderNo` | Order No. | Order No. | ✅ |
+| 60 | `orderLineNo` | Order Line No. | Order Line No. | ✅ |
+| 61 | `appliesToRemQuantity` | Applies-to Rem. Quantity | Applies-to Remaining Quantity | 🧮 computed |
+| 62 | `dimensionSetId` | Dimension Set ID | Dimension Set ID | — not editable in BC |
+| 63 | `newDimensionSetId` | New Dimension Set ID | New Dimension Set ID | — not editable in BC |
+| 64 | `assembleToOrder` | Assemble to Order | Assemble to Order | — not editable in BC |
+| 65 | `jobNo` | Job No. | Project No. | ✅ |
+| 66 | `jobTaskNo` | Job Task No. | Project Task No. | ✅ |
+| 67 | `jobPurchase` | Job Purchase | Project Purchase | ✅ |
+| 68 | `jobContractEntryNo` | Job Contract Entry No. | Project Contract Entry No. | — not editable in BC |
+| 69 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 70 | `binCode` | Bin Code | Bin Code | ✅ |
+| 71 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 72 | `newBinCode` | New Bin Code | New Bin Code | ✅ |
+| 73 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 74 | `derivedFromBlanketOrder` | Derived from Blanket Order | Derived from Blanket Order | — not editable in BC |
+| 75 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 76 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 77 | `quantityBase` | Quantity (Base) | Quantity (Base) | ✅ |
+| 78 | `invoicedQtyBase` | Invoiced Qty. (Base) | Invoiced Qty. (Base) | — not editable in BC |
+| 79 | `reservedQtyBase` | Reserved Qty. (Base) | Reserved Qty. (Base) | 🧮 computed |
+| 80 | `level` | Level | Level | — not editable in BC |
+| 81 | `flushingMethod` | Flushing Method | Flushing Method | — not editable in BC |
+| 82 | `changedByUser` | Changed by User | Changed by User | — not editable in BC |
+| 83 | `originallyOrderedNo` | Originally Ordered No. | Originally Ordered No. | ✅ |
+| 84 | `originallyOrderedVarCode` | Originally Ordered Var. Code | Originally Ordered Var. Code | ✅ |
+| 85 | `outOfStockSubstitution` | Out-of-Stock Substitution | Out-of-Stock Substitution | ✅ |
+| 86 | `itemCategoryCode` | Item Category Code | Item Category Code | ✅ |
+| 87 | `nonstock` | Nonstock | Catalog | ✅ |
+| 88 | `purchasingCode` | Purchasing Code | Purchasing Code | ✅ |
+| 89 | `itemReferenceNo` | Item Reference No. | Item Reference No. | ✅ |
+| 90 | `itemReferenceUnitOfMeasure` | Item Reference Unit of Measure | Item Reference Unit of Measure | ✅ |
+| 91 | `itemReferenceType` | Item Reference Type | Item Reference Type | ✅ |
+| 92 | `itemReferenceTypeNo` | Item Reference Type No. | Item Reference Type No. | ✅ |
+| 93 | `plannedDeliveryDate` | Planned Delivery Date | Planned Delivery Date | ✅ |
+| 94 | `orderDate` | Order Date | Order Date | ✅ |
+| 95 | `valueEntryType` | Value Entry Type | Value Entry Type | — locked by this API |
+| 96 | `itemChargeNo` | Item Charge No. | Item Charge No. | ✅ |
+| 97 | `inventoryValueCalculated` | Inventory Value (Calculated) | Inventory Value (Calculated) | — not editable in BC |
+| 98 | `inventoryValueRevalued` | Inventory Value (Revalued) | Inventory Value (Revalued) | ✅ |
+| 99 | `varianceType` | Variance Type | Variance Type | ✅ |
+| 100 | `inventoryValuePer` | Inventory Value Per | Inventory Value Per | — not editable in BC |
+| 101 | `partialRevaluation` | Partial Revaluation | Partial Revaluation | — not editable in BC |
+| 102 | `appliesFromEntry` | Applies-from Entry | Applies-from Entry | ✅ |
+| 103 | `invoiceNo` | Invoice No. | Invoice No. | ✅ |
+| 104 | `unitCostCalculated` | Unit Cost (Calculated) | Unit Cost (Calculated) | — not editable in BC |
+| 105 | `unitCostRevalued` | Unit Cost (Revalued) | Unit Cost (Revalued) | ✅ |
+| 106 | `appliedAmount` | Applied Amount | Applied Amount | — not editable in BC |
+| 107 | `updateStandardCost` | Update Standard Cost | Update Standard Cost | ✅ |
+| 108 | `amountAcy` | Amount (ACY) | Amount (ACY) | ✅ |
+| 109 | `correction` | Correction | Correction | — locked by this API |
+| 110 | `adjustment` | Adjustment | Adjustment | — locked by this API |
+| 111 | `appliesToValueEntry` | Applies-to Value Entry | Applies-to Value Entry | — locked by this API |
+| 112 | `invoiceToSourceNo` | Invoice-to Source No. | Invoice-to Source No. | ✅ |
+| 113 | `type` | Type | Type | ✅ |
+| 114 | `no` | No. | No. | ✅ |
+| 115 | `capUnitOfMeasureCode` | Cap. Unit of Measure Code | Cap. Unit of Measure Code | ✅ |
+| 116 | `qtyPerCapUnitOfMeasure` | Qty. per Cap. Unit of Measure | Qty. per Cap. Unit of Measure | ✅ |
+| 117 | `unitCostCalculation` | Unit Cost Calculation | Unit Cost Calculation | ✅ |
+| 118 | `subcontracting` | Subcontracting | Subcontracting | ✅ |
+| 119 | `serialNo` | Serial No. | Serial No. | ✅ |
+| 120 | `lotNo` | Lot No. | Lot No. | ✅ |
+| 121 | `warrantyDate` | Warranty Date | Warranty Date | ✅ |
+| 122 | `newSerialNo` | New Serial No. | New Serial No. | — not editable in BC |
+| 123 | `newLotNo` | New Lot No. | New Lot No. | — not editable in BC |
+| 124 | `newItemExpirationDate` | New Item Expiration Date | New Item Expiration Date | ✅ |
+| 125 | `itemExpirationDate` | Item Expiration Date | Item Expiration Date | — not editable in BC |
+| 126 | `packageNo` | Package No. | Package No. | ✅ |
+| 127 | `newPackageNo` | New Package No. | New Package No. | — not editable in BC |
+| 128 | `returnReasonCode` | Return Reason Code | Return Reason Code | ✅ |
+| 129 | `priceCalculationMethod` | Price Calculation Method | Price Calculation Method | ✅ |
+| 130 | `warehouseAdjustment` | Warehouse Adjustment | Warehouse Adjustment | — locked by this API |
+| 131 | `directTransfer` | Direct Transfer | Direct Transfer | ✅ |
+| 132 | `physInvtCountingPeriodCode` | Phys Invt Counting Period Code | Phys Invt Counting Period Code | — not editable in BC |
+| 133 | `physInvtCountingPeriodType` | Phys Invt Counting Period Type | Phys Invt Counting Period Type | — not editable in BC |
+| 134 | `overheadRate` | Overhead Rate | Overhead Rate | ✅ |
+| 135 | `singleLevelMaterialCost` | Single-Level Material Cost | Single-Level Material Cost | — locked by this API |
+| 136 | `singleLevelCapacityCost` | Single-Level Capacity Cost | Single-Level Capacity Cost | — locked by this API |
+| 137 | `singleLevelSubcontrdCost` | Single-Level Subcontrd. Cost | Single-Level Subcontrd. Cost | — locked by this API |
+| 138 | `singleLevelCapOvhdCost` | Single-Level Cap. Ovhd Cost | Single-Level Cap. Ovhd Cost | — locked by this API |
+| 139 | `singleLevelMfgOvhdCost` | Single-Level Mfg. Ovhd Cost | Single-Level Mfg. Ovhd Cost | — locked by this API |
+| 140 | `rolledUpMaterialCost` | Rolled-up Material Cost | Rolled-up Material Cost | — locked by this API |
+| 141 | `rolledUpCapacityCost` | Rolled-up Capacity Cost | Rolled-up Capacity Cost | — locked by this API |
+| 142 | `rolledUpSubcontractedCost` | Rolled-up Subcontracted Cost | Rolled-up Subcontracted Cost | — locked by this API |
+| 143 | `rolledUpMfgOvhdCost` | Rolled-up Mfg. Ovhd Cost | Rolled-up Mfg. Ovhd Cost | — locked by this API |
+| 144 | `rolledUpCapOverheadCost` | Rolled-up Cap. Overhead Cost | Rolled-up Cap. Overhead Cost | — locked by this API |
+| 145 | `singleLvlMatNonInvtCost` | Single-Lvl Mat. Non-Invt. Cost | Single-Level Material Non-Inventory Cost | ✅ |
+| 146 | `rolledUpMatNonInvtCost` | Rolled-up Mat. Non-Invt. Cost | Rolled-up Material Non-Inventory Cost | — locked by this API |
+| 147 | `operationNo` | Operation No. | Operation No. | ✅ |
+| 148 | `concurrentCapacity` | Concurrent Capacity | Concurrent Capacity | ✅ |
+| 149 | `workCenterNo` | Work Center No. | Work Center No. | — not editable in BC |
+| 150 | `setupTime` | Setup Time | Setup Time | ✅ |
+| 151 | `runTime` | Run Time | Run Time | ✅ |
+| 152 | `stopTime` | Stop Time | Stop Time | ✅ |
+| 153 | `outputQuantity` | Output Quantity | Output Quantity | ✅ |
+| 154 | `scrapQuantity` | Scrap Quantity | Scrap Quantity | ✅ |
+| 155 | `setupTimeBase` | Setup Time (Base) | Setup Time (Base) | ✅ |
+| 156 | `runTimeBase` | Run Time (Base) | Run Time (Base) | ✅ |
+| 157 | `stopTimeBase` | Stop Time (Base) | Stop Time (Base) | ✅ |
+| 158 | `outputQuantityBase` | Output Quantity (Base) | Output Quantity (Base) | ✅ |
+| 159 | `scrapQuantityBase` | Scrap Quantity (Base) | Scrap Quantity (Base) | ✅ |
+| 160 | `startingTime` | Starting Time | Starting Time | ✅ |
+| 161 | `endingTime` | Ending Time | Ending Time | ✅ |
+| 162 | `routingNo` | Routing No. | Routing No. | — not editable in BC |
+| 163 | `routingReferenceNo` | Routing Reference No. | Routing Reference No. | ✅ |
+| 164 | `prodOrderCompLineNo` | Prod. Order Comp. Line No. | Prod. Order Comp. Line No. | ✅ |
+| 165 | `finished` | Finished | Finished | ✅ |
+| 166 | `stopCode` | Stop Code | Stop Code | ✅ |
+| 167 | `scrapCode` | Scrap Code | Scrap Code | ✅ |
+| 168 | `workCenterGroupCode` | Work Center Group Code | Work Center Group Code | — not editable in BC |
+| 169 | `workShiftCode` | Work Shift Code | Work Shift Code | ✅ |
+| 170 | `revCapacityLedgerEntryNo` | Rev. Capacity Ledger Entry No. | Reversed Capacity Ledger Entry No. | ✅ |
+
+> A filtered view of [ocpfItemJournalLines](#ocpfitemjournallines): `entryType` = Transfer, the entry type the Item Reclass. Journal uses. A line created here gets `entryType` Transfer automatically; set `newLocationCode`, `newBinCode`, `newLotNo` / `newSerialNo` or the new dimensions to say what changes. Use a journal template of type Transfer; the view filters on the entry type only, so a Transfer line in another template also appears here. The cost-adjustment fields are locked, as on ocpfItemJournalLines.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseJournalTemplates
+
+**Description:** Warehouse Journal Templates — the journal types for directed put-away and pick locations (item, reclassification, physical inventory).
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Journal Template |
+| Page ID | 91036 |
+| Page Name | `ocpfWhseJournalTemplates` |
+| Entity Set Name | `ocpfWhseJournalTemplates` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 16 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `name` | Name | Name | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `testReportId` | Test Report ID | Test Report ID | ✅ |
+| 5 | `pageId` | Page ID | Page ID | ✅ |
+| 6 | `registeringReportId` | Registering Report ID | Registering Report ID | ✅ |
+| 7 | `forceRegisteringReport` | Force Registering Report | Force Registering Report | ✅ |
+| 8 | `type` | Type | Type | ✅ |
+| 9 | `sourceCode` | Source Code | Source Code | ✅ |
+| 10 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 11 | `testReportCaption` | Test Report Caption | Test Report Caption | 🧮 computed |
+| 12 | `pageCaption` | Page Caption | Page Caption | 🧮 computed |
+| 13 | `registeringReportCaption` | Registering Report Caption | Registering Report Caption | 🧮 computed |
+| 14 | `noSeries` | No. Series | No. Series | ✅ |
+| 15 | `registeringNoSeries` | Registering No. Series | Registering No. Series | ✅ |
+| 16 | `incrementBatchName` | Increment Batch Name | Increment Batch Name | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseJournalBatches
+
+**Description:** Warehouse Journal Batches — named batches within a warehouse journal template, per location.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Journal Batch |
+| Page ID | 91037 |
+| Page Name | `ocpfWhseJournalBatches` |
+| Entity Set Name | `ocpfWhseJournalBatches` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 10 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `journalTemplateName` | Journal Template Name | Journal Template Name | ✅ |
+| 3 | `name` | Name | Name | ✅ |
+| 4 | `description` | Description | Description | ✅ |
+| 5 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 6 | `noSeries` | No. Series | No. Series | ✅ |
+| 7 | `registeringNoSeries` | Registering No. Series | Registering No. Series | ✅ |
+| 8 | `locationCode` | Location Code | Location Code | ✅ |
+| 9 | `templateType` | Template Type | Template Type | 🧮 computed |
+| 10 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseJournalLines
+
+**Description:** Warehouse Journal Lines — unregistered warehouse journal lines (adjustments, reclassifications, physical inventory) at locations that use directed put-away and pick. Registering happens in Business Central.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Journal Line |
+| Page ID | 91038 |
+| Page Name | `ocpfWhseJournalLines` |
+| Entity Set Name | `ocpfWhseJournalLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 58 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `journalTemplateName` | Journal Template Name | Journal Template Name | ✅ |
+| 3 | `journalBatchName` | Journal Batch Name | Journal Batch Name | ✅ |
+| 4 | `lineNo` | Line No. | Line No. | ✅ |
+| 5 | `registeringDate` | Registering Date | Registering Date | ✅ |
+| 6 | `locationCode` | Location Code | Location Code | ✅ |
+| 7 | `fromZoneCode` | From Zone Code | From Zone Code | ✅ |
+| 8 | `fromBinCode` | From Bin Code | From Bin Code | ✅ |
+| 9 | `description` | Description | Description | ✅ |
+| 10 | `itemNo` | Item No. | Item No. | ✅ |
+| 11 | `quantity` | Quantity | Quantity | ✅ |
+| 12 | `qtyBase` | Qty. (Base) | Qty. (Base) | ✅ |
+| 13 | `qtyAbsolute` | Qty. (Absolute) | Qty. (Absolute) | ✅ |
+| 14 | `qtyAbsoluteBase` | Qty. (Absolute, Base) | Qty. (Absolute, Base) | ✅ |
+| 15 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 16 | `binCode` | Bin Code | Bin Code | ✅ |
+| 17 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 18 | `sourceSubtype` | Source Subtype | Source Subtype | — not editable in BC |
+| 19 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 20 | `sourceLineNo` | Source Line No. | Source Line No. | — not editable in BC |
+| 21 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — not editable in BC |
+| 22 | `sourceDocument` | Source Document | Source Document | — not editable in BC |
+| 23 | `sourceCode` | Source Code | Source Code | — not editable in BC |
+| 24 | `toZoneCode` | To Zone Code | To Zone Code | ✅ |
+| 25 | `toBinCode` | To Bin Code | To Bin Code | ✅ |
+| 26 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 27 | `registeringNoSeries` | Registering No. Series | Registering No. Series | ✅ |
+| 28 | `fromBinTypeCode` | From Bin Type Code | From Bin Type Code | ✅ |
+| 29 | `cubage` | Cubage | Cubage | — not editable in BC |
+| 30 | `weight` | Weight | Weight | — not editable in BC |
+| 31 | `whseDocumentNo` | Whse. Document No. | Whse. Document No. | ✅ |
+| 32 | `whseDocumentType` | Whse. Document Type | Whse. Document Type | ✅ |
+| 33 | `whseDocumentLineNo` | Whse. Document Line No. | Whse. Document Line No. | ✅ |
+| 34 | `qtyCalculated` | Qty. (Calculated) | Qty. (Calculated) | — not editable in BC |
+| 35 | `qtyPhysInventory` | Qty. (Phys. Inventory) | Qty. (Phys. Inventory) | ✅ |
+| 36 | `entryType` | Entry Type | Entry Type | ✅ |
+| 37 | `physInventory` | Phys. Inventory | Phys. Inventory | — not editable in BC |
+| 38 | `referenceDocument` | Reference Document | Reference Document | ✅ |
+| 39 | `referenceNo` | Reference No. | Reference No. | ✅ |
+| 40 | `userId` | User ID | User ID | ✅ |
+| 41 | `qtyCalculatedBase` | Qty. (Calculated) (Base) | Qty. (Calculated) (Base) | — not editable in BC |
+| 42 | `qtyPhysInventoryBase` | Qty. (Phys. Inventory) (Base) | Qty. (Phys. Inventory) (Base) | ✅ |
+| 43 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 44 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 45 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 46 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 47 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 48 | `serialNo` | Serial No. | Serial No. | ✅ |
+| 49 | `lotNo` | Lot No. | Lot No. | ✅ |
+| 50 | `warrantyDate` | Warranty Date | Warranty Date | ✅ |
+| 51 | `expirationDate` | Expiration Date | Expiration Date | ✅ |
+| 52 | `newSerialNo` | New Serial No. | New Serial No. | ✅ |
+| 53 | `newLotNo` | New Lot No. | New Lot No. | ✅ |
+| 54 | `newExpirationDate` | New Expiration Date | New Expiration Date | ✅ |
+| 55 | `packageNo` | Package No. | Package No. | ✅ |
+| 56 | `newPackageNo` | New Package No. | New Package No. | ✅ |
+| 57 | `physInvtCountingPeriodCode` | Phys Invt Counting Period Code | Phys Invt Counting Period Code | — not editable in BC |
+| 58 | `physInvtCountingPeriodType` | Phys Invt Counting Period Type | Phys Invt Counting Period Type | — not editable in BC |
+
+> Warehouse journals are used at locations with *Directed Put-away and Pick*. Reclassification lines also appear in [ocpfWhseReclassJournalLines](#ocpfwhsereclassjournallines). Registering happens in Business Central.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseReclassJournalLines
+
+**Description:** Warehouse Reclassification Journal Lines — warehouse journal lines with Entry Type Movement, which move items between bins or change lot and serial numbers. A filtered view of ocpfWhseJournalLines.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Journal Line |
+| Page ID | 91039 |
+| Page Name | `ocpfWhseReclassJournalLines` |
+| Entity Set Name | `ocpfWhseReclassJournalLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Source Table View | `where("Entry Type" = const(Movement))` |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 58 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `journalTemplateName` | Journal Template Name | Journal Template Name | ✅ |
+| 3 | `journalBatchName` | Journal Batch Name | Journal Batch Name | ✅ |
+| 4 | `lineNo` | Line No. | Line No. | ✅ |
+| 5 | `registeringDate` | Registering Date | Registering Date | ✅ |
+| 6 | `locationCode` | Location Code | Location Code | ✅ |
+| 7 | `fromZoneCode` | From Zone Code | From Zone Code | ✅ |
+| 8 | `fromBinCode` | From Bin Code | From Bin Code | ✅ |
+| 9 | `description` | Description | Description | ✅ |
+| 10 | `itemNo` | Item No. | Item No. | ✅ |
+| 11 | `quantity` | Quantity | Quantity | ✅ |
+| 12 | `qtyBase` | Qty. (Base) | Qty. (Base) | ✅ |
+| 13 | `qtyAbsolute` | Qty. (Absolute) | Qty. (Absolute) | ✅ |
+| 14 | `qtyAbsoluteBase` | Qty. (Absolute, Base) | Qty. (Absolute, Base) | ✅ |
+| 15 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 16 | `binCode` | Bin Code | Bin Code | ✅ |
+| 17 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 18 | `sourceSubtype` | Source Subtype | Source Subtype | — not editable in BC |
+| 19 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 20 | `sourceLineNo` | Source Line No. | Source Line No. | — not editable in BC |
+| 21 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — not editable in BC |
+| 22 | `sourceDocument` | Source Document | Source Document | — not editable in BC |
+| 23 | `sourceCode` | Source Code | Source Code | — not editable in BC |
+| 24 | `toZoneCode` | To Zone Code | To Zone Code | ✅ |
+| 25 | `toBinCode` | To Bin Code | To Bin Code | ✅ |
+| 26 | `reasonCode` | Reason Code | Reason Code | ✅ |
+| 27 | `registeringNoSeries` | Registering No. Series | Registering No. Series | ✅ |
+| 28 | `fromBinTypeCode` | From Bin Type Code | From Bin Type Code | ✅ |
+| 29 | `cubage` | Cubage | Cubage | — not editable in BC |
+| 30 | `weight` | Weight | Weight | — not editable in BC |
+| 31 | `whseDocumentNo` | Whse. Document No. | Whse. Document No. | ✅ |
+| 32 | `whseDocumentType` | Whse. Document Type | Whse. Document Type | ✅ |
+| 33 | `whseDocumentLineNo` | Whse. Document Line No. | Whse. Document Line No. | ✅ |
+| 34 | `qtyCalculated` | Qty. (Calculated) | Qty. (Calculated) | — not editable in BC |
+| 35 | `qtyPhysInventory` | Qty. (Phys. Inventory) | Qty. (Phys. Inventory) | ✅ |
+| 36 | `entryType` | Entry Type | Entry Type | ✅ |
+| 37 | `physInventory` | Phys. Inventory | Phys. Inventory | — not editable in BC |
+| 38 | `referenceDocument` | Reference Document | Reference Document | ✅ |
+| 39 | `referenceNo` | Reference No. | Reference No. | ✅ |
+| 40 | `userId` | User ID | User ID | ✅ |
+| 41 | `qtyCalculatedBase` | Qty. (Calculated) (Base) | Qty. (Calculated) (Base) | — not editable in BC |
+| 42 | `qtyPhysInventoryBase` | Qty. (Phys. Inventory) (Base) | Qty. (Phys. Inventory) (Base) | ✅ |
+| 43 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 44 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 45 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 46 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 47 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 48 | `serialNo` | Serial No. | Serial No. | ✅ |
+| 49 | `lotNo` | Lot No. | Lot No. | ✅ |
+| 50 | `warrantyDate` | Warranty Date | Warranty Date | ✅ |
+| 51 | `expirationDate` | Expiration Date | Expiration Date | ✅ |
+| 52 | `newSerialNo` | New Serial No. | New Serial No. | ✅ |
+| 53 | `newLotNo` | New Lot No. | New Lot No. | ✅ |
+| 54 | `newExpirationDate` | New Expiration Date | New Expiration Date | ✅ |
+| 55 | `packageNo` | Package No. | Package No. | ✅ |
+| 56 | `newPackageNo` | New Package No. | New Package No. | ✅ |
+| 57 | `physInvtCountingPeriodCode` | Phys Invt Counting Period Code | Phys Invt Counting Period Code | — not editable in BC |
+| 58 | `physInvtCountingPeriodType` | Phys Invt Counting Period Type | Phys Invt Counting Period Type | — not editable in BC |
+
+> A filtered view of [ocpfWhseJournalLines](#ocpfwhsejournallines): `entryType` = Movement, the entry type the Whse. Reclassification Journal uses. A line created here gets `entryType` Movement automatically. Use a warehouse journal template of type Reclassification; the view filters on the entry type only.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseReceipts
+
+**Description:** Warehouse Receipts — open warehouse receipt documents for inbound source documents (purchase orders, sales return orders, inbound transfers).
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Receipt Header |
+| Page ID | 91040 |
+| Page Name | `ocpfWarehouseReceipts` |
+| Entity Set Name | `ocpfWarehouseReceipts` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 20 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `locationCode` | Location Code | Location Code | ✅ |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — not editable in BC |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — not editable in BC |
+| 7 | `sortingMethod` | Sorting Method | Sorting Method | ✅ |
+| 8 | `noSeries` | No. Series | No. Series | ✅ |
+| 9 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 10 | `binCode` | Bin Code | Bin Code | ✅ |
+| 11 | `documentStatus` | Document Status | Document Status | — not editable in BC |
+| 12 | `comment` | Comment | Comment | 🧮 computed |
+| 13 | `postingDate` | Posting Date | Posting Date | ✅ |
+| 14 | `vendorShipmentNo` | Vendor Shipment No. | Vendor Shipment No. | ✅ |
+| 15 | `crossDockZoneCode` | Cross-Dock Zone Code | Cross-Dock Zone Code | ✅ |
+| 16 | `crossDockBinCode` | Cross-Dock Bin Code | Cross-Dock Bin Code | ✅ |
+| 17 | `createPostedHeader` | Create Posted Header | Create Posted Header | — locked by this API |
+| 18 | `receivingNo` | Receiving No. | Receiving No. | — locked by this API |
+| 19 | `lastReceivingNo` | Last Receiving No. | Last Receiving No. | — locked by this API |
+| 20 | `receivingNoSeries` | Receiving No. Series | Receiving No. Series | ✅ |
+
+> `receivingNo`, `lastReceivingNo` and `createPostedHeader` are locked by this API: BC posting reuses an existing posted receipt when they are set. BC fills them when the receipt is posted.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseReceiptLines
+
+**Description:** Warehouse Receipt Lines — the lines of open warehouse receipts. Lines are created from source documents in Business Central; the API can update quantities to receive and bins, and delete lines, but not insert them.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Receipt Line |
+| Page ID | 91041 |
+| Page Name | `ocpfWarehouseReceiptLines` |
+| Entity Set Name | `ocpfWarehouseReceiptLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (PATCH/DELETE supported; no POST — created by BC actions) |
+| Field Count | 42 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — not editable in BC |
+| 3 | `lineNo` | Line No. | Line No. | — not editable in BC |
+| 4 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — not editable in BC |
+| 6 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — not editable in BC |
+| 8 | `sourceDocument` | Source Document | Source Document | — not editable in BC |
+| 9 | `locationCode` | Location Code | Location Code | — not editable in BC |
+| 10 | `shelfNo` | Shelf No. | Shelf No. | ✅ |
+| 11 | `binCode` | Bin Code | Bin Code | ✅ |
+| 12 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 13 | `itemNo` | Item No. | Item No. | — not editable in BC |
+| 14 | `quantity` | Quantity | Quantity | — not editable in BC |
+| 15 | `qtyBase` | Qty. (Base) | Qty. (Base) | — not editable in BC |
+| 16 | `qtyOutstanding` | Qty. Outstanding | Qty. Outstanding | — not editable in BC |
+| 17 | `qtyOutstandingBase` | Qty. Outstanding (Base) | Qty. Outstanding (Base) | — not editable in BC |
+| 18 | `qtyToReceive` | Qty. to Receive | Qty. to Receive | ✅ |
+| 19 | `qtyToReceiveBase` | Qty. to Receive (Base) | Qty. to Receive (Base) | ✅ |
+| 20 | `qtyReceived` | Qty. Received | Qty. Received | — not editable in BC |
+| 21 | `qtyReceivedBase` | Qty. Received (Base) | Qty. Received (Base) | — not editable in BC |
+| 22 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — not editable in BC |
+| 23 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 24 | `variantCode` | Variant Code | Variant Code | — not editable in BC |
+| 25 | `description` | Description | Description | — not editable in BC |
+| 26 | `description2` | Description 2 | Description 2 | — not editable in BC |
+| 27 | `status` | Status | Status | — not editable in BC |
+| 28 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — not editable in BC |
+| 29 | `dueDate` | Due Date | Due Date | ✅ |
+| 30 | `startingDate` | Starting Date | Starting Date | ✅ |
+| 31 | `cubage` | Cubage | Cubage | ✅ |
+| 32 | `weight` | Weight | Weight | ✅ |
+| 33 | `notUpdBySrcDocPost` | Not upd. by Src. Doc. Post. | Not upd. by Src. Doc. Post. | — not editable in BC |
+| 34 | `postingFromWhseRef` | Posting from Whse. Ref. | Posting from Whse. Ref. | — not editable in BC |
+| 35 | `qtyToCrossDock` | Qty. to Cross-Dock | Qty. to Cross-Dock | ✅ |
+| 36 | `qtyToCrossDockBase` | Qty. to Cross-Dock (Base) | Qty. to Cross-Dock (Base) | ✅ |
+| 37 | `crossDockZoneCode` | Cross-Dock Zone Code | Cross-Dock Zone Code | ✅ |
+| 38 | `crossDockBinCode` | Cross-Dock Bin Code | Cross-Dock Bin Code | ✅ |
+| 39 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 40 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 41 | `overReceiptQuantity` | Over-Receipt Quantity | Over-Receipt Quantity | ✅ |
+| 42 | `overReceiptCode` | Over-Receipt Code | Over-Receipt Code | ✅ |
+
+> **No inserts.** Business Central creates these lines from source documents with its own actions, and its own page does not allow new ones either, so a POST is rejected; PATCH and DELETE work. Source and identity fields are locked by Business Central ("— not editable in BC" above), and fields that BC's page hides or locks in page code are locked by this API ("— locked by this API"). Posting and registering happen in BC.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedWhseReceipts
+
+**Description:** Posted Warehouse Receipts — posted warehouse receipt documents. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Whse. Receipt Header |
+| Page ID | 91042 |
+| Page Name | `ocpfPostedWhseReceipts` |
+| Entity Set Name | `ocpfPostedWhseReceipts` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `locationCode` | Location Code | Location Code | — |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | — |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — |
+| 7 | `noSeries` | No. Series | No. Series | — |
+| 8 | `zoneCode` | Zone Code | Zone Code | — |
+| 9 | `binCode` | Bin Code | Bin Code | — |
+| 10 | `comment` | Comment | Comment | 🧮 computed |
+| 11 | `postingDate` | Posting Date | Posting Date | — |
+| 12 | `vendorShipmentNo` | Vendor Shipment No. | Vendor Shipment No. | — |
+| 13 | `whseReceiptNo` | Whse. Receipt No. | Whse. Receipt No. | — |
+| 14 | `documentStatus` | Document Status | Document Status | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedWhseReceiptLines
+
+**Description:** Posted Warehouse Receipt Lines — the lines of posted warehouse receipts, with their put-away status. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Whse. Receipt Line |
+| Page ID | 91043 |
+| Page Name | `ocpfPostedWhseReceiptLines` |
+| Entity Set Name | `ocpfPostedWhseReceiptLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 44 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `sourceType` | Source Type | Source Type | — |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 6 | `sourceNo` | Source No. | Source No. | — |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — |
+| 8 | `sourceDocument` | Source Document | Source Document | — |
+| 9 | `locationCode` | Location Code | Location Code | — |
+| 10 | `shelfNo` | Shelf No. | Shelf No. | — |
+| 11 | `binCode` | Bin Code | Bin Code | — |
+| 12 | `zoneCode` | Zone Code | Zone Code | — |
+| 13 | `itemNo` | Item No. | Item No. | — |
+| 14 | `quantity` | Quantity | Quantity | — |
+| 15 | `qtyBase` | Qty. (Base) | Qty. (Base) | — |
+| 16 | `qtyPutAway` | Qty. Put Away | Qty. Put Away | — |
+| 17 | `qtyPutAwayBase` | Qty. Put Away (Base) | Qty. Put Away (Base) | — |
+| 18 | `putAwayQty` | Put-away Qty. | Put-away Qty. | 🧮 computed |
+| 19 | `putAwayQtyBase` | Put-away Qty. (Base) | Put-away Qty. (Base) | 🧮 computed |
+| 20 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 21 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 22 | `variantCode` | Variant Code | Variant Code | — |
+| 23 | `description` | Description | Description | — |
+| 24 | `description2` | Description 2 | Description 2 | — |
+| 25 | `dueDate` | Due Date | Due Date | — |
+| 26 | `startingDate` | Starting Date | Starting Date | — |
+| 27 | `qtyCrossDocked` | Qty. Cross-Docked | Qty. Cross-Docked | — |
+| 28 | `qtyCrossDockedBase` | Qty. Cross-Docked (Base) | Qty. Cross-Docked (Base) | — |
+| 29 | `crossDockZoneCode` | Cross-Dock Zone Code | Cross-Dock Zone Code | — |
+| 30 | `crossDockBinCode` | Cross-Dock Bin Code | Cross-Dock Bin Code | — |
+| 31 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — |
+| 32 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — |
+| 33 | `postedSourceDocument` | Posted Source Document | Posted Source Document | — |
+| 34 | `postedSourceNo` | Posted Source No. | Posted Source No. | — |
+| 35 | `postingDate` | Posting Date | Posting Date | — |
+| 36 | `vendorShipmentNo` | Vendor Shipment No. | Vendor Shipment No. | — |
+| 37 | `whseReceiptNo` | Whse. Receipt No. | Whse. Receipt No. | — |
+| 38 | `whseReceiptLineNo` | Whse Receipt Line No. | Whse Receipt Line No. | — |
+| 39 | `status` | Status | Status | — |
+| 40 | `serialNo` | Serial No. | Serial No. | — |
+| 41 | `lotNo` | Lot No. | Lot No. | — |
+| 42 | `warrantyDate` | Warranty Date | Warranty Date | — |
+| 43 | `expirationDate` | Expiration Date | Expiration Date | — |
+| 44 | `packageNo` | Package No. | Package No. | — |
+
+> `status` and `qtyPutAway` change as the put-aways for the receipt are registered; the read replica may lag a few seconds.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseShipments
+
+**Description:** Warehouse Shipments — open warehouse shipment documents for outbound source documents (sales orders, purchase return orders, outbound transfers).
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Shipment Header |
+| Page ID | 91044 |
+| Page Name | `ocpfWarehouseShipments` |
+| Entity Set Name | `ocpfWarehouseShipments` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 24 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `locationCode` | Location Code | Location Code | ✅ |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — not editable in BC |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — not editable in BC |
+| 7 | `sortingMethod` | Sorting Method | Sorting Method | ✅ |
+| 8 | `noSeries` | No. Series | No. Series | ✅ |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `binCode` | Bin Code | Bin Code | ✅ |
+| 11 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 12 | `documentStatus` | Document Status | Document Status | — not editable in BC |
+| 13 | `postingDate` | Posting Date | Posting Date | ✅ |
+| 14 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | ✅ |
+| 15 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | ✅ |
+| 16 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | ✅ |
+| 17 | `shipmentDate` | Shipment Date | Shipment Date | ✅ |
+| 18 | `completelyPicked` | Completely Picked | Completely Picked | 🧮 computed |
+| 19 | `status` | Status | Status | — not editable in BC |
+| 20 | `externalDocumentNo` | External Document No. | External Document No. | ✅ |
+| 21 | `createPostedHeader` | Create Posted Header | Create Posted Header | — locked by this API |
+| 22 | `shippingNo` | Shipping No. | Shipping No. | — locked by this API |
+| 23 | `lastShippingNo` | Last Shipping No. | Last Shipping No. | — locked by this API |
+| 24 | `shippingNoSeries` | Shipping No. Series | Shipping No. Series | ✅ |
+
+> `shippingNo`, `lastShippingNo` and `createPostedHeader` are locked by this API: BC posting reuses an existing posted shipment when they are set. BC fills them when the shipment is posted.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseShipmentLines
+
+**Description:** Warehouse Shipment Lines — the lines of open warehouse shipments. Lines are created from source documents in Business Central; the API can update quantities to ship and bins, but not insert or delete lines.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Shipment Line |
+| Page ID | 91045 |
+| Page Name | `ocpfWarehouseShipmentLines` |
+| Entity Set Name | `ocpfWarehouseShipmentLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (PATCH supported; no POST or DELETE — created by BC actions) |
+| Field Count | 45 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — not editable in BC |
+| 3 | `lineNo` | Line No. | Line No. | — not editable in BC |
+| 4 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — not editable in BC |
+| 6 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — not editable in BC |
+| 8 | `sourceDocument` | Source Document | Source Document | — not editable in BC |
+| 9 | `locationCode` | Location Code | Location Code | — not editable in BC |
+| 10 | `shelfNo` | Shelf No. | Shelf No. | ✅ |
+| 11 | `binCode` | Bin Code | Bin Code | ✅ |
+| 12 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 13 | `itemNo` | Item No. | Item No. | — not editable in BC |
+| 14 | `quantity` | Quantity | Quantity | — not editable in BC |
+| 15 | `qtyBase` | Qty. (Base) | Qty. (Base) | — not editable in BC |
+| 16 | `qtyOutstanding` | Qty. Outstanding | Qty. Outstanding | — not editable in BC |
+| 17 | `qtyOutstandingBase` | Qty. Outstanding (Base) | Qty. Outstanding (Base) | — not editable in BC |
+| 18 | `qtyToShip` | Qty. to Ship | Qty. to Ship | ✅ |
+| 19 | `qtyToShipBase` | Qty. to Ship (Base) | Qty. to Ship (Base) | ✅ |
+| 20 | `qtyPicked` | Qty. Picked | Qty. Picked | — not editable in BC |
+| 21 | `qtyPickedBase` | Qty. Picked (Base) | Qty. Picked (Base) | — not editable in BC |
+| 22 | `qtyShipped` | Qty. Shipped | Qty. Shipped | — not editable in BC |
+| 23 | `qtyShippedBase` | Qty. Shipped (Base) | Qty. Shipped (Base) | — not editable in BC |
+| 24 | `pickQty` | Pick Qty. | Pick Qty. | 🧮 computed |
+| 25 | `pickQtyBase` | Pick Qty. (Base) | Pick Qty. (Base) | 🧮 computed |
+| 26 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — not editable in BC |
+| 27 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 28 | `variantCode` | Variant Code | Variant Code | — not editable in BC |
+| 29 | `description` | Description | Description | — not editable in BC |
+| 30 | `description2` | Description 2 | Description 2 | — not editable in BC |
+| 31 | `status` | Status | Status | — not editable in BC |
+| 32 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — not editable in BC |
+| 33 | `dueDate` | Due Date | Due Date | ✅ |
+| 34 | `destinationType` | Destination Type | Destination Type | — not editable in BC |
+| 35 | `destinationNo` | Destination No. | Destination No. | — not editable in BC |
+| 36 | `cubage` | Cubage | Cubage | ✅ |
+| 37 | `weight` | Weight | Weight | ✅ |
+| 38 | `shippingAdvice` | Shipping Advice | Shipping Advice | — not editable in BC |
+| 39 | `shipmentDate` | Shipment Date | Shipment Date | ✅ |
+| 40 | `completelyPicked` | Completely Picked | Completely Picked | — not editable in BC |
+| 41 | `notUpdBySrcDocPost` | Not upd. by Src. Doc. Post. | Not upd. by Src. Doc. Post. | — not editable in BC |
+| 42 | `postingFromWhseRef` | Posting from Whse. Ref. | Posting from Whse. Ref. | — not editable in BC |
+| 43 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 44 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 45 | `assembleToOrder` | Assemble to Order | Assemble to Order | — not editable in BC |
+
+> **No inserts.** Business Central creates these lines from source documents with its own actions, and its own page does not allow new ones either, so a POST is rejected, and so is a DELETE: BC's shipment subform runs a direct-transfer check when a line is deleted, which an API page cannot run. Delete shipment lines in BC; PATCH works. Source and identity fields are locked by Business Central ("— not editable in BC" above), and fields that BC's page hides or locks in page code are locked by this API ("— locked by this API"). Posting and registering happen in BC.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedWhseShipments
+
+**Description:** Posted Warehouse Shipments — posted warehouse shipment documents. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Whse. Shipment Header |
+| Page ID | 91046 |
+| Page Name | `ocpfPostedWhseShipments` |
+| Entity Set Name | `ocpfPostedWhseShipments` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 17 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `locationCode` | Location Code | Location Code | — |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | — |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — |
+| 7 | `noSeries` | No. Series | No. Series | — |
+| 8 | `comment` | Comment | Comment | 🧮 computed |
+| 9 | `binCode` | Bin Code | Bin Code | — |
+| 10 | `zoneCode` | Zone Code | Zone Code | — |
+| 11 | `postingDate` | Posting Date | Posting Date | — |
+| 12 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 13 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 14 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 15 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 16 | `whseShipmentNo` | Whse. Shipment No. | Whse. Shipment No. | — |
+| 17 | `externalDocumentNo` | External Document No. | External Document No. | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedWhseShipmentLines
+
+**Description:** Posted Warehouse Shipment Lines — the lines of posted warehouse shipments. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Whse. Shipment Line |
+| Page ID | 91047 |
+| Page Name | `ocpfPostedWhseShipmentLines` |
+| Entity Set Name | `ocpfPostedWhseShipmentLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 32 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `sourceType` | Source Type | Source Type | — |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 6 | `sourceNo` | Source No. | Source No. | — |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — |
+| 8 | `sourceDocument` | Source Document | Source Document | — |
+| 9 | `locationCode` | Location Code | Location Code | — |
+| 10 | `shelfNo` | Shelf No. | Shelf No. | — |
+| 11 | `binCode` | Bin Code | Bin Code | — |
+| 12 | `zoneCode` | Zone Code | Zone Code | — |
+| 13 | `itemNo` | Item No. | Item No. | — |
+| 14 | `quantity` | Quantity | Quantity | — |
+| 15 | `qtyBase` | Qty. (Base) | Qty. (Base) | — |
+| 16 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 17 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 18 | `variantCode` | Variant Code | Variant Code | — |
+| 19 | `description` | Description | Description | — |
+| 20 | `description2` | Description 2 | Description 2 | — |
+| 21 | `dueDate` | Due Date | Due Date | — |
+| 22 | `destinationType` | Destination Type | Destination Type | — |
+| 23 | `destinationNo` | Destination No. | Destination No. | — |
+| 24 | `shippingAdvice` | Shipping Advice | Shipping Advice | — |
+| 25 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 26 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — |
+| 27 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — |
+| 28 | `postedSourceDocument` | Posted Source Document | Posted Source Document | — |
+| 29 | `postedSourceNo` | Posted Source No. | Posted Source No. | — |
+| 30 | `postingDate` | Posting Date | Posting Date | — |
+| 31 | `whseShipmentNo` | Whse. Shipment No. | Whse. Shipment No. | — |
+| 32 | `whseShipmentLineNo` | Whse Shipment Line No. | Whse Shipment Line No. | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseActivityHeaders
+
+**Description:** Warehouse Activity Headers — open put-aways, picks and movements, both warehouse and inventory (the type field tells them apart). Activities are created by Business Central actions; the API can update and delete them but not insert them.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Activity Header |
+| Page ID | 91048 |
+| Page Name | `ocpfWarehouseActivityHeaders` |
+| Entity Set Name | `ocpfWarehouseActivityHeaders` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (PATCH/DELETE supported; no POST — created by BC actions) |
+| Field Count | 34 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `type` | Type | Type | ✅ |
+| 3 | `no` | No. | No. | ✅ |
+| 4 | `locationCode` | Location Code | Location Code | ✅ |
+| 5 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+| 6 | `assignmentDate` | Assignment Date | Assignment Date | — not editable in BC |
+| 7 | `assignmentTime` | Assignment Time | Assignment Time | — not editable in BC |
+| 8 | `sortingMethod` | Sorting Method | Sorting Method | ✅ |
+| 9 | `noSeries` | No. Series | No. Series | ✅ |
+| 10 | `comment` | Comment | Comment | 🧮 computed |
+| 11 | `noPrinted` | No. Printed | No. Printed | — not editable in BC |
+| 12 | `noOfLines` | No. of Lines | No. of Lines | 🧮 computed |
+| 13 | `sourceTypeFilter` | Source Type Filter | Source Type Filter | 🔍 filter |
+| 14 | `sourceSubtypeFilter` | Source Subtype Filter | Source Subtype Filter | 🔍 filter |
+| 15 | `sourceNoFilter` | Source No. Filter | Source No. Filter | 🔍 filter |
+| 16 | `locationFilter` | Location Filter | Location Filter | 🔍 filter |
+| 17 | `postingDate` | Posting Date | Posting Date | ✅ |
+| 18 | `registeringNo` | Registering No. | Registering No. | — locked by this API |
+| 19 | `lastRegisteringNo` | Last Registering No. | Last Registering No. | — locked by this API |
+| 20 | `registeringNoSeries` | Registering No. Series | Registering No. Series | ✅ |
+| 21 | `dateOfLastPrinting` | Date of Last Printing | Date of Last Printing | — not editable in BC |
+| 22 | `timeOfLastPrinting` | Time of Last Printing | Time of Last Printing | — not editable in BC |
+| 23 | `breakbulkFilter` | Breakbulk Filter | Breakbulk Filter | ✅ |
+| 24 | `sourceNo` | Source No. | Source No. | ✅ |
+| 25 | `sourceDocument` | Source Document | Source Document | ✅ |
+| 26 | `sourceType` | Source Type | Source Type | ✅ |
+| 27 | `sourceSubtype` | Source Subtype | Source Subtype | — not editable in BC |
+| 28 | `destinationType` | Destination Type | Destination Type | ✅ |
+| 29 | `destinationNo` | Destination No. | Destination No. | ✅ |
+| 30 | `externalDocumentNo` | External Document No. | External Document No. | ✅ |
+| 31 | `expectedReceiptDate` | Expected Receipt Date | Expected Receipt Date | ✅ |
+| 32 | `shipmentDate` | Shipment Date | Shipment Date | ✅ |
+| 33 | `externalDocumentNo2` | External Document No.2 | External Document No.2 | ✅ |
+| 34 | `doNotFillQtyToHandle` | Do Not Fill Qty. to Handle | Do Not Fill Qty. to Handle | ✅ |
+
+> One entity for all six activity types; filter on `type` (Put-away, Pick, Movement, Invt. Put-away, Invt. Pick, Invt. Movement). Activities are created by Business Central actions (Create Put-away, Create Pick, Create Invt. Put-away/Pick/Movement), so a POST is rejected; PATCH and DELETE work. `registeringNo` is locked by this API because it overrides the number series when the activity is registered.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseActivityLines
+
+**Description:** Warehouse Activity Lines — the take and place lines of open put-aways, picks and movements. Lines are created by Business Central; the API can update quantities to handle, bins and lot/serial numbers, and delete lines, but not insert them.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Activity Line |
+| Page ID | 91049 |
+| Page Name | `ocpfWarehouseActivityLines` |
+| Entity Set Name | `ocpfWarehouseActivityLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (PATCH/DELETE supported; no POST — created by BC actions) |
+| Field Count | 65 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `activityType` | Activity Type | Activity Type | — not editable in BC |
+| 3 | `no` | No. | No. | — not editable in BC |
+| 4 | `lineNo` | Line No. | Line No. | — not editable in BC |
+| 5 | `sourceType` | Source Type | Source Type | — not editable in BC |
+| 6 | `sourceSubtype` | Source Subtype | Source Subtype | — not editable in BC |
+| 7 | `sourceNo` | Source No. | Source No. | — not editable in BC |
+| 8 | `sourceLineNo` | Source Line No. | Source Line No. | — not editable in BC |
+| 9 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — not editable in BC |
+| 10 | `sourceDocument` | Source Document | Source Document | — not editable in BC |
+| 11 | `locationCode` | Location Code | Location Code | — not editable in BC |
+| 12 | `shelfNo` | Shelf No. | Shelf No. | ✅ |
+| 13 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — not editable in BC |
+| 14 | `itemNo` | Item No. | Item No. | — not editable in BC |
+| 15 | `variantCode` | Variant Code | Variant Code | — not editable in BC |
+| 16 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — not editable in BC |
+| 17 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 18 | `description` | Description | Description | — not editable in BC |
+| 19 | `description2` | Description 2 | Description 2 | — not editable in BC |
+| 20 | `quantity` | Quantity | Quantity | — locked by this API |
+| 21 | `qtyBase` | Qty. (Base) | Qty. (Base) | — not editable in BC |
+| 22 | `qtyOutstanding` | Qty. Outstanding | Qty. Outstanding | — not editable in BC |
+| 23 | `qtyOutstandingBase` | Qty. Outstanding (Base) | Qty. Outstanding (Base) | — not editable in BC |
+| 24 | `qtyToHandle` | Qty. to Handle | Qty. to Handle | ✅ |
+| 25 | `qtyToHandleBase` | Qty. to Handle (Base) | Qty. to Handle (Base) | ✅ |
+| 26 | `qtyHandled` | Qty. Handled | Qty. Handled | — not editable in BC |
+| 27 | `qtyHandledBase` | Qty. Handled (Base) | Qty. Handled (Base) | — not editable in BC |
+| 28 | `shippingAdvice` | Shipping Advice | Shipping Advice | — not editable in BC |
+| 29 | `dueDate` | Due Date | Due Date | ✅ |
+| 30 | `destinationType` | Destination Type | Destination Type | — not editable in BC |
+| 31 | `destinationNo` | Destination No. | Destination No. | — not editable in BC |
+| 32 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | ✅ |
+| 33 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | ✅ |
+| 34 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | ✅ |
+| 35 | `startingDate` | Starting Date | Starting Date | ✅ |
+| 36 | `qtyRoundingPrecision` | Qty. Rounding Precision | Qty. Rounding Precision | — not editable in BC |
+| 37 | `qtyRoundingPrecisionBase` | Qty. Rounding Precision (Base) | Qty. Rounding Precision (Base) | — not editable in BC |
+| 38 | `assembleToOrder` | Assemble to Order | Assemble to Order | — not editable in BC |
+| 39 | `atoComponent` | ATO Component | ATO Component | — not editable in BC |
+| 40 | `serialNo` | Serial No. | Serial No. | ✅ |
+| 41 | `lotNo` | Lot No. | Lot No. | ✅ |
+| 42 | `warrantyDate` | Warranty Date | Warranty Date | ✅ |
+| 43 | `expirationDate` | Expiration Date | Expiration Date | ✅ |
+| 44 | `serialNoBlocked` | Serial No. Blocked | Serial No. Blocked | 🧮 computed |
+| 45 | `lotNoBlocked` | Lot No. Blocked | Lot No. Blocked | 🧮 computed |
+| 46 | `packageNo` | Package No. | Package No. | ✅ |
+| 47 | `binCode` | Bin Code | Bin Code | ✅ |
+| 48 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 49 | `actionType` | Action Type | Action Type | — not editable in BC |
+| 50 | `whseDocumentType` | Whse. Document Type | Whse. Document Type | — not editable in BC |
+| 51 | `whseDocumentNo` | Whse. Document No. | Whse. Document No. | — not editable in BC |
+| 52 | `whseDocumentLineNo` | Whse. Document Line No. | Whse. Document Line No. | — not editable in BC |
+| 53 | `binRanking` | Bin Ranking | Bin Ranking | — not editable in BC |
+| 54 | `cubage` | Cubage | Cubage | ✅ |
+| 55 | `weight` | Weight | Weight | ✅ |
+| 56 | `specialEquipmentCode` | Special Equipment Code | Special Equipment Code | ✅ |
+| 57 | `binTypeCode` | Bin Type Code | Bin Type Code | ✅ |
+| 58 | `breakbulkNo` | Breakbulk No. | Breakbulk No. | — locked by this API |
+| 59 | `originalBreakbulk` | Original Breakbulk | Original Breakbulk | — locked by this API |
+| 60 | `breakbulk` | Breakbulk | Breakbulk | — locked by this API |
+| 61 | `crossDockInformation` | Cross-Dock Information | Cross-Dock Information | ✅ |
+| 62 | `dedicated` | Dedicated | Dedicated | — not editable in BC |
+| 63 | `overReceiptQuantity` | Over-Receipt Quantity | Over-Receipt Quantity | ✅ |
+| 64 | `overReceiptCode` | Over-Receipt Code | Over-Receipt Code | ✅ |
+| 65 | `warehouseReasonCode` | Warehouse Reason Code | Warehouse Reason Code | ✅ |
+
+> **No inserts.** Business Central creates these take and place lines with its own actions, and its own page does not allow new ones either, so a POST is rejected; PATCH and DELETE work. Source and identity fields are locked by Business Central ("— not editable in BC" above), and fields that BC's page hides or locks in page code are locked by this API ("— locked by this API"). Posting and registering happen in BC. BC's pages also allow `binCode` / `zoneCode` only on place lines that are not breakbulk lines; this API does not enforce that, so change bins only on those lines.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfRegWhseActivityHeaders
+
+**Description:** Registered Warehouse Activity Headers — registered warehouse put-aways, picks and movements. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Registered Whse. Activity Hdr. |
+| Page ID | 91050 |
+| Page Name | `ocpfRegWhseActivityHeaders` |
+| Entity Set Name | `ocpfRegWhseActivityHeaders` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 13 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `type` | Type | Type | — |
+| 3 | `no` | No. | No. | — |
+| 4 | `locationCode` | Location Code | Location Code | — |
+| 5 | `assignedUserId` | Assigned User ID | Assigned User ID | — |
+| 6 | `assignmentDate` | Assignment Date | Assignment Date | — |
+| 7 | `assignmentTime` | Assignment Time | Assignment Time | — |
+| 8 | `sortingMethod` | Sorting Method | Sorting Method | — |
+| 9 | `registeringDate` | Registering Date | Registering Date | — |
+| 10 | `noSeries` | No. Series | No. Series | — |
+| 11 | `comment` | Comment | Comment | 🧮 computed |
+| 12 | `whseActivityNo` | Whse. Activity No. | Whse. Activity No. | — |
+| 13 | `noPrinted` | No. Printed | No. Printed | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfRegWhseActivityLines
+
+**Description:** Registered Warehouse Activity Lines — the take and place lines of registered warehouse activities. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Registered Whse. Activity Line |
+| Page ID | 91051 |
+| Page Name | `ocpfRegWhseActivityLines` |
+| Entity Set Name | `ocpfRegWhseActivityLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 44 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `activityType` | Activity Type | Activity Type | — |
+| 3 | `no` | No. | No. | — |
+| 4 | `lineNo` | Line No. | Line No. | — |
+| 5 | `sourceType` | Source Type | Source Type | — |
+| 6 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 7 | `sourceNo` | Source No. | Source No. | — |
+| 8 | `sourceLineNo` | Source Line No. | Source Line No. | — |
+| 9 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — |
+| 10 | `sourceDocument` | Source Document | Source Document | — |
+| 11 | `locationCode` | Location Code | Location Code | — |
+| 12 | `shelfNo` | Shelf No. | Shelf No. | — |
+| 13 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — |
+| 14 | `itemNo` | Item No. | Item No. | — |
+| 15 | `variantCode` | Variant Code | Variant Code | — |
+| 16 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 17 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 18 | `description` | Description | Description | — |
+| 19 | `description2` | Description 2 | Description 2 | — |
+| 20 | `quantity` | Quantity | Quantity | — |
+| 21 | `qtyBase` | Qty. (Base) | Qty. (Base) | — |
+| 22 | `shippingAdvice` | Shipping Advice | Shipping Advice | — |
+| 23 | `dueDate` | Due Date | Due Date | — |
+| 24 | `destinationType` | Destination Type | Destination Type | — |
+| 25 | `destinationNo` | Destination No. | Destination No. | — |
+| 26 | `whseActivityNo` | Whse. Activity No. | Whse. Activity No. | — |
+| 27 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 28 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 29 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 30 | `startingDate` | Starting Date | Starting Date | — |
+| 31 | `serialNo` | Serial No. | Serial No. | — |
+| 32 | `lotNo` | Lot No. | Lot No. | — |
+| 33 | `warrantyDate` | Warranty Date | Warranty Date | — |
+| 34 | `expirationDate` | Expiration Date | Expiration Date | — |
+| 35 | `packageNo` | Package No. | Package No. | — |
+| 36 | `binCode` | Bin Code | Bin Code | — |
+| 37 | `zoneCode` | Zone Code | Zone Code | — |
+| 38 | `actionType` | Action Type | Action Type | — |
+| 39 | `whseDocumentType` | Whse. Document Type | Whse. Document Type | — |
+| 40 | `whseDocumentNo` | Whse. Document No. | Whse. Document No. | — |
+| 41 | `whseDocumentLineNo` | Whse. Document Line No. | Whse. Document Line No. | — |
+| 42 | `cubage` | Cubage | Cubage | — |
+| 43 | `weight` | Weight | Weight | — |
+| 44 | `specialEquipmentCode` | Special Equipment Code | Special Equipment Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseInternalPutAways
+
+**Description:** Warehouse Internal Put-aways — internal documents that request put-away of items from a bin, outside any source document.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Whse. Internal Put-away Header |
+| Page ID | 91052 |
+| Page Name | `ocpfWhseInternalPutAways` |
+| Entity Set Name | `ocpfWhseInternalPutAways` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `locationCode` | Location Code | Location Code | ✅ |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — not editable in BC |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — not editable in BC |
+| 7 | `noSeries` | No. Series | No. Series | ✅ |
+| 8 | `comment` | Comment | Comment | 🧮 computed |
+| 9 | `fromBinCode` | From Bin Code | From Bin Code | ✅ |
+| 10 | `fromZoneCode` | From Zone Code | From Zone Code | ✅ |
+| 11 | `dueDate` | Due Date | Due Date | ✅ |
+| 12 | `documentStatus` | Document Status | Document Status | — not editable in BC |
+| 13 | `sortingMethod` | Sorting Method | Sorting Method | ✅ |
+| 14 | `status` | Status | Status | — not editable in BC |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseInternalPutAwayLines
+
+**Description:** Warehouse Internal Put-away Lines — the items and quantities on internal put-aways.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Whse. Internal Put-away Line |
+| Page ID | 91053 |
+| Page Name | `ocpfWhseInternalPutAwayLines` |
+| Entity Set Name | `ocpfWhseInternalPutAwayLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 26 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — not editable in BC |
+| 3 | `lineNo` | Line No. | Line No. | — not editable in BC |
+| 4 | `locationCode` | Location Code | Location Code | — not editable in BC |
+| 5 | `shelfNo` | Shelf No. | Shelf No. | ✅ |
+| 6 | `fromBinCode` | From Bin Code | From Bin Code | ✅ |
+| 7 | `fromZoneCode` | From Zone Code | From Zone Code | ✅ |
+| 8 | `itemNo` | Item No. | Item No. | ✅ |
+| 9 | `quantity` | Quantity | Quantity | ✅ |
+| 10 | `qtyBase` | Qty. (Base) | Qty. (Base) | — not editable in BC |
+| 11 | `qtyOutstanding` | Qty. Outstanding | Qty. Outstanding | — not editable in BC |
+| 12 | `qtyOutstandingBase` | Qty. Outstanding (Base) | Qty. Outstanding (Base) | — not editable in BC |
+| 13 | `qtyPutAway` | Qty. Put Away | Qty. Put Away | — not editable in BC |
+| 14 | `qtyPutAwayBase` | Qty. Put Away (Base) | Qty. Put Away (Base) | — not editable in BC |
+| 15 | `putAwayQty` | Put-away Qty. | Put-away Qty. | 🧮 computed |
+| 16 | `putAwayQtyBase` | Put-away Qty. (Base) | Put-away Qty. (Base) | 🧮 computed |
+| 17 | `status` | Status | Status | — not editable in BC |
+| 18 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — not editable in BC |
+| 19 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 20 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 21 | `description` | Description | Description | ✅ |
+| 22 | `description2` | Description 2 | Description 2 | ✅ |
+| 23 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — not editable in BC |
+| 24 | `dueDate` | Due Date | Due Date | ✅ |
+| 25 | `cubage` | Cubage | Cubage | ✅ |
+| 26 | `weight` | Weight | Weight | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseInternalPicks
+
+**Description:** Warehouse Internal Picks — internal documents that request a pick to a bin, outside any source document.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Whse. Internal Pick Header |
+| Page ID | 91054 |
+| Page Name | `ocpfWhseInternalPicks` |
+| Entity Set Name | `ocpfWhseInternalPicks` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `locationCode` | Location Code | Location Code | ✅ |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | ✅ |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — not editable in BC |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — not editable in BC |
+| 7 | `sortingMethod` | Sorting Method | Sorting Method | ✅ |
+| 8 | `noSeries` | No. Series | No. Series | ✅ |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `toBinCode` | To Bin Code | To Bin Code | ✅ |
+| 11 | `toZoneCode` | To Zone Code | To Zone Code | ✅ |
+| 12 | `documentStatus` | Document Status | Document Status | — not editable in BC |
+| 13 | `dueDate` | Due Date | Due Date | ✅ |
+| 14 | `status` | Status | Status | — not editable in BC |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseInternalPickLines
+
+**Description:** Warehouse Internal Pick Lines — the items and quantities on internal picks.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Whse. Internal Pick Line |
+| Page ID | 91055 |
+| Page Name | `ocpfWhseInternalPickLines` |
+| Entity Set Name | `ocpfWhseInternalPickLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 26 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — not editable in BC |
+| 3 | `lineNo` | Line No. | Line No. | — not editable in BC |
+| 4 | `locationCode` | Location Code | Location Code | — not editable in BC |
+| 5 | `shelfNo` | Shelf No. | Shelf No. | ✅ |
+| 6 | `toBinCode` | To Bin Code | To Bin Code | ✅ |
+| 7 | `toZoneCode` | To Zone Code | To Zone Code | ✅ |
+| 8 | `itemNo` | Item No. | Item No. | ✅ |
+| 9 | `quantity` | Quantity | Quantity | ✅ |
+| 10 | `qtyBase` | Qty. (Base) | Qty. (Base) | — not editable in BC |
+| 11 | `qtyOutstanding` | Qty. Outstanding | Qty. Outstanding | — not editable in BC |
+| 12 | `qtyOutstandingBase` | Qty. Outstanding (Base) | Qty. Outstanding (Base) | — not editable in BC |
+| 13 | `qtyPicked` | Qty. Picked | Qty. Picked | — not editable in BC |
+| 14 | `qtyPickedBase` | Qty. Picked (Base) | Qty. Picked (Base) | — not editable in BC |
+| 15 | `pickQty` | Pick Qty. | Pick Qty. | 🧮 computed |
+| 16 | `pickQtyBase` | Pick Qty. (Base) | Pick Qty. (Base) | 🧮 computed |
+| 17 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 18 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — not editable in BC |
+| 19 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 20 | `description` | Description | Description | ✅ |
+| 21 | `description2` | Description 2 | Description 2 | ✅ |
+| 22 | `status` | Status | Status | — not editable in BC |
+| 23 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — not editable in BC |
+| 24 | `dueDate` | Due Date | Due Date | ✅ |
+| 25 | `cubage` | Cubage | Cubage | ✅ |
+| 26 | `weight` | Weight | Weight | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedInvtPutAways
+
+**Description:** Posted Inventory Put-aways — posted inventory put-aways at locations without directed put-away and pick. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Invt. Put-away Header |
+| Page ID | 91056 |
+| Page Name | `ocpfPostedInvtPutAways` |
+| Entity Set Name | `ocpfPostedInvtPutAways` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 21 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `locationCode` | Location Code | Location Code | — |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | — |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — |
+| 7 | `registeringDate` | Registering Date | Registering Date | — |
+| 8 | `noSeries` | No. Series | No. Series | — |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `invtPutAwayNo` | Invt. Put-away No. | Invt. Put-away No. | — |
+| 11 | `noPrinted` | No. Printed | No. Printed | — |
+| 12 | `postingDate` | Posting Date | Posting Date | — |
+| 13 | `sourceNo` | Source No. | Source No. | — |
+| 14 | `sourceDocument` | Source Document | Source Document | — |
+| 15 | `sourceType` | Source Type | Source Type | — |
+| 16 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 17 | `destinationType` | Destination Type | Destination Type | — |
+| 18 | `destinationNo` | Destination No. | Destination No. | — |
+| 19 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 20 | `expectedReceiptDate` | Expected Receipt Date | Expected Receipt Date | — |
+| 21 | `externalDocumentNo2` | External Document No.2 | External Document No.2 | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedInvtPutAwayLines
+
+**Description:** Posted Inventory Put-away Lines — the lines of posted inventory put-aways. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Invt. Put-away Line |
+| Page ID | 91057 |
+| Page Name | `ocpfPostedInvtPutAwayLines` |
+| Entity Set Name | `ocpfPostedInvtPutAwayLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 37 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `sourceType` | Source Type | Source Type | — |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 6 | `sourceNo` | Source No. | Source No. | — |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — |
+| 8 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — |
+| 9 | `sourceDocument` | Source Document | Source Document | — |
+| 10 | `locationCode` | Location Code | Location Code | — |
+| 11 | `shelfNo` | Shelf No. | Shelf No. | — |
+| 12 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — |
+| 13 | `itemNo` | Item No. | Item No. | — |
+| 14 | `variantCode` | Variant Code | Variant Code | — |
+| 15 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 16 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 17 | `description` | Description | Description | — |
+| 18 | `description2` | Description 2 | Description 2 | — |
+| 19 | `quantity` | Quantity | Quantity | — |
+| 20 | `qtyBase` | Qty. (Base) | Qty. (Base) | — |
+| 21 | `shippingAdvice` | Shipping Advice | Shipping Advice | — |
+| 22 | `dueDate` | Due Date | Due Date | — |
+| 23 | `destinationType` | Destination Type | Destination Type | — |
+| 24 | `destinationNo` | Destination No. | Destination No. | — |
+| 25 | `whseActivityNo` | Whse. Activity No. | Whse. Activity No. | — |
+| 26 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 27 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 28 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 29 | `serialNo` | Serial No. | Serial No. | — |
+| 30 | `lotNo` | Lot No. | Lot No. | — |
+| 31 | `warrantyDate` | Warranty Date | Warranty Date | — |
+| 32 | `expirationDate` | Expiration Date | Expiration Date | — |
+| 33 | `packageNo` | Package No. | Package No. | — |
+| 34 | `binCode` | Bin Code | Bin Code | — |
+| 35 | `zoneCode` | Zone Code | Zone Code | — |
+| 36 | `actionType` | Action Type | Action Type | — |
+| 37 | `specialEquipmentCode` | Special Equipment Code | Special Equipment Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedInvtPicks
+
+**Description:** Posted Inventory Picks — posted inventory picks at locations without directed put-away and pick. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Invt. Pick Header |
+| Page ID | 91058 |
+| Page Name | `ocpfPostedInvtPicks` |
+| Entity Set Name | `ocpfPostedInvtPicks` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 21 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `locationCode` | Location Code | Location Code | — |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | — |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — |
+| 7 | `registeringDate` | Registering Date | Registering Date | — |
+| 8 | `noSeries` | No. Series | No. Series | — |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `invtPickNo` | Invt Pick No. | Invt Pick No. | — |
+| 11 | `noPrinted` | No. Printed | No. Printed | — |
+| 12 | `postingDate` | Posting Date | Posting Date | — |
+| 13 | `sourceNo` | Source No. | Source No. | — |
+| 14 | `sourceDocument` | Source Document | Source Document | — |
+| 15 | `sourceType` | Source Type | Source Type | — |
+| 16 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 17 | `destinationType` | Destination Type | Destination Type | — |
+| 18 | `destinationNo` | Destination No. | Destination No. | — |
+| 19 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 20 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 21 | `externalDocumentNo2` | External Document No.2 | External Document No.2 | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPostedInvtPickLines
+
+**Description:** Posted Inventory Pick Lines — the lines of posted inventory picks. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Posted Invt. Pick Line |
+| Page ID | 91059 |
+| Page Name | `ocpfPostedInvtPickLines` |
+| Entity Set Name | `ocpfPostedInvtPickLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 37 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `sourceType` | Source Type | Source Type | — |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 6 | `sourceNo` | Source No. | Source No. | — |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — |
+| 8 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — |
+| 9 | `sourceDocument` | Source Document | Source Document | — |
+| 10 | `locationCode` | Location Code | Location Code | — |
+| 11 | `shelfNo` | Shelf No. | Shelf No. | — |
+| 12 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — |
+| 13 | `itemNo` | Item No. | Item No. | — |
+| 14 | `variantCode` | Variant Code | Variant Code | — |
+| 15 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 16 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 17 | `description` | Description | Description | — |
+| 18 | `description2` | Description 2 | Description 2 | — |
+| 19 | `quantity` | Quantity | Quantity | — |
+| 20 | `qtyBase` | Qty. (Base) | Qty. (Base) | — |
+| 21 | `shippingAdvice` | Shipping Advice | Shipping Advice | — |
+| 22 | `dueDate` | Due Date | Due Date | — |
+| 23 | `destinationType` | Destination Type | Destination Type | — |
+| 24 | `destinationNo` | Destination No. | Destination No. | — |
+| 25 | `whseActivityNo` | Whse. Activity No. | Whse. Activity No. | — |
+| 26 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 27 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 28 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 29 | `serialNo` | Serial No. | Serial No. | — |
+| 30 | `lotNo` | Lot No. | Lot No. | — |
+| 31 | `warrantyDate` | Warranty Date | Warranty Date | — |
+| 32 | `expirationDate` | Expiration Date | Expiration Date | — |
+| 33 | `packageNo` | Package No. | Package No. | — |
+| 34 | `binCode` | Bin Code | Bin Code | — |
+| 35 | `zoneCode` | Zone Code | Zone Code | — |
+| 36 | `actionType` | Action Type | Action Type | — |
+| 37 | `specialEquipmentCode` | Special Equipment Code | Special Equipment Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfRegInvtMovements
+
+**Description:** Registered Inventory Movements — registered inventory movements between bins. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Registered Invt. Movement Hdr. |
+| Page ID | 91060 |
+| Page Name | `ocpfRegInvtMovements` |
+| Entity Set Name | `ocpfRegInvtMovements` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 21 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `locationCode` | Location Code | Location Code | — |
+| 4 | `assignedUserId` | Assigned User ID | Assigned User ID | — |
+| 5 | `assignmentDate` | Assignment Date | Assignment Date | — |
+| 6 | `assignmentTime` | Assignment Time | Assignment Time | — |
+| 7 | `registeringDate` | Registering Date | Registering Date | — |
+| 8 | `noSeries` | No. Series | No. Series | — |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `invtMovementNo` | Invt. Movement No. | Invt. Movement No. | — |
+| 11 | `noPrinted` | No. Printed | No. Printed | — |
+| 12 | `postingDate` | Posting Date | Posting Date | — |
+| 13 | `sourceNo` | Source No. | Source No. | — |
+| 14 | `sourceDocument` | Source Document | Source Document | — |
+| 15 | `sourceType` | Source Type | Source Type | — |
+| 16 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 17 | `destinationType` | Destination Type | Destination Type | — |
+| 18 | `destinationNo` | Destination No. | Destination No. | — |
+| 19 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 20 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 21 | `externalDocumentNo2` | External Document No.2 | External Document No.2 | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfRegInvtMovementLines
+
+**Description:** Registered Inventory Movement Lines — the take and place lines of registered inventory movements. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Registered Invt. Movement Line |
+| Page ID | 91061 |
+| Page Name | `ocpfRegInvtMovementLines` |
+| Entity Set Name | `ocpfRegInvtMovementLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 37 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `lineNo` | Line No. | Line No. | — |
+| 4 | `sourceType` | Source Type | Source Type | — |
+| 5 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 6 | `sourceNo` | Source No. | Source No. | — |
+| 7 | `sourceLineNo` | Source Line No. | Source Line No. | — |
+| 8 | `sourceSublineNo` | Source Subline No. | Source Subline No. | — |
+| 9 | `sourceDocument` | Source Document | Source Document | — |
+| 10 | `locationCode` | Location Code | Location Code | — |
+| 11 | `shelfNo` | Shelf No. | Shelf No. | — |
+| 12 | `sortingSequenceNo` | Sorting Sequence No. | Sorting Sequence No. | — |
+| 13 | `itemNo` | Item No. | Item No. | — |
+| 14 | `variantCode` | Variant Code | Variant Code | — |
+| 15 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | — |
+| 16 | `qtyPerUnitOfMeasure` | Qty. per Unit of Measure | Qty. per Unit of Measure | — |
+| 17 | `description` | Description | Description | — |
+| 18 | `description2` | Description 2 | Description 2 | — |
+| 19 | `quantity` | Quantity | Quantity | — |
+| 20 | `qtyBase` | Qty. (Base) | Qty. (Base) | — |
+| 21 | `shippingAdvice` | Shipping Advice | Shipping Advice | — |
+| 22 | `dueDate` | Due Date | Due Date | — |
+| 23 | `destinationType` | Destination Type | Destination Type | — |
+| 24 | `destinationNo` | Destination No. | Destination No. | — |
+| 25 | `whseActivityNo` | Whse. Activity No. | Whse. Activity No. | — |
+| 26 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 27 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 28 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 29 | `serialNo` | Serial No. | Serial No. | — |
+| 30 | `lotNo` | Lot No. | Lot No. | — |
+| 31 | `warrantyDate` | Warranty Date | Warranty Date | — |
+| 32 | `expirationDate` | Expiration Date | Expiration Date | — |
+| 33 | `packageNo` | Package No. | Package No. | — |
+| 34 | `binCode` | Bin Code | Bin Code | — |
+| 35 | `zoneCode` | Zone Code | Zone Code | — |
+| 36 | `actionType` | Action Type | Action Type | — |
+| 37 | `specialEquipmentCode` | Special Equipment Code | Special Equipment Code | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseRequests
+
+**Description:** Warehouse Requests — the released source documents (sales, purchase, transfer, production, assembly, service) waiting for warehouse handling, per location and direction. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Request |
+| Page ID | 91062 |
+| Page Name | `ocpfWarehouseRequests` |
+| Entity Set Name | `ocpfWarehouseRequests` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.6) |
+| Editable | ❌ No (GET only) |
+| Field Count | 19 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `sourceType` | Source Type | Source Type | — |
+| 3 | `sourceSubtype` | Source Subtype | Source Subtype | — |
+| 4 | `sourceNo` | Source No. | Source No. | — |
+| 5 | `sourceDocument` | Source Document | Source Document | — |
+| 6 | `documentStatus` | Document Status | Document Status | — |
+| 7 | `locationCode` | Location Code | Location Code | — |
+| 8 | `shipmentMethodCode` | Shipment Method Code | Shipment Method Code | — |
+| 9 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | — |
+| 10 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | — |
+| 11 | `shippingAdvice` | Shipping Advice | Shipping Advice | — |
+| 12 | `destinationType` | Destination Type | Destination Type | — |
+| 13 | `destinationNo` | Destination No. | Destination No. | — |
+| 14 | `externalDocumentNo` | External Document No. | External Document No. | — |
+| 15 | `expectedReceiptDate` | Expected Receipt Date | Expected Receipt Date | — |
+| 16 | `shipmentDate` | Shipment Date | Shipment Date | — |
+| 17 | `type` | Type | Type | — |
+| 18 | `putAwayPickNo` | Put-away / Pick No. | Put-away / Pick No. | 🧮 computed |
+| 19 | `completelyHandled` | Completely Handled | Completely Handled | — |
+
+> Read-only, but rows change as source documents are released, reopened and handled, so this page is not served from the read replica.
 
 
 [↑ Back to top](#table-of-contents)

@@ -74,6 +74,9 @@
 <p><strong>Revision note (v3.1.3, September 2026):</strong> added the <strong>Access Control</strong> category (family 9 below) — the <code>System.Security.AccessControl</code> platform tables behind the <code>ocpf_accessControl</code> API group. The full entity map (mermaid) above is not extended for these; see family 9 for the relationships.</p>
 <p><strong>Revision note (v3.1.5, December 2026):</strong> added 20 tables — the nine time sheet tables (Projects &amp; Assets), the module setup tables (Sales &amp; Receivables, Purchases &amp; Payables, Inventory, Resources, Jobs, FA, Human Resources, Marketing and Warehouse Setup), Dispute Status (Core Financial) and Reminder/Fin. Charge Entry (System &amp; Setup) — to the entity map and to families 1, 5 and 6. Setup tables are one record per company; they carry number series and defaults rather than parent/child keys, so the map shows them without arrows.</p>
 </blockquote>
+<blockquote>
+<p><strong>Revision note (v3.1.6, December 2026):</strong> added the <strong>Warehouse &amp; Inventory</strong> category (37 tables behind 39 API pages, family 10 below): transfer orders and their posted shipments, receipts and direct transfers; item and warehouse journals; warehouse receipts, shipments, activities (put-aways, picks, movements) and internal put-aways/picks with their posted and registered documents; and warehouse requests. The two reclassification journal pages are filtered views of the item and warehouse journal line tables, so they add no table.</p>
+</blockquote>
 <h2 id="relationship-notation">Relationship Notation</h2>
 <ul>
 <li>1:N = one parent record to many child records</li>
@@ -261,6 +264,45 @@
         PAL["Posted Assembly Line"]
     end
 
+    subgraph WarehouseInv["Warehouse &amp; Inventory (new in v3.1.6)"]
+        TRO["Transfer Header"]
+        TROL["Transfer Line"]
+        TSHP["Transfer Shipment Header"]
+        TSHPL["Transfer Shipment Line"]
+        TRCP["Transfer Receipt Header"]
+        TRCPL["Transfer Receipt Line"]
+        DTR["Direct Trans. Header"]
+        DTRL["Direct Trans. Line"]
+        IJT["Item Journal Template"]
+        IJB["Item Journal Batch"]
+        IJL["Item Journal Line"]
+        WJT["Warehouse Journal Template"]
+        WJB["Warehouse Journal Batch"]
+        WJL["Warehouse Journal Line"]
+        WRCH["Warehouse Receipt Header"]
+        WRCL["Warehouse Receipt Line"]
+        PWRCH["Posted Whse. Receipt Header"]
+        PWRCL["Posted Whse. Receipt Line"]
+        WSHH["Warehouse Shipment Header"]
+        WSHL["Warehouse Shipment Line"]
+        PWSHH["Posted Whse. Shipment Header"]
+        PWSHL["Posted Whse. Shipment Line"]
+        WACH["Warehouse Activity Header"]
+        WACL["Warehouse Activity Line"]
+        RWACH["Registered Whse. Activity Hdr."]
+        RWACL["Registered Whse. Activity Line"]
+        WIPAH["Whse. Internal Put-away Header"]
+        WIPAL["Whse. Internal Put-away Line"]
+        WIPKH["Whse. Internal Pick Header"]
+        WIPKL["Whse. Internal Pick Line"]
+        PIPAH["Posted Invt. Put-away Header"]
+        PIPAL["Posted Invt. Put-away Line"]
+        PIPKH["Posted Invt. Pick Header"]
+        PIPKL["Posted Invt. Pick Line"]
+        RIMH["Registered Invt. Movement Hdr."]
+        RIML["Registered Invt. Movement Line"]
+        WREQ["Warehouse Request"]
+    end
     subgraph Service["Service Management (new in v3.1)"]
         SMS["Service Mgt. Setup"]
         SOT["Service Order Type"]
@@ -445,6 +487,38 @@
     TSHA --&gt; TSLA
     TSLA --&gt; TSDA
     TSHA --&gt; TSCA
+    TRO --&gt; TROL
+    TRO --&gt; TSHP
+    TSHP --&gt; TSHPL
+    TRO --&gt; TRCP
+    TRCP --&gt; TRCPL
+    DTR --&gt; DTRL
+    LOC --&gt; TRO
+    ITEM --&gt; TROL
+    IJT --&gt; IJB
+    IJB --&gt; IJL
+    ITEM --&gt; IJL
+    WJT --&gt; WJB
+    WJB --&gt; WJL
+    WRCH --&gt; WRCL
+    WRCL --&gt; PL
+    WRCH --&gt; PWRCH
+    PWRCH --&gt; PWRCL
+    WSHH --&gt; WSHL
+    WSHL --&gt; SL
+    WSHH --&gt; PWSHH
+    PWSHH --&gt; PWSHL
+    WACH --&gt; WACL
+    WACH --&gt; RWACH
+    RWACH --&gt; RWACL
+    WIPAH --&gt; WIPAL
+    WIPKH --&gt; WIPKL
+    PIPAH --&gt; PIPAL
+    PIPKH --&gt; PIPKL
+    RIMH --&gt; RIML
+    LOC --&gt; WREQ
+    WREQ --&gt; WRCH
+    WREQ --&gt; WSHH
 </pre>
 <hr>
 <h2 id="relationship-families-with-driving-fields">Relationship Families with Driving Fields</h2>
@@ -1427,6 +1501,143 @@
 <td>Company Name (blank = all companies)</td>
 </tr>
 </tbody></table></div>
+<h3 id="s-10-warehouse-inventory-new-in-v3-1-6">10. Warehouse &amp; Inventory <em>(new in v3.1.6)</em></h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Parent table</th>
+<th scope="col">Child / related table</th>
+<th scope="col">Relationship</th>
+<th scope="col">Driving field(s)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transfer Header</td>
+<td>Transfer Line</td>
+<td>1:N</td>
+<td>Document No.</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>Transfer Header</td>
+<td>1:N</td>
+<td>Transfer-from Code / Transfer-to Code / In-Transit Code</td>
+</tr>
+<tr>
+<td>Transfer Header</td>
+<td>Transfer Shipment Header / Transfer Receipt Header</td>
+<td>1:N</td>
+<td>Transfer Order No.</td>
+</tr>
+<tr>
+<td>Transfer Shipment Header</td>
+<td>Transfer Shipment Line</td>
+<td>1:N</td>
+<td>Document No.</td>
+</tr>
+<tr>
+<td>Transfer Receipt Header</td>
+<td>Transfer Receipt Line</td>
+<td>1:N</td>
+<td>Document No.</td>
+</tr>
+<tr>
+<td>Direct Trans. Header</td>
+<td>Direct Trans. Line</td>
+<td>1:N</td>
+<td>Document No.</td>
+</tr>
+<tr>
+<td>Item Journal Template</td>
+<td>Item Journal Batch</td>
+<td>1:N</td>
+<td>Journal Template Name</td>
+</tr>
+<tr>
+<td>Item Journal Batch</td>
+<td>Item Journal Line</td>
+<td>1:N</td>
+<td>Journal Template Name + Journal Batch Name (reclassification lines: Entry Type = Transfer)</td>
+</tr>
+<tr>
+<td>Warehouse Journal Template</td>
+<td>Warehouse Journal Batch</td>
+<td>1:N</td>
+<td>Journal Template Name (+ Location Code)</td>
+</tr>
+<tr>
+<td>Warehouse Journal Batch</td>
+<td>Warehouse Journal Line</td>
+<td>1:N</td>
+<td>Journal Template Name + Journal Batch Name + Location Code (reclassification lines: Entry Type = Movement)</td>
+</tr>
+<tr>
+<td>Warehouse Receipt Header</td>
+<td>Warehouse Receipt Line</td>
+<td>1:N</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>Warehouse Shipment Header</td>
+<td>Warehouse Shipment Line</td>
+<td>1:N</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>Warehouse Receipt / Shipment / Activity Line</td>
+<td>Purchase Line / Sales Line / Transfer Line / Prod. Order Component / …</td>
+<td>N:1</td>
+<td>Source Type + Source Subtype + Source No. + Source Line No.</td>
+</tr>
+<tr>
+<td>Posted Whse. Receipt Header</td>
+<td>Posted Whse. Receipt Line</td>
+<td>1:N</td>
+<td>No. (Whse. Receipt No. links back to the open receipt)</td>
+</tr>
+<tr>
+<td>Posted Whse. Shipment Header</td>
+<td>Posted Whse. Shipment Line</td>
+<td>1:N</td>
+<td>No. (Whse. Shipment No. links back to the open shipment)</td>
+</tr>
+<tr>
+<td>Warehouse Activity Header</td>
+<td>Warehouse Activity Line</td>
+<td>1:N</td>
+<td>Type + No. (Activity Type + No. on the line)</td>
+</tr>
+<tr>
+<td>Registered Whse. Activity Hdr.</td>
+<td>Registered Whse. Activity Line</td>
+<td>1:N</td>
+<td>Type + No. (Whse. Activity No. links back to the activity)</td>
+</tr>
+<tr>
+<td>Whse. Internal Put-away Header / Pick Header</td>
+<td>Whse. Internal Put-away Line / Pick Line</td>
+<td>1:N</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>Posted Invt. Put-away Header / Posted Invt. Pick Header / Registered Invt. Movement Hdr.</td>
+<td>their lines</td>
+<td>1:N</td>
+<td>No.</td>
+</tr>
+<tr>
+<td>Location</td>
+<td>Warehouse Request</td>
+<td>1:N</td>
+<td>Location Code (+ Type, Source Type, Source Subtype, Source No.)</td>
+</tr>
+<tr>
+<td>Item</td>
+<td>Transfer Line / Item Journal Line / Warehouse documents</td>
+<td>1:N</td>
+<td>Item No.</td>
+</tr>
+</tbody></table></div>
 <hr>
 <h2 id="practical-integration-view">Practical Integration View</h2>
 <p>For API integration, the most valuable join paths are:</p>
@@ -1444,6 +1655,8 @@
 <li>Permission Set → Permission Set Permissions, and Permission Set → Permission Set Assignment → User <em>(v3.1.3)</em></li>
 <li>Resource → Time Sheet Header → Time Sheet Line → Time Sheet Detail (hours per day) → Time Sheet Posting Entry, and the archived copies once posted <em>(v3.1.5)</em></li>
 <li>Customer → Cust. Ledger Entry → Dispute Status / Reminder/Fin. Charge Entry (collections trail) <em>(v3.1.5)</em></li>
+<li>Sales / Purchase / Transfer order → Warehouse Request → Warehouse Shipment / Receipt → Warehouse Activity (pick / put-away) → posted and registered documents <em>(v3.1.6)</em></li>
+<li>Location → Transfer Order → Transfer Shipment → Transfer Receipt <em>(v3.1.6)</em></li>
 </ol>
 <h2 id="summary">Summary</h2>
 <p>The OCPF API catalog exposes a standard Business Central transactional model in which:</p>

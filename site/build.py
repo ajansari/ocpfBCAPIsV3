@@ -518,7 +518,7 @@ write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
       + "".join(f"  <url>\n    <loc>{u}</loc>\n    <lastmod>{LASTMOD}</lastmod>\n  </url>\n" for u in urls) + "</urlset>\n")
 
 llms = [f"# bcapi.ai: BC API Catalog v3", "",
-        f"> Free, open source Business Central extension (MIT) that exposes {total} standard Microsoft Dynamics 365 Business Central tables as OData v4 API pages: {editable} read/write and {readonly} read-only. Every W1 field, localization-neutral, served at /v3.0/ and /v3.1/. Version {APP_VERSION}, by AJ Ansari.", "",
+        f"> Free, open source Business Central extension (MIT) that exposes {total} standard Microsoft Dynamics 365 Business Central tables as OData v4 API pages: {editable} read/write and {readonly} read-only. Every W1 field, localization-neutral, served at /v3.1/ (entities from v3.0 also at /v3.0/). Version {APP_VERSION}, by AJ Ansari.", "",
         "## Key links", "",
         f"- [Home and install]({SITE}): what it is, install steps, catalog overview",
         f"- [Getting Started]({SITE}getting-started/): install, permissions, authentication and first request",

@@ -64,6 +64,53 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <article class="panel">
 <h1>BC API Catalog Changelog</h1>
+<h2 id="v3-1-8-permission-sets-renamed-ocpf-api-access-2026-12-03">v3.1.8 — Permission sets renamed: <code>OCPF - API ACCESS</code> (2026-12-03)</h2>
+<p>Non-breaking. No API page changed (258 pages, same IDs and fields); <code>app.json</code> 3.1.7.0 → 3.1.8.0.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Object</th>
+<th scope="col">Role ID</th>
+<th scope="col">Caption</th>
+<th scope="col">Contents</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>permissionset 90952 (new)</td>
+<td><code>OCPF - API ACCESS</code></td>
+<td>OCPF APIs - API page access</td>
+<td><code>X</code> on all 258 API pages</td>
+</tr>
+<tr>
+<td>permissionset 90950</td>
+<td><code>OCPF - READ</code></td>
+<td>Deprecated: use API ACCESS</td>
+<td><code>IncludedPermissionSets = &quot;OCPF - API ACCESS&quot;</code> only</td>
+</tr>
+<tr>
+<td>permissionset 90951</td>
+<td><code>OCPF - READ/WRITE</code></td>
+<td>Deprecated: use API ACCESS</td>
+<td><code>IncludedPermissionSets = &quot;OCPF - API ACCESS&quot;</code> only</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><strong>Why a new set instead of renaming.</strong> A permission set&#39;s name is its Role ID, and user and security-group
+assignments (<code>Access Control</code>) reference it. Renaming <code>OCPF - READ</code> / <code>OCPF - READ/WRITE</code> would have left
+every existing assignment pointing at a set that no longer exists, and the app has no upgrade code to move
+them. The old sets stay assignable and include the new one, so assigned users keep exactly the access they
+had (the old sets always granted the same <code>X</code> on every page).</li>
+<li>The old sets will be removed in a future major version; move assignments to <code>OCPF - API ACCESS</code> before then.</li>
+<li>Captions are kept within 30 characters (the length of a permission set name in BC).</li>
+<li>Docs updated: README, Documentation.md (<em>Permission sets — what they do and what they don&#39;t</em>), UserTestScript
+(GT-13 uses <code>OCPF - API ACCESS</code>; new GT-24 checks that existing assignments survive the upgrade), and
+bcapi.ai (Getting Started, home page, FAQ). Also removed a leftover fragment of the old GT-13 that the
+previous documentation correction had left in UserTestScript.md.</li>
+<li><strong>Build:</strong> compiles clean (only the two pre-existing <code>AL0432</code> warnings). The package was checked: 258 pages
+with the same IDs as 3.1.7, no codeunits, <code>OCPF - API ACCESS</code> holds 258 page permissions, and the two old
+sets hold none of their own and include <code>OCPF - API ACCESS</code>.</li>
+</ul>
+<hr>
 <h2 id="documentation-correction-permission-sets-2026-12-03">Documentation correction — permission sets (2026-12-03)</h2>
 <p>No code change; app version stays 3.1.7.0. Earlier documentation said <code>OCPF - READ</code> gives GET only and
 <code>OCPF - READ/WRITE</code> adds POST, PATCH and DELETE. That is not what they do. Both sets contain only Execute
@@ -1630,81 +1677,7 @@ so new integrations should use the <code>/v3.1/</code> base URL. <code>app.json<
 <p>Tooltips for the newly added fields are sourced from BC 27.5 Base Application symbols (table-level
 tooltips, falling back to standard page-control tooltips, falling back to generic text).</p>
 <hr>
-<h2 id="ocpfapis-v3-0-deviations-from-tdd">OCPFAPIs v3.0 — Deviations from TDD</h2>
-<p>This log records every case where the actual generated AL code deviated from the TDD specification, along with the reason. It is maintained per batch and serves as an audit trail for design decisions made during implementation.</p>
-<hr>
-<h2 id="gap-fill-post-review-additions-7-pages">Gap Fill — Post-Review Additions (7 pages)</h2>
-<p>Following gap analysis comparing FRD, TDD, and as-built implementation, three entities previously marked &quot;out of scope for v3.0&quot; were added. IDs allocated from reserved growth slots per batch.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col">File</th>
-<th scope="col">Batch</th>
-<th scope="col">Entity</th>
-<th scope="col">Reason Added</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>90824</td>
-<td>API.InventoryPostingSetup.al</td>
-<td>CoreFinancial</td>
-<td>Inventory Posting Setup (Table 5813)</td>
-<td>GAP-06: maps posting groups to locations for G/L resolution</td>
-</tr>
-<tr>
-<td>90886</td>
-<td>API.SalesBlanketOrders.al</td>
-<td>Sales</td>
-<td>Sales Header / Blanket Order filter</td>
-<td>GAP-07: long-term customer agreements</td>
-</tr>
-<tr>
-<td>90887</td>
-<td>API.SalesBlanketOrderLines.al</td>
-<td>Sales</td>
-<td>Sales Line / Blanket Order filter</td>
-<td>GAP-07</td>
-</tr>
-<tr>
-<td>90904</td>
-<td>API.PurchaseQuotes.al</td>
-<td>Purchasing</td>
-<td>Purchase Header / Quote filter</td>
-<td>GAP-05: vendor pricing requests</td>
-</tr>
-<tr>
-<td>90905</td>
-<td>API.PurchaseQuoteLines.al</td>
-<td>Purchasing</td>
-<td>Purchase Line / Quote filter</td>
-<td>GAP-05</td>
-</tr>
-<tr>
-<td>90906</td>
-<td>API.PurchaseBlanketOrders.al</td>
-<td>Purchasing</td>
-<td>Purchase Header / Blanket Order filter</td>
-<td>GAP-07: long-term vendor agreements</td>
-</tr>
-<tr>
-<td>90907</td>
-<td>API.PurchaseBlanketOrderLines.al</td>
-<td>Purchasing</td>
-<td>Purchase Line / Blanket Order filter</td>
-<td>GAP-07</td>
-</tr>
-</tbody></table></div>
-<p><strong>Notes:</strong></p>
-<ul>
-<li>Inventory Posting Setup table is <strong>5813</strong>, not 457 (which is &quot;Posted Approval Comment Line&quot;). Correct ID sourced from BC v27.5 symbols.</li>
-<li>Sales blanket order files required <code>%→Pct</code> fix (same as Batch 3 CR — cached field JSON predated the fix).</li>
-<li><code>&quot;Blanket Order&quot;</code> is a multi-word enum value — correctly quoted in <code>const()</code>.</li>
-<li>Permission sets regenerated: now cover <strong>113 pages</strong> (62 editable, 51 read-only).</li>
-<li>Library total: <strong>113 API pages</strong> across 6 API groups.</li>
-</ul>
-<hr>
-<h2>B
+<h2>OCPFAPIs v3.0 — Deviations from
     </article>
   </div></main>
 </div>

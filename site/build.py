@@ -108,19 +108,19 @@ Minimum platform: Business Central {BC_VERSION} or later, SaaS or on-premises.
 
 ## Permissions
 
-The two permission sets in the app only grant permission to **run** the API pages (Execute on the page objects). They contain no table permissions and do not decide whether a caller can write.
+Assign **`OCPF - API ACCESS`**. It grants permission to **run** all {total} API pages (Execute on the page objects) and contains no table permissions, so it does not decide whether a caller can write.
 
-| Permission set | Contains |
+| Permission set | Status |
 |---|---|
-| `OCPF - READ` | Execute on all {total} API pages |
-| `OCPF - READ/WRITE` | `OCPF - READ`, plus the {editable} editable pages again, so the same access as `OCPF - READ` |
+| `OCPF - API ACCESS` | Current: Execute on all {total} API pages |
+| `OCPF - READ`, `OCPF - READ/WRITE` | Deprecated since 3.1.8: they only include `OCPF - API ACCESS`, so existing assignments keep working |
 
 What a caller can do is decided by the endpoint and by the caller's permissions on the underlying Business Central tables:
 
 - The {readonly} read-only endpoints reject POST, PATCH and DELETE for everyone; some editable endpoints also reject POST or DELETE or lock fields (see each entity in the [Reference](/reference/)).
 - GET needs read permission on the tables; POST, PATCH and DELETE need insert, modify and delete permission.
 
-So give a **read-only integration** an OCPF set plus read-only table permissions such as `D365 READ`. Give an **integration that writes** an OCPF set plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set that includes insert/modify/delete. **`OCPF - READ` on its own does not stop writes.** Assigning a permission set through `ocpfPermissionSetAssignments` also requires `SUPER` or the `SECURITY` permission set.
+So give a **read-only integration** `OCPF - API ACCESS` plus read-only table permissions such as `D365 READ`. Give an **integration that writes** `OCPF - API ACCESS` plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set that includes insert/modify/delete. Assigning a permission set through `ocpfPermissionSetAssignments` also requires `SUPER` or the `SECURITY` permission set.
 
 ## Authentication
 
@@ -217,7 +217,7 @@ Request `$metadata` on any API group. The CSDL document carries each page's and 
 
 ### What object IDs does the extension use?
 
-Pages 90800 to 91003 and two permission sets, inside the reserved range 90800 to 91099. No tables, codeunits or other objects, so it cannot collide with your business logic.
+API pages and three permission sets (`OCPF - API ACCESS`, plus the deprecated `OCPF - READ` and `OCPF - READ/WRITE`), inside the reserved range 90800 to 91099. No tables, codeunits or other objects, so it cannot collide with your business logic.
 
 ### Where do I report a problem or ask for a table?
 

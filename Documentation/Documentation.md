@@ -2,10 +2,10 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0; see ChangeLog)  
-**App Version:** 3.1.7.0  
+**App Version:** 3.1.8.0  
 **BC Version:** 2025 Wave 2 (v27.5+)  
 **Object Range:** 90800–91099  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7, v3.1.8)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
@@ -89,6 +89,14 @@ Additive, non-breaking. **12 entities, v3.1-only, object IDs 91063–91074.** Ev
 - **User Setup** (*System & Setup*, +1, read-only): `ocpfUserSetup`, per-user posting date ranges, approval limits and posting policies. Read-only because these settings control what users may post and approve.
 - The four posted pages set `DataAccessIntent = ReadOnly`. Catalog totals: **258 entities, 173 editable / 85 read-only**. `OCPF - READ` covers all 258 pages; `OCPF - READ/WRITE` covers the 173 editable ones. App version `app.json` 3.1.6.0 → 3.1.7.0.
 
+#### v3.1.8 (December 2026)
+
+Permission sets renamed, non-breaking. No endpoint or field changed.
+
+- **New `OCPF - API ACCESS`** (object 90952): Execute on all 258 API pages. Assign this one.
+- **`OCPF - READ` and `OCPF - READ/WRITE` are deprecated.** They now only include `OCPF - API ACCESS`, so existing assignments keep working after the upgrade; their captions read *Deprecated: use API ACCESS*. Renaming them outright would have changed their Role IDs and dropped every existing assignment.
+- See [Permission sets — what they do and what they don't](#permission-sets--what-they-do-and-what-they-dont). App version `app.json` 3.1.7.0 → 3.1.8.0.
+
 The complete field-by-field delta is recorded in [ChangeLog.md](ChangeLog.md).
 
 ### Key characteristics
@@ -97,19 +105,20 @@ The complete field-by-field delta is recorded in [ChangeLog.md](ChangeLog.md).
 - **Full field exposure** — every non-localization field on each source table is available, including flow fields and filter fields
 - **Consistent shape** — all pages follow the same API group/entity naming convention and use `SystemId` as the OData key (the access-control pages are the exception — they key on natural composite keys)
 - **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (173 editable, 85 read-only). 77 of the 85 read-only pages (immutable ledger/register/posted-document/archive entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
-- **Permission sets grant access to the endpoints, not write rights** — `OCPF - READ` and `OCPF - READ/WRITE` only grant permission to run the API pages and currently grant the same access; whether a caller can write depends on the endpoint and on the caller's permissions on the underlying tables (see [Permission sets — what they do and what they don't](#permission-sets--what-they-do-and-what-they-dont))
+- **Permission sets grant access to the endpoints, not write rights** — `OCPF - API ACCESS` only grants permission to run the API pages (the older `OCPF - READ` and `OCPF - READ/WRITE` are deprecated aliases of it); whether a caller can write depends on the endpoint and on the caller's permissions on the underlying tables (see [Permission sets — what they do and what they don't](#permission-sets--what-they-do-and-what-they-dont))
 - **Localization-neutral** — fields tied to specific country/region localizations are intentionally excluded so the package installs and behaves identically in any market
 
 #### Permission sets — what they do and what they don't
 
-The two permission sets shipped with the app contain **only Execute (`X`) permission on the OCPF API page objects** — the only permission a page object has. They let a caller run the endpoints. They contain **no table permissions**, and they do **not** decide whether a caller can write.
+Assign **`OCPF - API ACCESS`** (new in app 3.1.8). It contains **only Execute (`X`) permission on the 258 OCPF API page objects** — the only permission a page object has — so it lets a caller run every endpoint. It contains **no table permissions** and does **not** decide whether a caller can read or write a table.
 
-| Permission set | Contains |
-|---|---|
-| `OCPF - READ` | `X` on all 258 API pages |
-| `OCPF - READ/WRITE` | `OCPF - READ`, plus `X` on the 173 editable API pages again |
+| Permission set | Status | Contains |
+|---|---|---|
+| `OCPF - API ACCESS` | Current | `X` on all 258 API pages |
+| `OCPF - READ` | Deprecated (3.1.8) | Only includes `OCPF - API ACCESS` |
+| `OCPF - READ/WRITE` | Deprecated (3.1.8) | Only includes `OCPF - API ACCESS` |
 
-Because `OCPF - READ` already covers every page, the two sets currently grant **exactly the same access**. The names describe the intended use, not something Business Central enforces: **`OCPF - READ` does not stop writes.**
+`OCPF - READ` and `OCPF - READ/WRITE` are kept so that users and security groups already assigned to them keep their access after an upgrade; their captions say *Deprecated: use API ACCESS*. They always granted the same access, and despite their names neither ever limited writes. Move assignments to `OCPF - API ACCESS` when convenient; the deprecated sets will be removed in a future major version.
 
 What a request can do is decided by two other things:
 
@@ -118,8 +127,8 @@ What a request can do is decided by two other things:
 
 So:
 
-- **A read-only integration** gets either OCPF set plus read-only table permissions, such as `D365 READ` or a custom set with `R` on the tables it needs.
-- **An integration that writes** gets either OCPF set plus table permissions that include insert/modify/delete, such as `D365 BUS FULL ACCESS`, `D365 AUTOMATION`, or a narrower custom set. With those table permissions it can write through every editable endpoint, even if it only has `OCPF - READ`.
+- **A read-only integration** gets `OCPF - API ACCESS` plus read-only table permissions, such as `D365 READ` or a custom set with `R` on the tables it needs.
+- **An integration that writes** gets `OCPF - API ACCESS` plus table permissions that include insert/modify/delete, such as `D365 BUS FULL ACCESS`, `D365 AUTOMATION`, or a narrower custom set.
 - **Assigning permission sets** through `ocpfPermissionSetAssignments` also needs `SUPER` or the `SECURITY` permission set.
 
 This is also why sensitive tables are exposed read-only on the page itself (for example `ocpfUserSetup`): a permission set cannot make one endpoint read-only for one caller.

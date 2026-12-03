@@ -1,6 +1,6 @@
 # bcapi.ai: BC API Catalog v3
 
-> Free, open source Business Central extension (MIT) that exposes 258 standard Microsoft Dynamics 365 Business Central tables as OData v4 API pages: 173 read/write and 85 read-only. Every W1 field, localization-neutral, served at /v3.1/ (entities from v3.0 also at /v3.0/). Version 3.1.7.0, by AJ Ansari.
+> Free, open source Business Central extension (MIT) that exposes 258 standard Microsoft Dynamics 365 Business Central tables as OData v4 API pages: 173 read/write and 85 read-only. Every W1 field, localization-neutral, served at /v3.1/ (entities from v3.0 also at /v3.0/). Version 3.1.8.0, by AJ Ansari.
 
 ## Key links
 
@@ -12,7 +12,7 @@
 - [FAQ](https://bcapi.ai/faq/)
 - [Changelog](https://bcapi.ai/changelog/)
 - [Source code and issues](https://github.com/ajansari/ocpfBCAPIsV3)
-- [Download the .app](https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.7.0.app)
+- [Download the .app](https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.8.0.app)
 
 ## API groups
 

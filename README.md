@@ -4,10 +4,10 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0 for existing integrations)  
-**App Version:** 3.1.7.0  
+**App Version:** 3.1.8.0  
 **Object Range:** 90800–91099  
 **BC Version:** Business Central 2025 Wave 2 (v27.5+)  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7, v3.1.8)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
@@ -23,16 +23,22 @@ Each API page maps directly to a standard BC source table and exposes every stan
 
 ## Permissions
 
-The app ships two permission sets, `OCPF - READ` and `OCPF - READ/WRITE`. Both only grant permission to **run** the API pages. They contain no table permissions, and they currently grant the same access. **`OCPF - READ` does not stop writes.**
+Assign **`OCPF - API ACCESS`**. It only grants permission to **run** the 258 API pages and contains no table permissions. The older `OCPF - READ` and `OCPF - READ/WRITE` are deprecated since 3.1.8. They now just include `OCPF - API ACCESS`, so existing assignments keep working; despite their names, neither ever limited writes.
 
 Whether a caller can write is decided by:
 
 - **The endpoint:** the 85 read-only endpoints reject every write, and some editable endpoints reject POST or DELETE or lock fields.
 - **The caller's permissions on the underlying Business Central tables**, from their other permission sets.
 
-For a read-only integration, assign an OCPF set plus read-only table permissions such as `D365 READ`. For one that writes, assign an OCPF set plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set with insert/modify/delete. Details: [Permission sets — what they do and what they don't](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md#permission-sets--what-they-do-and-what-they-dont).
+For a read-only integration, assign `OCPF - API ACCESS` plus read-only table permissions such as `D365 READ`. For one that writes, assign `OCPF - API ACCESS` plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set with insert/modify/delete. Details: [Permission sets — what they do and what they don't](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md#permission-sets--what-they-do-and-what-they-dont).
 
 ## What changed
+
+### v3.1.8 (December 2026)
+
+- **New permission set `OCPF - API ACCESS`:** lets a caller run all 258 API pages. Assign this one from now on.
+- **`OCPF - READ` and `OCPF - READ/WRITE` are deprecated.** They now just include `OCPF - API ACCESS`, so users and groups already assigned to them keep their access after the upgrade. Their captions read *Deprecated: use API ACCESS*. They'll be removed in a future major version.
+- No endpoint or field changed. App version 3.1.7.0 → 3.1.8.0.
 
 ### v3.1.7 (December 2026)
 

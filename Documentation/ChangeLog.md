@@ -1,5 +1,32 @@
 # Build Change Log
 
+## v3.1.8 — Permission sets renamed: `OCPF - API ACCESS` (2026-12-03)
+
+Non-breaking. No API page changed (258 pages, same IDs and fields); `app.json` 3.1.7.0 → 3.1.8.0.
+
+| Object | Role ID | Caption | Contents |
+|---|---|---|---|
+| permissionset 90952 (new) | `OCPF - API ACCESS` | OCPF APIs - API page access | `X` on all 258 API pages |
+| permissionset 90950 | `OCPF - READ` | Deprecated: use API ACCESS | `IncludedPermissionSets = "OCPF - API ACCESS"` only |
+| permissionset 90951 | `OCPF - READ/WRITE` | Deprecated: use API ACCESS | `IncludedPermissionSets = "OCPF - API ACCESS"` only |
+
+- **Why a new set instead of renaming.** A permission set's name is its Role ID, and user and security-group
+  assignments (`Access Control`) reference it. Renaming `OCPF - READ` / `OCPF - READ/WRITE` would have left
+  every existing assignment pointing at a set that no longer exists, and the app has no upgrade code to move
+  them. The old sets stay assignable and include the new one, so assigned users keep exactly the access they
+  had (the old sets always granted the same `X` on every page).
+- The old sets will be removed in a future major version; move assignments to `OCPF - API ACCESS` before then.
+- Captions are kept within 30 characters (the length of a permission set name in BC).
+- Docs updated: README, Documentation.md (*Permission sets — what they do and what they don't*), UserTestScript
+  (GT-13 uses `OCPF - API ACCESS`; new GT-24 checks that existing assignments survive the upgrade), and
+  bcapi.ai (Getting Started, home page, FAQ). Also removed a leftover fragment of the old GT-13 that the
+  previous documentation correction had left in UserTestScript.md.
+- **Build:** compiles clean (only the two pre-existing `AL0432` warnings). The package was checked: 258 pages
+  with the same IDs as 3.1.7, no codeunits, `OCPF - API ACCESS` holds 258 page permissions, and the two old
+  sets hold none of their own and include `OCPF - API ACCESS`.
+
+---
+
 ## Documentation correction — permission sets (2026-12-03)
 
 No code change; app version stays 3.1.7.0. Earlier documentation said `OCPF - READ` gives GET only and

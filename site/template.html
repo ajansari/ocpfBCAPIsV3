@@ -141,7 +141,7 @@
           <div class="opt-head"><span class="tag">Option 1</span><h3>Install the app</h3></div>
           <ol>
             <li>Download the <strong>.app</strong> and upload it in Business Central: <strong>Extension Management → Manage → Upload Extension</strong>. No dependencies, no setup page. It uses object IDs <code>{{ID_FROM}}–{{ID_TO}}</code>.</li>
-            <li>Give the integration user <code>OCPF - READ</code>, which lets it call every endpoint, plus table permissions: read-only ones such as <code>D365 READ</code>, or ones with insert, modify and delete, such as <code>D365 BUS FULL ACCESS</code>, if it writes. The table permissions decide whether it can write, not the OCPF set.</li>
+            <li>Give the integration user <code>OCPF - API ACCESS</code>, which lets it call every endpoint, plus table permissions: read-only ones such as <code>D365 READ</code>, or ones with insert, modify and delete, such as <code>D365 BUS FULL ACCESS</code>, if it writes. The table permissions decide whether it can write, not the OCPF set.</li>
             <li>Authenticate with OAuth 2.0 and call any entity under the <code>/v{{API_VERSION}}/</code> base URL.</li>
           </ol>
           <div class="pills"><a class="pill" href="{{DOWNLOAD_URL}}" download><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5v9M4.5 7.5 8 11l3.5-3.5M2 14h12"/></svg>Latest .app · v{{APP_VERSION}}</a><a class="pill ghost" href="/getting-started/">Getting Started guide</a></div>
@@ -166,7 +166,7 @@
         <article class="opt">
           <div class="opt-head"><span class="tag">Option 2</span><h3>Take the AL source</h3></div>
           <ol>
-            <li>Download one or more of the AL files from the GitHub repository. The API pages live in one folder per category: {{AL_FOLDERS}}; the two permission sets are in <code>Permission Sets</code>.</li>
+            <li>Download one or more of the AL files from the GitHub repository. The API pages live in one folder per category: {{AL_FOLDERS}}; the permission sets are in <code>Permission Sets</code>.</li>
             <li>Drop them into your own extension as they are, or extend them with your custom fields. Each page is a plain AL object with no dependency on the others.</li>
             <li>Renumber the object IDs into your own range if <code>{{ID_FROM}}–{{ID_TO}}</code> collides with something you already have.</li>
           </ol>

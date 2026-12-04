@@ -680,6 +680,61 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 
 ---
 
+## Part 8 — v3.1.10 Additions (journals, worksheets, physical inventory orders, cost accounting)
+
+### GT-28 — Journal Templates, Batches and Lines
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_masterData/v3.1/ocpfResourceJournalTemplates` `{ "name": "API-RJ", "description": "API resource journal" }`, then `ocpfResourceJournalBatches` `{ "journalTemplateName": "API-RJ", "name": "DEFAULT" }` | HTTP 201 twice; the template and batch show in BC |
+| 2 | POST `ocpfResourceJournalLines` `{ "journalTemplateName": "API-RJ", "journalBatchName": "DEFAULT", "lineNo": 10000, "postingDate": "<date>", "documentNo": "API-RJ-1", "resourceNo": "<resource>", "quantity": 2 }` | HTTP 201; the line shows in the Resource Journal with the resource's unit cost and price filled in; post it in BC |
+| 3 | Repeat steps 1–2 for `.../ocpf_projectsAndAssets/v3.1/ocpfProjectJournalTemplates` / `…Batches` / `…Lines` (with `jobNo` and `jobTaskNo`) and `ocpfFaJournalTemplates` / `…Batches` / `…Lines` (with `faNo`, `depreciationBookCode`, `faPostingType`, `amount`) | HTTP 201; the lines post in BC |
+| 4 | POST `.../ocpf_coreFinancial/v3.1/ocpfCostTypes` `{ "no": "API-CT", "name": "API cost type" }`, `ocpfCostCenters` `{ "code": "API-CC", "name": "API center" }`, then a cost journal template, batch and line with `costTypeNo`, `costCenterCode` and `amount` | HTTP 201 each; the cost journal line posts in BC |
+| 5 | GET `.../ocpf_projectsAndAssets/v3.1/ocpfPostedGenJournalLines?$top=5` after posting a general journal whose template has *Copy to Posted Jnl. Lines* | The posted copies are returned |
+
+✅ **Pass criteria:** Every journal type can be set up and filled through the API, and BC posts the lines.
+
+---
+
+### GT-29 — Worksheets
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | In BC, open a pick worksheet at a directed pick location and run *Get Warehouse Documents*. GET `.../ocpf_warehouseAndInventory/v3.1/ocpfWhseWorksheetLines?$filter=worksheetTemplateName eq '<pick template>'` | The pick worksheet lines are returned; movement worksheet lines are not |
+| 2 | PATCH one of them `{ "qtyToHandle": 1 }` | HTTP 200; *Create Pick* in BC uses the new quantity |
+| 3 | POST `ocpfMovementWorksheetLines` `{ "worksheetTemplateName": "<movement template>", "name": "<name>", "locationCode": "<loc>", "lineNo": 10000, "itemNo": "<item>", "fromBinCode": "<bin A>", "toBinCode": "<bin B>", "quantity": 1 }` | HTTP 201; the line shows in BC's movement worksheet |
+| 4 | POST `.../ocpf_purchasing/v3.1/ocpfRequisitionLines` `{ "worksheetTemplateName": "<req template>", "journalBatchName": "<name>", "lineNo": 10000, "type": "Item", "no": "<item>", "quantity": 5, "vendorNo": "<vendor>" }` | HTTP 201; *Carry Out Action Message* in BC creates the purchase order |
+| 5 | GET `.../ocpf_manufacturing/v3.1/ocpfStandardCostWorksheetLines` after *Suggest Item Standard Cost* in BC; PATCH `{ "newStandardCost": <value> }` | HTTP 200; *Implement Standard Cost Changes* in BC uses the new value |
+
+✅ **Pass criteria:** Worksheet lines BC creates can be read and adjusted; lines BC lets users type in can be created.
+
+---
+
+### GT-30 — Physical Inventory Orders and Recordings
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_warehouseAndInventory/v3.1/ocpfPhysInvtOrders` `{ "description": "API count", "locationCode": "<loc>" }` | HTTP 201 with a number from the Phys. Invt. Order Nos. series |
+| 2 | In BC, run *Calculate Lines* and *Make New Recording* on the order. GET `ocpfPhysInvtOrderLines?$filter=documentNo eq '<order>'` and `ocpfPhysInvtRecordingLines?$filter=orderNo eq '<order>'` | The order lines (with `qtyExpectedBase`) and the recording lines are returned |
+| 3 | PATCH each recording line `{ "quantity": <counted>, "recorded": true }` (lot-tracked items: one line per `lotNo`) | HTTP 200; the recording shows the counts in BC |
+| 4 | In BC, finish the recording and the order, and post the order. GET `ocpfPostedPhysInvtOrders`, `ocpfPostedPhysInvtOrderLines` and `ocpfPhysInventoryLedgerEntries` | The posted order and the physical inventory ledger entries are returned |
+
+✅ **Pass criteria:** Counts entered through the API post correctly from BC.
+
+---
+
+### RT-15 — v3.1.10 Writes That Must Be Rejected
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `ocpfWhseWorksheetLines`, `ocpfItemChargeAssignmentsPurch`, `ocpfItemChargeAssignmentsSales` | Rejected (no POST: BC creates these lines) |
+| 2 | PATCH a pick worksheet line `{ "itemNo": "<other item>" }` or `{ "quantity": 99 }`; PATCH an item charge assignment `{ "appliesToDocNo": "X" }` | Rejected (locked, as on BC's pages) |
+| 3 | POST or PATCH `ocpfWhsePickRequests`, `ocpfPostedPhysInvtOrders`, `ocpfPhysInventoryLedgerEntries`, `ocpfPostedGenJournalLines` | HTTP 405 |
+
+✅ **Pass criteria:** Every write in this test is rejected and nothing changes in BC.
+
+---
+
 ## Test Results Log
 
 | Test | Result | Notes | Tester | Date |
@@ -725,6 +780,10 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 | GT-26 | | | | |
 | GT-27 | | | | |
 | RT-14 | | | | |
+| GT-28 | | | | |
+| GT-29 | | | | |
+| GT-30 | | | | |
+| RT-15 | | | | |
 
 ---
 
@@ -738,4 +797,5 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 - **Time sheets are read-only (v3.1.5):** headers, lines and details are GET only. Create time sheets, enter hours, and submit/approve/post in BC; only comments can be written through the API.
 - **Warehouse documents are created by BC (v3.1.6):** warehouse activities and receipt, shipment and activity lines are created by BC actions; the API updates them (and deletes all but shipment lines). Posting numbers and cost-adjustment fields are locked. Posting and registering stay in BC.
 - **OCPF permission sets don't limit writes:** `OCPF - API ACCESS` (and the deprecated `OCPF - READ` / `OCPF - READ/WRITE`) only grant permission to run the API pages. A caller with any of them and write permissions on the tables can POST/PATCH/DELETE through every editable endpoint (GT-13).
+- **Worksheets and journals don't run BC's page defaults (v3.1.10):** BC's journal and worksheet pages fill in the posting date, document number, source code and similar fields when a user adds a line. An API POST does not, so send them yourself. Calculating, carrying out, implementing, finishing and posting stay in BC.
 - **Deleted records:** Once a record is deleted, its `systemId` is gone permanently. There is no recycle bin in the API.

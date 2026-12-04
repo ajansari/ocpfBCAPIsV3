@@ -4,15 +4,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0 for existing integrations)  
-**App Version:** 3.1.9.0  
-**Object Range:** 90800–91099  
+**App Version:** 3.1.10.0  
+**Object Range:** 90800–91199  
 **BC Version:** Business Central 2025 Wave 2 (v27.5+)  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7, v3.1.8, v3.1.9)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7, v3.1.8, v3.1.9, v3.1.10)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 300 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Microsoft Dynamics 365 Business Central extension that exposes 361 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -23,16 +23,35 @@ Each API page maps directly to a standard BC source table and exposes every stan
 
 ## Permissions
 
-Assign **`OCPF - API ACCESS`**. It only grants permission to **run** the 300 API pages and contains no table permissions. The older `OCPF - READ` and `OCPF - READ/WRITE` are deprecated since 3.1.8. They now just include `OCPF - API ACCESS`, so existing assignments keep working; despite their names, neither ever limited writes.
+Assign **`OCPF - API ACCESS`**. It only grants permission to **run** the 361 API pages and contains no table permissions. The older `OCPF - READ` and `OCPF - READ/WRITE` are deprecated since 3.1.8. They now just include `OCPF - API ACCESS`, so existing assignments keep working; despite their names, neither ever limited writes.
 
 Whether a caller can write is decided by:
 
-- **The endpoint:** the 89 read-only endpoints reject every write, and some editable endpoints reject POST or DELETE or lock fields.
+- **The endpoint:** the 102 read-only endpoints reject every write, and some editable endpoints reject POST or DELETE or lock fields.
 - **The caller's permissions on the underlying Business Central tables**, from their other permission sets.
 
 For a read-only integration, assign `OCPF - API ACCESS` plus read-only table permissions such as `D365 READ`. For one that writes, assign `OCPF - API ACCESS` plus `D365 BUS FULL ACCESS`, `D365 AUTOMATION` or a narrower set with insert/modify/delete. Details: [Permission sets — what they do and what they don't](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md#permission-sets--what-they-do-and-what-they-dont).
 
 ## What changed
+
+### v3.1.10 (December 2026)
+
+**61 new entities**, v3.1-only, object IDs 91100–91160. Additive and non-breaking: no existing endpoint or field changed. The app's object range is widened to 90800–91199.
+
+- **Every journal type:** resource, project, fixed asset, fixed asset reclassification, insurance and cost journals, each with templates, batches and lines. Also standard (saved) general and item journals, and posted general journal lines (read-only).
+- **Worksheets:**
+  - pick, put-away and movement worksheets;
+  - bin and bin content creation worksheets;
+  - requisition and planning worksheets, with planning components and routing lines;
+  - standard cost worksheets.
+- **Physical inventory orders and recordings,** with their expected and counted lot/serial/package tracking, the posted orders and recordings, and the physical inventory ledger (read-only).
+- **Also new:**
+  - item charge assignment (purchase and sales);
+  - pick and put-away requests (read-only);
+  - insurance policies;
+  - cost types, cost centers and cost objects.
+- Each endpoint allows what BC's own page allows. Pick/put-away worksheet lines and item charge assignments can be updated but not created, because BC creates them with its own functions; their item, bin, quantity and applies-to fields are locked. Calculating, carrying out, finishing and posting stay in BC.
+- Catalog: **361 entities (259 editable / 102 read-only)**. `OCPF - API ACCESS` covers all 361. App version 3.1.9.0 → 3.1.10.0.
 
 ### v3.1.9 (December 2026)
 
@@ -43,7 +62,7 @@ For a read-only integration, assign `OCPF - API ACCESS` plus read-only table per
 - **Projects & Assets:** project registers (read-only). **System & Setup:** number series and their lines, source codes, reason codes, return reasons. **Purchasing:** over-receipt codes.
 - On number series lines and item substitutions, fields come in the order BC needs them to validate correctly. A few BC behaviours are documented on the pages concerned (see the Documentation).
 - Catalog: **300 entities (211 editable / 89 read-only)**. `OCPF - API ACCESS` covers all 300. App version 3.1.8.0 → 3.1.9.0.
-- The app's object ID range (90800–91099) is now full; the next release that adds entities will widen it.
+- The app's object ID range (90800–91099) was full after this release; v3.1.10 widened it to 90800–91199.
 
 ### v3.1.8 (December 2026)
 
@@ -138,4 +157,5 @@ The complete field-by-field delta is in [ChangeLog.md](https://github.com/ajansa
 - ~~Transfer orders, item and warehouse journals (including reclassification), and warehouse transaction documents~~ — ✅ shipped in v3.1.6 as the `ocpf_warehouseAndInventory` category
 - ~~Bins, zones, bin contents, inventory receipt/shipment documents, User Setup~~ — ✅ shipped in v3.1.7
 - ~~Warehouse employees, bin types and the other lookup tables existing entities point to (item variants, number series, reason/source codes, shipping agents, Intrastat codes, registers, lot/serial/package information)~~ — ✅ shipped in v3.1.9
+- ~~Every remaining journal type, warehouse/requisition/planning/standard cost worksheets, physical inventory orders and recordings, item charge assignment, cost accounting~~ — ✅ shipped in v3.1.10
 

@@ -18,6 +18,8 @@ This document expands the earlier relationship overview so it includes the full 
 > **Revision note (v3.1.7, December 2026):** added Zone, Bin, Bin Content, the inventory document tables (Invt. Document Header/Line and the posted Invt. Receipt / Invt. Shipment Header/Line) to the Warehouse & Inventory family, and User Setup to System and Setup (family 6). The receipt and shipment API pages are views of the same Invt. Document tables filtered on Document Type.
 >
 > **Revision note (v3.1.9, December 2026):** added 42 tables, mostly the lookup tables that existing entities point to: warehouse setup lists (Warehouse Employee, Bin Type, Warehouse Class, Special Equipment, Bin Template, Put-away Templates, Warehouse Reason Code, Phys. Invt. Counting Period), Transfer Route, Warehouse Register and lot/serial/package information (family 10); Item Variant, Item Reference, Item Substitution, item and customer pricing and discount groups, Purchasing, Responsibility Center, shipping agents and services, Manufacturer, Tariff Number, the five Intrastat code tables, Work Type, Cause of Absence and the Item and Resource Registers (family 2); Job Register (family 5); Over-Receipt Code (family 4); No. Series and its lines, Source Code, Reason Code and Return Reason (family 6).
+>
+> **Revision note (v3.1.10, December 2026):** added 61 tables: every remaining journal type (resource, project, fixed asset, FA reclassification, insurance and cost journals with their templates and batches, standard general and item journals, posted general journals), cost accounting (Cost Type, Cost Center, Cost Object) and Insurance; warehouse worksheets, bin creation worksheets, pick and put-away requests, physical inventory orders and recordings with their tracking and posted versions, and the Phys. Inventory Ledger Entry (family 10); requisition and planning worksheets with planning components and routing lines, standard cost worksheets, and item charge assignment (families 3, 4 and 7).
 ## Relationship Notation
 
 - 1:N = one parent record to many child records
@@ -72,6 +74,12 @@ flowchart LR
         DSE["Dimension Set Entry"]
         IPS["Inventory Posting Setup"]
         DST["Dispute Status"]
+        CTYP["Cost Type"]
+        CCTR["Cost Center"]
+        COBJ["Cost Object"]
+        CJT["Cost Journal Template"]
+        CJB["Cost Journal Batch"]
+        CJL["Cost Journal Line"]
     end
 
     subgraph MasterData["Master Data"]
@@ -130,6 +138,9 @@ flowchart LR
         COA["Cause of Absence"]
         IREG["Item Register"]
         RREG["Resource Register"]
+        RJT["Res. Journal Template"]
+        RJB["Res. Journal Batch"]
+        RJL["Res. Journal Line"]
     end
 
     subgraph Sales["Sales"]
@@ -146,6 +157,7 @@ flowchart LR
         SBO["Sales Blanket Order"]
         SBOL["Sales Blanket Order Line"]
         SRS["Sales & Receivables Setup"]
+        ICAS["Item Charge Assignment (Sales)"]
     end
 
     subgraph Purchasing["Purchasing"]
@@ -165,6 +177,10 @@ flowchart LR
         PBOL["Purchase Blanket Order Line"]
         PPS["Purchases & Payables Setup"]
         ORC["Over-Receipt Code"]
+        RWT["Req. Wksh. Template"]
+        RWN["Requisition Wksh. Name"]
+        REQL["Requisition Line"]
+        ICAP["Item Charge Assignment (Purch)"]
     end
 
     subgraph ProjectsAssets["Projects & Assets"]
@@ -194,6 +210,23 @@ flowchart LR
         TSDA["Time Sheet Detail Archive"]
         TSCA["Time Sheet Cmt. Line Archive"]
         JREG["Job Register"]
+        JJT["Job Journal Template"]
+        JJB["Job Journal Batch"]
+        JJL["Job Journal Line"]
+        FAJT["FA Journal Template"]
+        FAJB["FA Journal Batch"]
+        FAJL["FA Journal Line"]
+        FARJT["FA Reclass. Journal Template"]
+        FARJB["FA Reclass. Journal Batch"]
+        FARJL["FA Reclass. Journal Line"]
+        INS["Insurance"]
+        IJTI["Insurance Journal Template"]
+        IJBI["Insurance Journal Batch"]
+        IJLI["Insurance Journal Line"]
+        SGJ["Standard General Journal"]
+        SGJL["Standard General Journal Line"]
+        PGJB["Posted Gen. Journal Batch"]
+        PGJL["Posted Gen. Journal Line"]
     end
 
     subgraph Manufacturing["Manufacturing & Assembly (new in v3.1)"]
@@ -231,6 +264,10 @@ flowchart LR
         ALN["Assembly Line"]
         PAH["Posted Assembly Header"]
         PAL["Posted Assembly Line"]
+        PLC["Planning Component"]
+        PLRL["Planning Routing Line"]
+        SCWN["Standard Cost Worksheet Name"]
+        SCW["Standard Cost Worksheet"]
     end
 
     subgraph WarehouseInv["Warehouse & Inventory (new in v3.1.6)"]
@@ -294,6 +331,30 @@ flowchart LR
         PKGI["Package No. Information"]
         WRSN["Warehouse Reason Code"]
         PICP["Phys. Invt. Counting Period"]
+        WWT["Whse. Worksheet Template"]
+        WWN["Whse. Worksheet Name"]
+        WWL["Whse. Worksheet Line"]
+        BCWT["Bin Creation Wksh. Template"]
+        BCWN["Bin Creation Wksh. Name"]
+        BCWL["Bin Creation Worksheet Line"]
+        WPR["Whse. Pick Request"]
+        WPAR["Whse. Put-away Request"]
+        PIOH["Phys. Invt. Order Header"]
+        PIOL["Phys. Invt. Order Line"]
+        PIRH["Phys. Invt. Record Header"]
+        PIRL["Phys. Invt. Record Line"]
+        PICL["Phys. Invt. Comment Line"]
+        EIOT["Exp. Invt. Order Tracking"]
+        IOT["Invt. Order Tracking"]
+        PPIOH["Pstd. Phys. Invt. Order Hdr"]
+        PPIOL["Pstd. Phys. Invt. Order Line"]
+        PPIRH["Pstd. Phys. Invt. Record Hdr"]
+        PPIRL["Pstd. Phys. Invt. Record Line"]
+        PEIOT["Pstd.Exp.Invt.Order.Tracking"]
+        PPIT["Pstd. Phys. Invt. Tracking"]
+        PILE["Phys. Inventory Ledger Entry"]
+        SIJ["Standard Item Journal"]
+        SIJL["Standard Item Journal Line"]
     end
     subgraph Service["Service Management (new in v3.1)"]
         SMS["Service Mgt. Setup"]
@@ -569,6 +630,69 @@ flowchart LR
     SRCC --> GLE
     RSNC --> GLE
     RETR --> SL
+    CJT --> CJB
+    CJB --> CJL
+    CTYP --> CJL
+    CCTR --> CJL
+    COBJ --> CJL
+    GLA --> CTYP
+    RJT --> RJB
+    RJB --> RJL
+    RES --> RJL
+    JJT --> JJB
+    JJB --> JJL
+    JOB --> JJL
+    FAJT --> FAJB
+    FAJB --> FAJL
+    FA --> FAJL
+    FARJT --> FARJB
+    FARJB --> FARJL
+    FA --> FARJL
+    INS --> IJLI
+    IJTI --> IJBI
+    IJBI --> IJLI
+    FA --> IJLI
+    GJT --> SGJ
+    SGJ --> SGJL
+    GJT --> PGJB
+    PGJB --> PGJL
+    GLR --> PGJL
+    IJT --> SIJ
+    SIJ --> SIJL
+    RWT --> RWN
+    RWN --> REQL
+    ITEM --> REQL
+    REQL --> PLC
+    REQL --> PLRL
+    PL --> ICAP
+    PRL --> ICAP
+    SL --> ICAS
+    SSL --> ICAS
+    SCWN --> SCW
+    ITEM --> SCW
+    WWT --> WWN
+    WWN --> WWL
+    WPR --> WWL
+    WPAR --> WWL
+    WWL --> WACL
+    BCWT --> BCWN
+    BCWN --> BCWL
+    BCWL --> BINC
+    LOC --> PIOH
+    PIOH --> PIOL
+    PIOH --> PIRH
+    PIRH --> PIRL
+    PIRL --> PIOL
+    PIOL --> EIOT
+    PIOH --> PICL
+    PIOH --> PPIOH
+    PPIOH --> PPIOL
+    PPIOH --> PPIRH
+    PPIRH --> PPIRL
+    PPIOL --> PEIOT
+    PPIOL --> PPIT
+    PIOL --> IOT
+    PILE --> ITEM
 ```
 
 ---
@@ -591,6 +715,9 @@ flowchart LR
 | General Posting Setup | G/L Entry / posting documents | N:1 | Gen. Bus. Posting Group / Gen. Prod. Posting Group / VAT Bus./Prod. Posting Group |
 | VAT Posting Setup | VAT Business Posting Group / VAT Product Posting Group | N:1 | VAT Bus. Posting Group / VAT Prod. Posting Group |
 | Dispute Status | Cust. Ledger Entry | 1:N | Dispute Status (code) — also on Sales Invoice Header *(v3.1.5)* |
+| G/L Account | Cost Type | 1:N | G/L Account Range on the cost type; cost entries are transferred from G/L entries in that range *(v3.1.10)* |
+| Cost Type / Cost Center / Cost Object | Cost Journal Line | 1:N | Cost Type No. / Cost Center Code / Cost Object Code (and their Bal. counterparts) *(v3.1.10)* |
+| Cost Journal Template | Cost Journal Batch → Cost Journal Line | 1:N | Journal Template Name (+ Journal Batch Name) *(v3.1.10)* |
 
 ### 2. Master Data
 
@@ -629,6 +756,8 @@ flowchart LR
 | Cause of Absence | Employee / Time Sheet Line | 1:N | Cause of Absence Code *(v3.1.9)* |
 | Item Register | Item Ledger Entry / Value Entry / Capacity Ledger Entry | 1:N | From/To Entry No. ranges (and the entries' register number) *(v3.1.9)* |
 | Resource Register | Res. Ledger Entry | 1:N | From Entry No. – To Entry No. *(v3.1.9)* |
+| Res. Journal Template | Res. Journal Batch → Res. Journal Line | 1:N | Journal Template Name (+ Journal Batch Name) *(v3.1.10)* |
+| Resource / Work Type | Res. Journal Line | 1:N | Resource No. / Work Type Code *(v3.1.10)* |
 
 ### 3. Sales Documents
 
@@ -646,6 +775,7 @@ flowchart LR
 | Sales Blanket Order Line | Item | N:1 | No. (Item No.) |
 | Sales Line Discount *(new in v3.1.1)* | Customer / Customer Disc. Group / Item / Item Disc. Group | N:1 | Sales Type + Sales Code (resolves to the discount recipient) |
 | Cust. Invoice Disc. *(new in v3.1.1)* | Customer | N:1 | Code = Customer's Invoice Disc. Code (customer discount group) |
+| Sales Line (Charge (Item)) | Item Charge Assignment (Sales) | 1:N | Document Type + Document No. + Document Line No.; Applies-to Doc. Type/No./Line No. point to the shipment, return receipt or order line that carries the charge *(v3.1.10)* |
 
 ### 4. Purchasing Documents
 
@@ -664,6 +794,9 @@ flowchart LR
 | Purchase Line Discount *(new in v3.1.1)* | Vendor / Item | N:1 | Vendor No. + Item No. (discount applies to the vendor-item pair) |
 | Vendor Invoice Disc. *(new in v3.1.1)* | Vendor | N:1 | Code = Vendor's Invoice Disc. Code (vendor discount group) |
 | Over-Receipt Code | Purchase Line / Warehouse Receipt Line / Vendor / Item | 1:N | Over-Receipt Code *(v3.1.9)* |
+| Purchase Line (Charge (Item)) | Item Charge Assignment (Purch) | 1:N | Document Type + Document No. + Document Line No.; Applies-to Doc. Type/No./Line No. point to the receipt, transfer receipt, return shipment, sales shipment or order line that carries the charge *(v3.1.10)* |
+| Req. Wksh. Template | Requisition Wksh. Name → Requisition Line | 1:N | Worksheet Template Name (+ Journal Batch Name); the template type tells requisition, planning and subcontracting worksheets apart *(v3.1.10)* |
+| Item / Vendor / Location | Requisition Line | 1:N | No. (Type = Item) / Vendor No. / Location Code *(v3.1.10)* |
 
 ### 5. Projects and Assets
 
@@ -693,6 +826,13 @@ flowchart LR
 | Time Sheet Line Archive | Time Sheet Detail Archive | 1:N | Time Sheet No. + Time Sheet Line No. *(v3.1.5)* |
 | Time Sheet Header Archive | Time Sheet Cmt. Line Archive | 1:N | No. + Time Sheet Line No. *(v3.1.5)* |
 | Job Register | Job Ledger Entry | 1:N | From Entry No. – To Entry No. *(v3.1.9)* |
+| Job Journal Template | Job Journal Batch → Job Journal Line | 1:N | Journal Template Name (+ Journal Batch Name) *(v3.1.10)* |
+| Job + Job Task | Job Journal Line | 1:N | Job No. + Job Task No. *(v3.1.10)* |
+| FA Journal Template / FA Reclass. Journal Template / Insurance Journal Template | their batches → lines | 1:N | Journal Template Name (+ Journal Batch Name) *(v3.1.10)* |
+| Fixed Asset | FA Journal Line / FA Reclass. Journal Line / Insurance Journal Line | 1:N | FA No. (FA reclass lines also New FA No.) *(v3.1.10)* |
+| Insurance | Insurance Journal Line | 1:N | Insurance No. *(v3.1.10)* |
+| Gen. Journal Template | Standard General Journal → Standard General Journal Line | 1:N | Journal Template Name + Standard Journal Code *(v3.1.10)* |
+| Gen. Journal Template | Posted Gen. Journal Batch → Posted Gen. Journal Line | 1:N | Journal Template Name + Journal Batch Name; G/L Register No. on the line *(v3.1.10)* |
 
 Setup tables in this family (*v3.1.5*): **Jobs Setup** (project number series and defaults) and **FA Setup** (default depreciation book, FA posting dates). Resources Setup (Master Data) holds the time sheet number series and first weekday.
 
@@ -752,6 +892,8 @@ User Setup (*v3.1.7*) is keyed by User ID (the BC user name) and is referenced b
 | Assembly Line | Item / Resource | N:1 | Type + No. |
 | Assembly Header | Posted Assembly Header | 1:N | Order No. on Posted Assembly Header |
 | Posted Assembly Header | Posted Assembly Line | 1:N | Document No. |
+| Requisition Line (planning worksheet) | Planning Component / Planning Routing Line | 1:N | Worksheet Template Name + Worksheet Batch Name + Worksheet Line No. *(v3.1.10)* |
+| Standard Cost Worksheet Name | Standard Cost Worksheet | 1:N | Standard Cost Worksheet Name; Type + No. name the item, work center, machine center or resource *(v3.1.10)* |
 
 ### 8. Service Management *(new in v3.1)*
 
@@ -837,6 +979,15 @@ Platform virtual tables in `System.Security.AccessControl`. These are keyed by n
 | Item (+ Variant) | Lot / Serial / Package No. Information | 1:N | Item No. + Variant Code + Lot No. / Serial No. / Package No. *(v3.1.9)* |
 | Warehouse Reason Code | Warehouse Activity Line | 1:N | Reason Code *(v3.1.9)* |
 | Phys. Invt. Counting Period | Item / Stockkeeping Unit | 1:N | Phys Invt Counting Period Code *(v3.1.9)* |
+| Whse. Worksheet Template | Whse. Worksheet Name → Whse. Worksheet Line | 1:N | Worksheet Template Name + Name + Location Code; the template type tells pick, put-away and movement worksheets apart *(v3.1.10)* |
+| Whse. Pick Request / Whse. Put-away Request | Whse. Worksheet Line | 1:N | Get Warehouse Documents turns requests into worksheet lines (Whse. Document Type + No.) *(v3.1.10)* |
+| Bin Creation Wksh. Template | Bin Creation Wksh. Name → Bin Creation Worksheet Line | 1:N | Worksheet Template Name + Name + Location Code; Type = Bin or Bin Content *(v3.1.10)* |
+| Phys. Invt. Order Header | Phys. Invt. Order Line / Phys. Invt. Record Header / Phys. Invt. Comment Line | 1:N | Document No. / Order No. *(v3.1.10)* |
+| Phys. Invt. Record Header | Phys. Invt. Record Line | 1:N | Order No. + Recording No.; the line's Order Line No. points to the order line it counts *(v3.1.10)* |
+| Phys. Invt. Order Line | Exp. Invt. Order Tracking / Invt. Order Tracking | 1:N | Order No. + Order Line No. (expected and counted serial, lot and package numbers) *(v3.1.10)* |
+| Pstd. Phys. Invt. Order Hdr | Pstd. Phys. Invt. Order Line / Pstd. Phys. Invt. Record Hdr → Line / Pstd. Phys. Invt. Tracking / Pstd.Exp.Invt.Order.Tracking | 1:N | No. / Order No. *(v3.1.10)* |
+| Item | Phys. Inventory Ledger Entry | 1:N | Item No. (one entry per counted item and posting) *(v3.1.10)* |
+| Item Journal Template | Standard Item Journal → Standard Item Journal Line | 1:N | Journal Template Name + Standard Journal Code *(v3.1.10)* |
 
 ---
 
@@ -863,6 +1014,9 @@ For API integration, the most valuable join paths are:
 17. Item → Item Variant / Item Reference → document line (Variant Code, Item Reference No.); Item → Lot / Serial / Package No. Information → Item Ledger Entry (tracking numbers) *(v3.1.9)*
 18. Item / Value / Warehouse / Resource / Job ledger entries → their registers (one per posting run) → Source Code *(v3.1.9)*
 19. No. Series → No. Series Line → the number on every document and card *(v3.1.9)*
+20. Journal Template → Journal Batch → Journal Line for every journal type (general, item, warehouse, resource, project, fixed asset, FA reclassification, insurance, cost) *(v3.1.10)*
+21. Phys. Invt. Order → Recordings → counted lines → posted order → Phys. Inventory Ledger Entry / Item Ledger Entry *(v3.1.10)*
+22. Requisition / planning worksheet line → Planning Components and Planning Routing Lines → (carried out in BC) purchase, transfer or production order *(v3.1.10)*
 
 ## Summary
 

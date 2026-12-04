@@ -64,6 +64,580 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <article class="panel">
 <h1>BC API Catalog Changelog</h1>
+<h2 id="v3-1-10-every-journal-type-worksheets-physical-inventory-orders-cost-accounting-2026-12-03">v3.1.10 — Every journal type, worksheets, physical inventory orders, cost accounting (2026-12-03)</h2>
+<p>61 new pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91100–91160</strong>. The app&#39;s <code>idRanges</code> was widened from
+90800–91099 to <strong>90800–91199</strong> (<code>app.json</code> 3.1.9.0 → 3.1.10.0; entity count 300 → 361, editable 211 → 259, read-only
+89 → 102). No existing endpoint or field changed. All 61 are declarative pages over Base Application tables, keyed on
+<code>SystemId</code>; no custom AL, no actions. <code>OCPF - API ACCESS</code> now grants Execute on all 361 pages.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">ID</th>
+<th scope="col">Source table</th>
+<th scope="col">Category</th>
+<th scope="col">Access</th>
+<th scope="col">Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ocpfWhseWorksheetTemplates</code></td>
+<td>91100</td>
+<td>Whse. Worksheet Template (7328)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfWhseWorksheetNames</code></td>
+<td>91101</td>
+<td>Whse. Worksheet Name (7327)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfWhseWorksheetLines</code></td>
+<td>91102</td>
+<td>Whse. Worksheet Line (7326)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / PATCH / DELETE</td>
+<td>46</td>
+</tr>
+<tr>
+<td><code>ocpfMovementWorksheetLines</code></td>
+<td>91103</td>
+<td>Whse. Worksheet Line (7326)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>46</td>
+</tr>
+<tr>
+<td><code>ocpfBinCreationWkshTemplates</code></td>
+<td>91104</td>
+<td>Bin Creation Wksh. Template (7336)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfBinCreationWkshNames</code></td>
+<td>91105</td>
+<td>Bin Creation Wksh. Name (7337)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfBinCreationWorksheetLines</code></td>
+<td>91106</td>
+<td>Bin Creation Worksheet Line (7338)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>27</td>
+</tr>
+<tr>
+<td><code>ocpfBinContentWkshLines</code></td>
+<td>91107</td>
+<td>Bin Creation Worksheet Line (7338)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>27</td>
+</tr>
+<tr>
+<td><code>ocpfWhsePickRequests</code></td>
+<td>91108</td>
+<td>Whse. Pick Request (7325)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>ocpfWhsePutAwayRequests</code></td>
+<td>91109</td>
+<td>Whse. Put-away Request (7324)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInvtOrders</code></td>
+<td>91110</td>
+<td>Phys. Invt. Order Header (5875)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInvtOrderLines</code></td>
+<td>91111</td>
+<td>Phys. Invt. Order Line (5876)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>41</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInvtRecordings</code></td>
+<td>91112</td>
+<td>Phys. Invt. Record Header (5877)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInvtRecordingLines</code></td>
+<td>91113</td>
+<td>Phys. Invt. Record Line (5878)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>33</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInvtCommentLines</code></td>
+<td>91114</td>
+<td>Phys. Invt. Comment Line (5883)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfExpInvtOrderTrackingLines</code></td>
+<td>91115</td>
+<td>Exp. Invt. Order Tracking (6026)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfInvtOrderTrackingLines</code></td>
+<td>91116</td>
+<td>Invt. Order Tracking (6025)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>ocpfPostedPhysInvtOrders</code></td>
+<td>91117</td>
+<td>Pstd. Phys. Invt. Order Hdr (5879)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>21</td>
+</tr>
+<tr>
+<td><code>ocpfPostedPhysInvtOrderLines</code></td>
+<td>91118</td>
+<td>Pstd. Phys. Invt. Order Line (5880)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>39</td>
+</tr>
+<tr>
+<td><code>ocpfPostedPhysInvtRecordings</code></td>
+<td>91119</td>
+<td>Pstd. Phys. Invt. Record Hdr (5881)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>ocpfPostedPhysInvtRecLines</code></td>
+<td>91120</td>
+<td>Pstd. Phys. Invt. Record Line (5882)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>26</td>
+</tr>
+<tr>
+<td><code>ocpfPostedExpInvtTrackLines</code></td>
+<td>91121</td>
+<td>Pstd.Exp.Invt.Order.Tracking (6027)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfPostedPhysInvtTrackLines</code></td>
+<td>91122</td>
+<td>Pstd. Phys. Invt. Tracking (5884)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInventoryLedgerEntries</code></td>
+<td>91123</td>
+<td>Phys. Inventory Ledger Entry (281)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>39</td>
+</tr>
+<tr>
+<td><code>ocpfReqWkshTemplates</code></td>
+<td>91124</td>
+<td>Req. Wksh. Template (244)</td>
+<td>Purchasing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfReqWkshNames</code></td>
+<td>91125</td>
+<td>Requisition Wksh. Name (245)</td>
+<td>Purchasing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfRequisitionLines</code></td>
+<td>91126</td>
+<td>Requisition Line (246)</td>
+<td>Purchasing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>119</td>
+</tr>
+<tr>
+<td><code>ocpfItemChargeAssignmentsPurch</code></td>
+<td>91127</td>
+<td>Item Charge Assignment (Purch) (5805)</td>
+<td>Purchasing</td>
+<td>GET / PATCH / DELETE</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>ocpfItemChargeAssignmentsSales</code></td>
+<td>91128</td>
+<td>Item Charge Assignment (Sales) (5809)</td>
+<td>Sales</td>
+<td>GET / PATCH / DELETE</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>ocpfPlanningComponents</code></td>
+<td>91129</td>
+<td>Planning Component (99000829)</td>
+<td>Manufacturing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>56</td>
+</tr>
+<tr>
+<td><code>ocpfPlanningRoutingLines</code></td>
+<td>91130</td>
+<td>Planning Routing Line (99000830)</td>
+<td>Manufacturing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>52</td>
+</tr>
+<tr>
+<td><code>ocpfStandardCostWkshNames</code></td>
+<td>91131</td>
+<td>Standard Cost Worksheet Name (5840)</td>
+<td>Manufacturing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfStandardCostWorksheetLines</code></td>
+<td>91132</td>
+<td>Standard Cost Worksheet (5841)</td>
+<td>Manufacturing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>33</td>
+</tr>
+<tr>
+<td><code>ocpfStandardItemJournals</code></td>
+<td>91133</td>
+<td>Standard Item Journal (752)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfStandardItemJournalLines</code></td>
+<td>91134</td>
+<td>Standard Item Journal Line (753)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>51</td>
+</tr>
+<tr>
+<td><code>ocpfResourceJournalTemplates</code></td>
+<td>91135</td>
+<td>Res. Journal Template (206)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ocpfResourceJournalBatches</code></td>
+<td>91136</td>
+<td>Res. Journal Batch (236)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfResourceJournalLines</code></td>
+<td>91137</td>
+<td>Res. Journal Line (207)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>42</td>
+</tr>
+<tr>
+<td><code>ocpfProjectJournalTemplates</code></td>
+<td>91138</td>
+<td>Job Journal Template (209)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ocpfProjectJournalBatches</code></td>
+<td>91139</td>
+<td>Job Journal Batch (237)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfProjectJournalLines</code></td>
+<td>91140</td>
+<td>Job Journal Line (210)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>90</td>
+</tr>
+<tr>
+<td><code>ocpfFaJournalTemplates</code></td>
+<td>91141</td>
+<td>FA Journal Template (5619)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>ocpfFaJournalBatches</code></td>
+<td>91142</td>
+<td>FA Journal Batch (5620)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>ocpfFaJournalLines</code></td>
+<td>91143</td>
+<td>FA Journal Line (5621)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>41</td>
+</tr>
+<tr>
+<td><code>ocpfFaReclassJournalTemplates</code></td>
+<td>91144</td>
+<td>FA Reclass. Journal Template (5622)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfFaReclassJournalBatches</code></td>
+<td>91145</td>
+<td>FA Reclass. Journal Batch (5623)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfFaReclassJournalLines</code></td>
+<td>91146</td>
+<td>FA Reclass. Journal Line (5624)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>22</td>
+</tr>
+<tr>
+<td><code>ocpfInsurancePolicies</code></td>
+<td>91147</td>
+<td>Insurance (5628)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>23</td>
+</tr>
+<tr>
+<td><code>ocpfInsuranceJournalTemplates</code></td>
+<td>91148</td>
+<td>Insurance Journal Template (5633)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>ocpfInsuranceJournalBatches</code></td>
+<td>91149</td>
+<td>Insurance Journal Batch (5634)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>ocpfInsuranceJournalLines</code></td>
+<td>91150</td>
+<td>Insurance Journal Line (5635)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>21</td>
+</tr>
+<tr>
+<td><code>ocpfStandardGeneralJournals</code></td>
+<td>91151</td>
+<td>Standard General Journal (750)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfStandardGenJournalLines</code></td>
+<td>91152</td>
+<td>Standard General Journal Line (751)</td>
+<td>Projects &amp; Assets</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>76</td>
+</tr>
+<tr>
+<td><code>ocpfPostedGenJournalBatches</code></td>
+<td>91153</td>
+<td>Posted Gen. Journal Batch (182)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>ocpfPostedGenJournalLines</code></td>
+<td>91154</td>
+<td>Posted Gen. Journal Line (181)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>191</td>
+</tr>
+<tr>
+<td><code>ocpfCostTypes</code></td>
+<td>91155</td>
+<td>Cost Type (1103)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>35</td>
+</tr>
+<tr>
+<td><code>ocpfCostCenters</code></td>
+<td>91156</td>
+<td>Cost Center (1112)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>18</td>
+</tr>
+<tr>
+<td><code>ocpfCostObjects</code></td>
+<td>91157</td>
+<td>Cost Object (1113)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>15</td>
+</tr>
+<tr>
+<td><code>ocpfCostJournalTemplates</code></td>
+<td>91158</td>
+<td>Cost Journal Template (1100)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>ocpfCostJournalBatches</code></td>
+<td>91159</td>
+<td>Cost Journal Batch (1102)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfCostJournalLines</code></td>
+<td>91160</td>
+<td>Cost Journal Line (1101)</td>
+<td>Core Financial</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>29</td>
+</tr>
+</tbody></table></div>
+<p>Purpose: close the remaining gaps around inventory and journals in one release. Requested: warehouse worksheets (pick
+and movement), requisition and planning worksheets, item charge assignment, the standard cost worksheet, and physical
+inventory orders and recordings; then every journal type that had no endpoint (resource, project, fixed asset, FA
+reclassification, insurance and cost journals, standard journals, posted general journals). Added with them: put-away
+worksheets (same table as pick), bin creation worksheets, pick/put-away requests, the posted physical inventory documents and
+tracking, the Phys. Inventory Ledger Entry, planning components and routing lines, and the master tables the new journals
+point to (Insurance, Cost Type, Cost Center, Cost Object).</p>
+<p>Design notes / limitations:</p>
+<ul>
+<li><strong>Each page allows what Business Central&#39;s own page allows.</strong><ul>
+<li><code>ocpfWhseWorksheetLines</code> (pick and put-away worksheet lines, every line except movement lines) and the two item charge
+assignment pages have <code>InsertAllowed = false</code>: BC creates these lines with Get Warehouse Documents and the Get …
+Lines functions.</li>
+<li>On those pages the item, variant, description, unit of measure (and from-unit of measure), quantity, zones and bins
+of worksheet lines are locked, as are the applies-to fields, item, item charge, unit cost and amounts of assignments.
+BC&#39;s pages lock or hide them, and <em>Create Pick</em> / posting trust them.</li>
+<li><code>ocpfMovementWorksheetLines</code> is the movement worksheet: a view on Whse. Document Type = Whse. Mov.-Worksheet, insertable.</li>
+<li>The bin creation worksheet is split by Type into <code>ocpfBinCreationWorksheetLines</code> and <code>ocpfBinContentWkshLines</code>,
+with the bin content page locking bin type, warehouse class and ranking as BC&#39;s page does.</li>
+</ul>
+</li>
+<li><strong>Locked because posting trusts fields BC&#39;s pages don&#39;t show:</strong><ul>
+<li>the posting groups on <code>ocpfPhysInvtOrderLines</code>;</li>
+<li><code>postingNo</code> on <code>ocpfPhysInvtOrders</code>;</li>
+<li><code>jobPostingOnly</code>, <code>ledgerEntryType</code> and <code>ledgerEntryNo</code> on <code>ocpfProjectJournalLines</code>;</li>
+<li><code>faPostingGroup</code> on <code>ocpfFaJournalLines</code>.</li>
+</ul>
+</li>
+<li><strong>Unlocked because BC fills them only in page code</strong>, which an API POST does not run (as on BC&#39;s Bins page in 3.1.7):<ul>
+<li>the key fields <code>locationCode</code> / <code>lineNo</code> on movement worksheet lines;</li>
+<li><code>journalTemplateName</code> / <code>lineNo</code> on standard journal lines;</li>
+<li><code>journalTemplateName</code> on standard item journals;</li>
+<li><code>worksheetTemplateName</code> on planning routing lines.</li>
+</ul>
+</li>
+<li><strong>Field order, found in review</strong> (API pages validate in control order). The fixes follow BC&#39;s own pages:<ul>
+<li>movement worksheet lines;</li>
+<li>project journal lines;</li>
+<li>requisition lines;</li>
+<li>standard general and item journal lines;</li>
+<li>physical inventory order and recording lines (<code>itemReferenceNo</code> right after <code>itemNo</code>);</li>
+<li>planning routing lines;</li>
+<li>physical inventory orders (shortcut dimensions after location).</li>
+</ul>
+</li>
+<li><strong>Read-only</strong> (13), served from the read replica (<code>DataAccessIntent = ReadOnly</code>) where the rows never change after
+posting (9):<ul>
+<li>the pick and put-away requests;</li>
+<li>the expected and counted order tracking;</li>
+<li>the posted physical inventory documents and tracking;</li>
+<li>the Phys. Inventory Ledger Entry;</li>
+<li>posted general journal batches and lines.</li>
+</ul>
+</li>
+<li><strong>Stays in BC:</strong> Calculate Lines, Make New Recording, Finish, Post, Calculate Plan, Carry Out Action Message, Get
+Warehouse Documents, Create Pick/Movement, Suggest/Implement Standard Cost, Suggest Item Charge Assignment. The API has no actions.</li>
+<li><strong>Documented, not changed:</strong><ul>
+<li>BC&#39;s journal and worksheet pages fill line numbers, posting dates, document numbers and source codes on new lines;
+API clients send them.</li>
+<li><code>sourceCode</code> is not editable in BC on resource, project and standard journal lines, so lines created through the
+API post without one.</li>
+<li>Resource and project journal lines can reference a time sheet line, as in BC.</li>
+</ul>
+</li>
+<li>Tests: ATS codeunits 50124–50127 (worksheet views and locks, recording lines and item charge assignment locks, journal
+templates/batches and cost types created via the API, the 13 read-only pages); manual tests GT-28 to GT-30 and RT-15
+in UserTestScript.md.</li>
+</ul>
+<hr>
 <h2 id="v3-1-9-warehouse-setup-item-variants-and-tracking-lookup-tables-2026-12-03">v3.1.9 — Warehouse setup, item variants and tracking, lookup tables (2026-12-03)</h2>
 <p>42 new pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91075–91099, 90825–90829, 90861–90869 and 90927–90929</strong>
 (<code>app.json</code> 3.1.8.0 → 3.1.9.0; entity count 258 → 300, editable 173 → 211, read-only 85 → 89). No existing endpoint
@@ -1371,590 +1945,7 @@ v27.5 tenant.</li>
 <hr>
 <h2 id="v3-1-2-editability-corrections-dataaccessintent-readonly-2026-09-09">v3.1.2 — Editability corrections + <code>DataAccessIntent = ReadOnly</code> (2026-09-09)</h2>
 <h3 id="s-18-pages-reclassified-from-read-only-to-editable">18 pages reclassified from read-only to editable</h3>
-<p>The v3.0/v3.1 generator had marked these as <code>Editable = false</code>; they are in fact safe to write through
-the API. Each now has <code>Editable = false</code> removed and <code>DelayedInsert = true</code> added, and each is included
-in the <code>OCPF - READ/WRITE</code> permission set (they were already in <code>OCPF - READ</code>).</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Category</th>
-<th scope="col">Pages</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>Projects &amp; Assets</td>
-<td><code>ocpfProjects</code>, <code>ocpfProjectTasks</code>, <code>ocpfProjectPlanningLines</code>, <code>ocpfProjectPostingGroups</code>, <code>ocpfFixedAssets</code>, <code>ocpfFaPostingGroups</code>, <code>ocpfFaDepreciationBooks</code>, <code>ocpfGeneralJournalTemplates</code>, <code>ocpfGeneralJournalBatches</code>, <code>ocpfPriceListHeaders</code>, <code>ocpfPriceListLines</code></td>
-</tr>
-<tr>
-<td>System &amp; Setup</td>
-<td><code>ocpfCompanyInformation</code>, <code>ocpfDocumentAttachments</code>, <code>ocpfReminderHeaders</code>, <code>ocpfReminderLines</code>, <code>ocpfFinanceChargeMemoHeaders</code>, <code>ocpfFinanceChargeMemoLines</code></td>
-</tr>
-<tr>
-<td>Manufacturing</td>
-<td><code>ocpfCalendarAbsenceEntries</code> (user-maintained &quot;Registered Absence&quot;; <code>ocpfCalendarEntries</code> stays read-only — system-calculated)</td>
-</tr>
-</tbody></table></div>
-<p>Category access counts change: Projects &amp; Assets 1→12, System &amp; Setup 0→6, Manufacturing 28→29 editable;
-catalog total 116→<strong>134</strong> editable, 67→<strong>49</strong> read-only. Entity count unchanged at 183.</p>
-<p>Per-field <code>Editable</code> glyphs for these 18 pages were regenerated from the BC 27.5 Base Application symbol
-field classes (676 field rows updated): stored → ✅, FlowField → 🧮, FlowFilter → 🔍, key → 🔑.</p>
-<h3 id="dataaccessintent-readonly-on-immutable-read-only-pages"><code>DataAccessIntent = ReadOnly</code> on immutable read-only pages</h3>
-<p>All <strong>49</strong> remaining <code>Editable = false</code> API pages also declare <code>DataAccessIntent = ReadOnly</code>. Their
-GET queries are routed to the Azure SQL read-only replica, which offloads reporting and bulk-extract
-traffic from the primary database and improves overall API throughput.</p>
-<ul>
-<li><strong>Scope (49 pages):</strong> the entities whose data is genuinely immutable once written — G/L / customer /
-vendor / employee / bank / item / value / resource / project / FA / service / warranty / capacity
-ledger entries, G/L and service registers, all posted sales/purchase/service documents and posted
-assembly orders, calendar entries, prod. order capacity needs, dimension set entries, warehouse
-entries, approval entries, workflow step instances.</li>
-<li><strong>Behavior change:</strong> none to the API contract. The only observable effect is read-replica lag
-(typically a few seconds) — a client that writes via an editable page and then immediately reads a
-related read-only entity may briefly see the pre-write state. Consumers that need
-read-your-own-write consistency on those entities should re-read after a short delay.</li>
-<li><strong>Editable pages:</strong> unchanged (<code>DataAccessIntent</code> defaults to <code>Automatic</code> → primary).</li>
-<li><strong>Endpoints:</strong> applies to both <code>/v3.0/</code> and <code>/v3.1/</code> (the read-only page objects are dual-versioned).</li>
-<li><strong>Coupling note for maintainers:</strong> if one of the 49 is ever switched to <code>Editable</code>, its
-<code>DataAccessIntent = ReadOnly</code> line <strong>must</strong> be removed in the same change, or writes through it will fail.</li>
-<li><strong>App version:</strong> <code>app.json</code> 3.1.1.0 → 3.1.2.0.</li>
-<li><strong>Build:</strong> compiles clean against BC 27.5 symbols (only the two pre-existing <code>AL0432</code> obsolete-table
-warnings on Sales/Purchase Line Discount).</li>
-</ul>
-<hr>
-<h2 id="v3-1-1-discount-api-pages-note-2026-07-08">v3.1.1 — Discount API pages note (2026-07-08)</h2>
-<p>The new Sales Line Discount and Purchase Line Discount API pages are included in this release. Although the underlying Business Central tables are currently marked for deprecation, these API pages remain maintained for now because the V16 pricing model is still an opt-in feature in BC. We will revisit and adjust this in the future once Microsoft enables the new pricing tables by default.</p>
-<hr>
-<h2 id="documentation-correction-per-field-editable-column-2026-07-08">Documentation correction — per-field Editable column (2026-07-08)</h2>
-<p>The Editable column in Documentation.md previously reflected only page-level access (✅ on every
-field of an editable page), overstating writability: FlowFields such as Customer <code>Credit Amount</code>
-are computed and can never be written via the API. The column is now derived from the BC 27.5
-symbol field classes for all 178 entities: 🔑 key · ✅ writable stored field · 🧮 computed
-(FlowField) · 🔍 filter (FlowFilter) · — stored field on a read-only page.
-Result across 11,397 field rows: 5,960 writable · 1,036 computed · 190 filters · 4,033 read-only ·
-178 keys. API behavior is unchanged — this was a documentation error only.</p>
-<hr>
-<h2 id="v3-1-new-entities-ship-to-addresses-manufacturing-assembly-service-management-2026-07-07">v3.1 — New Entities: Ship-to Addresses, Manufacturing, Assembly, Service Management (2026-07-07)</h2>
-<p><strong>65 new API pages</strong>, published as <strong>v3.1-only</strong> (<code>APIVersion = &#39;v3.1&#39;;</code>) — they do not exist on
-v3.0 endpoints. This is the reason new integrations should use the <code>/v3.1/</code> base URL.</p>
-<ul>
-<li><code>MasterData</code> (+1): Ship-to Address → <code>ocpfShipToAddresses</code> (Page 90859)</li>
-<li>New category <code>Manufacturing</code> / API group <code>ocpf_manufacturing</code> (+34): pages 90939–90972 —
-manufacturing setup, work/machine centers, shop calendars, capacities, routings, production BOMs,
-families, production orders (incl. components, routing lines, capacity needs), capacity ledger,
-and assembly (setup, BOM components, open + posted assembly orders)</li>
-<li>New category <code>ServiceManagement</code> / API group <code>ocpf_serviceManagement</code> (+30): pages 90924–90926 &amp; 90973–90999 —
-service setup and code tables, service items/components, service documents (headers, item lines, lines),
-contracts, loaners, service/warranty ledgers, registers, and posted service documents</li>
-</ul>
-<p>Field selection follows the catalog rules: all standard fields except localization ranges (10000–29999),
-obsolete fields, and Blob/Media fields. JSON names use the title-case convention (<code>amountLcy</code> style).
-Editability: masters, setups, code tables, and open documents are editable; ledgers, registers, calendar
-entries, capacity needs, and posted documents are read-only.</p>
-<p>Permission sets updated: <code>OCPF - READ</code> now covers 178 pages; <code>OCPF - READ/WRITE</code> grants write on 111.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Page ID</th>
-<th scope="col">Entity Set</th>
-<th scope="col">Source Table</th>
-<th scope="col">Editable</th>
-<th scope="col">Fields</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>90859</td>
-<td>ocpfShipToAddresses</td>
-<td>Ship-to Address (222)</td>
-<td>✅</td>
-<td>28</td>
-</tr>
-<tr>
-<td>90924</td>
-<td>ocpfServiceMgtSetup</td>
-<td>Service Mgt. Setup (5911)</td>
-<td>✅</td>
-<td>71</td>
-</tr>
-<tr>
-<td>90925</td>
-<td>ocpfServiceOrderTypes</td>
-<td>Service Order Type (5903)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90926</td>
-<td>ocpfServiceCosts</td>
-<td>Service Cost (5905)</td>
-<td>✅</td>
-<td>10</td>
-</tr>
-<tr>
-<td>90939</td>
-<td>ocpfManufacturingSetup</td>
-<td>Manufacturing Setup (99000765)</td>
-<td>✅</td>
-<td>27</td>
-</tr>
-<tr>
-<td>90940</td>
-<td>ocpfWorkShifts</td>
-<td>Work Shift (99000750)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90941</td>
-<td>ocpfShopCalendars</td>
-<td>Shop Calendar (99000751)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90942</td>
-<td>ocpfShopCalendarWorkingDays</td>
-<td>Shop Calendar Working Days (99000752)</td>
-<td>✅</td>
-<td>6</td>
-</tr>
-<tr>
-<td>90943</td>
-<td>ocpfWorkCenterGroups</td>
-<td>Work Center Group (99000756)</td>
-<td>✅</td>
-<td>9</td>
-</tr>
-<tr>
-<td>90944</td>
-<td>ocpfWorkCenters</td>
-<td>Work Center (99000754)</td>
-<td>✅</td>
-<td>50</td>
-</tr>
-<tr>
-<td>90945</td>
-<td>ocpfMachineCenters</td>
-<td>Machine Center (99000758)</td>
-<td>✅</td>
-<td>54</td>
-</tr>
-<tr>
-<td>90946</td>
-<td>ocpfCapacityUnitsOfMeasure</td>
-<td>Capacity Unit of Measure (99000780)</td>
-<td>✅</td>
-<td>4</td>
-</tr>
-<tr>
-<td>90947</td>
-<td>ocpfCalendarEntries</td>
-<td>Calendar Entry (99000757)</td>
-<td>—</td>
-<td>17</td>
-</tr>
-<tr>
-<td>90948</td>
-<td>ocpfCalendarAbsenceEntries</td>
-<td>Calendar Absence Entry (99000760)</td>
-<td>—</td>
-<td>13</td>
-</tr>
-<tr>
-<td>90949</td>
-<td>ocpfStops</td>
-<td>Stop (99000761)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90950</td>
-<td>ocpfScraps</td>
-<td>Scrap (99000762)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90951</td>
-<td>ocpfRoutingLinks</td>
-<td>Routing Link (99000777)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90952</td>
-<td>ocpfStandardTasks</td>
-<td>Standard Task (99000778)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90953</td>
-<td>ocpfRoutingHeaders</td>
-<td>Routing Header (99000763)</td>
-<td>✅</td>
-<td>11</td>
-</tr>
-<tr>
-<td>90954</td>
-<td>ocpfRoutingLines</td>
-<td>Routing Line (99000764)</td>
-<td>✅</td>
-<td>35</td>
-</tr>
-<tr>
-<td>90955</td>
-<td>ocpfRoutingVersions</td>
-<td>Routing Version (99000786)</td>
-<td>✅</td>
-<td>9</td>
-</tr>
-<tr>
-<td>90956</td>
-<td>ocpfProductionBomHeaders</td>
-<td>Production BOM Header (99000771)</td>
-<td>✅</td>
-<td>13</td>
-</tr>
-<tr>
-<td>90957</td>
-<td>ocpfProductionBomLines</td>
-<td>Production BOM Line (99000772)</td>
-<td>✅</td>
-<td>25</td>
-</tr>
-<tr>
-<td>90958</td>
-<td>ocpfProductionBomVersions</td>
-<td>Production BOM Version (99000779)</td>
-<td>✅</td>
-<td>9</td>
-</tr>
-<tr>
-<td>90959</td>
-<td>ocpfFamilies</td>
-<td>Family (99000773)</td>
-<td>✅</td>
-<td>8</td>
-</tr>
-<tr>
-<td>90960</td>
-<td>ocpfFamilyLines</td>
-<td>Family Line (99000774)</td>
-<td>✅</td>
-<td>9</td>
-</tr>
-<tr>
-<td>90961</td>
-<td>ocpfProductionOrders</td>
-<td>Production Order (5405)</td>
-<td>✅</td>
-<td>56</td>
-</tr>
-<tr>
-<td>90962</td>
-<td>ocpfProdOrderLines</td>
-<td>Prod. Order Line (5406)</td>
-<td>✅</td>
-<td>65</td>
-</tr>
-<tr>
-<td>90963</td>
-<td>ocpfProdOrderComponents</td>
-<td>Prod. Order Component (5407)</td>
-<td>✅</td>
-<td>60</td>
-</tr>
-<tr>
-<td>90964</td>
-<td>ocpfProdOrderRoutingLines</td>
-<td>Prod. Order Routing Line (5409)</td>
-<td>✅</td>
-<td>63</td>
-</tr>
-<tr>
-<td>90965</td>
-<td>ocpfProdOrderCapacityNeeds</td>
-<td>Prod. Order Capacity Need (5410)</td>
-<td>—</td>
-<td>29</td>
-</tr>
-<tr>
-<td>90966</td>
-<td>ocpfCapacityLedgerEntries</td>
-<td>Capacity Ledger Entry (5832)</td>
-<td>—</td>
-<td>40</td>
-</tr>
-<tr>
-<td>90967</td>
-<td>ocpfAssemblySetup</td>
-<td>Assembly Setup (905)</td>
-<td>✅</td>
-<td>12</td>
-</tr>
-<tr>
-<td>90968</td>
-<td>ocpfBomComponents</td>
-<td>BOM Component (90)</td>
-<td>✅</td>
-<td>19</td>
-</tr>
-<tr>
-<td>90969</td>
-<td>ocpfAssemblyHeaders</td>
-<td>Assembly Header (900)</td>
-<td>✅</td>
-<td>50</td>
-</tr>
-<tr>
-<td>90970</td>
-<td>ocpfAssemblyLines</td>
-<td>Assembly Line (901)</td>
-<td>✅</td>
-<td>50</td>
-</tr>
-<tr>
-<td>90971</td>
-<td>ocpfPostedAssemblyHeaders</td>
-<td>Posted Assembly Header (910)</td>
-<td>—</td>
-<td>37</td>
-</tr>
-<tr>
-<td>90972</td>
-<td>ocpfPostedAssemblyLines</td>
-<td>Posted Assembly Line (911)</td>
-<td>—</td>
-<td>32</td>
-</tr>
-<tr>
-<td>90973</td>
-<td>ocpfServiceZones</td>
-<td>Service Zone (5957)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90974</td>
-<td>ocpfServiceItemGroups</td>
-<td>Service Item Group (5904)</td>
-<td>✅</td>
-<td>7</td>
-</tr>
-<tr>
-<td>90975</td>
-<td>ocpfRepairStatuses</td>
-<td>Repair Status (5927)</td>
-<td>✅</td>
-<td>19</td>
-</tr>
-<tr>
-<td>90976</td>
-<td>ocpfFaultAreas</td>
-<td>Fault Area (5915)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90977</td>
-<td>ocpfSymptomCodes</td>
-<td>Symptom Code (5916)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90978</td>
-<td>ocpfFaultCodes</td>
-<td>Fault Code (5918)</td>
-<td>✅</td>
-<td>5</td>
-</tr>
-<tr>
-<td>90979</td>
-<td>ocpfFaultReasonCodes</td>
-<td>Fault Reason Code (5917)</td>
-<td>✅</td>
-<td>5</td>
-</tr>
-<tr>
-<td>90980</td>
-<td>ocpfResolutionCodes</td>
-<td>Resolution Code (5919)</td>
-<td>✅</td>
-<td>3</td>
-</tr>
-<tr>
-<td>90981</td>
-<td>ocpfLoaners</td>
-<td>Loaner (5913)</td>
-<td>✅</td>
-<td>14</td>
-</tr>
-<tr>
-<td>90982</td>
-<td>ocpfLoanerEntries</td>
-<td>Loaner Entry (5914)</td>
-<td>—</td>
-<td>14</td>
-</tr>
-<tr>
-<td>90983</td>
-<td>ocpfServiceItems</td>
-<td>Service Item (5940)</td>
-<td>✅</td>
-<td>82</td>
-</tr>
-<tr>
-<td>90984</td>
-<td>ocpfServiceItemComponents</td>
-<td>Service Item Component (5941)</td>
-<td>✅</td>
-<td>14</td>
-</tr>
-<tr>
-<td>90985</td>
-<td>ocpfServiceHeaders</td>
-<td>Service Header (5900)</td>
-<td>✅</td>
-<td>156</td>
-</tr>
-<tr>
-<td>90986</td>
-<td>ocpfServiceItemLines</td>
-<td>Service Item Line (5901)</td>
-<td>✅</td>
-<td>64</td>
-</tr>
-<tr>
-<td>90987</td>
-<td>ocpfServiceLines</td>
-<td>Service Line (5902)</td>
-<td>✅</td>
-<td>157</td>
-</tr>
-<tr>
-<td>90988</td>
-<td>ocpfServiceLedgerEntries</td>
-<td>Service Ledger Entry (5907)</td>
-<td>—</td>
-<td>64</td>
-</tr>
-<tr>
-<td>90989</td>
-<td>ocpfWarrantyLedgerEntries</td>
-<td>Warranty Ledger Entry (5908)</td>
-<td>—</td>
-<td>42</td>
-</tr>
-<tr>
-<td>90990</td>
-<td>ocpfServiceRegisters</td>
-<td>Service Register (5934)</td>
-<td>—</td>
-<td>10</td>
-</tr>
-<tr>
-<td>90991</td>
-<td>ocpfServiceContractHeaders</td>
-<td>Service Contract Header (5965)</td>
-<td>✅</td>
-<td>107</td>
-</tr>
-<tr>
-<td>90992</td>
-<td>ocpfServiceContractLines</td>
-<td>Service Contract Line (5964)</td>
-<td>✅</td>
-<td>32</td>
-</tr>
-<tr>
-<td>90993</td>
-<td>ocpfContractGroups</td>
-<td>Contract Group (5966)</td>
-<td>✅</td>
-<td>6</td>
-</tr>
-<tr>
-<td>90994</td>
-<td>ocpfServiceShipmentHeaders</td>
-<td>Service Shipment Header (5990)</td>
-<td>—</td>
-<td>133</td>
-</tr>
-<tr>
-<td>90995</td>
-<td>ocpfServiceShipmentLines</td>
-<td>Service Shipment Line (5991)</td>
-<td>—</td>
-<td>102</td>
-</tr>
-<tr>
-<td>90996</td>
-<td>ocpfServiceInvoiceHeaders</td>
-<td>Service Invoice Header (5992)</td>
-<td>—</td>
-<td>147</td>
-</tr>
-<tr>
-<td>90997</td>
-<td>ocpfServiceInvoiceLines</td>
-<td>Service Invoice Line (5993)</td>
-<td>—</td>
-<td>106</td>
-</tr>
-<tr>
-<td>90998</td>
-<td>ocpfServiceCrMemoHeaders</td>
-<td>Service Cr.Memo Header (5994)</td>
-<td>—</td>
-<td>137</td>
-</tr>
-<tr>
-<td>90999</td>
-<td>ocpfServiceCrMemoLines</td>
-<td>Service Cr.Memo Line (5995)</td>
-<td>—</td>
-<td>99</td>
-</tr>
-</tbody></table></div>
-<hr>
-<h2 id="v3-1-missing-standard-fields-2026-07-07">v3.1 — Missing Standard Fields (2026-07-07)</h2>
-<p><strong>Root cause fixed:</strong> the v3.0 generator silently skipped every table field whose name contains
-parentheses — e.g. <code>Credit Limit (LCY)</code>, <code>Cost Amount (Actual)</code>, all <code>(LCY)</code>/<code>(Qty.)</code> FlowFields.
-This contradicted the documented contract (&quot;every non-localization field ... including flow fields&quot;).
-Localization-specific fields (IDs 10000–29999) remain excluded by design. Obsolete fields are not added.</p>
-<p><strong>Versioning:</strong> all API pages are now dual-versioned — <code>APIVersion = &#39;v3.0&#39;, &#39;v3.1&#39;;</code>.
-Existing v3.0 endpoints keep working unchanged (the added fields appear there too, which is additive and
-non-breaking for OData clients). New entities introduced from now on will be published as v3.1-only,
-so new integrations should use the <code>/v3.1/</code> base URL. <code>app.json</code> version: 3.0.0.0 → 3.1.0.0.</p>
-<p><strong>Fields added: 170 across 22 pages.</strong></p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th scope="col">Entity</th>
-<th scope="col">File</th>
-<th scope="col">Fields added (JSON name — BC field)</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>ocpfCustLedgerEntries</td>
-<td>CoreFinancial/API.CustLedgerEntries.al</td>
-<td><code>originalAmtLcy</code> — Original Amt. (LCY)<br><code>remainingAmtLcy</code> — Remaining Amt. (LCY)<br><code>amountLcy</code> — Amount (LCY)<br><code>salesLcy</code> — Sales (LCY)<br><code>profitLcy</code> — Profit (LCY)<br><code>invDiscountLcy</code> — Inv. Discount (LCY)<br><code>pmtDiscGivenLcy</code> — Pmt. Disc. Given (LCY)<br><code>origPmtDiscPossibleLcy</code> — Orig. Pmt. Disc. Possible(LCY)<br><code>closedByAmountLcy</code> — Closed by Amount (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)<br><code>pmtToleranceLcy</code> — Pmt. Tolerance (LCY)</td>
-</tr>
-<tr>
-<td>ocpfDetailedCustLedgerEntries</td>
-<td>CoreFinancial/API.DetailedCustLedgerEntries.al</td>
-<td><code>amountLcy</code> — Amount (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)</td>
-</tr>
-<tr>
-<td>ocpfDtldVendorLedgEntries</td>
-<td>CoreFinancial/API.DetailedVendorLedgerEntries.al</td>
-<td><code>amountLcy</code> — Amount (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)</td>
-</tr>
-<tr>
-<td>ocpfEmployeeLedgerEntries</td>
-<td>CoreFinancial/API.EmployeeLedgerEntries.al</td>
-<td><code>originalAmtLcy</code> — Original Amt. (LCY)<br><code>remainingAmtLcy</code> — Remaining Amt. (LCY)<br><code>amountLcy</code> — Amoun
+<p>The v3.0/v3.1 generator had marked these as <code>Editable = false</code>; they are in
     </article>
   </div></main>
 </div>

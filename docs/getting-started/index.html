@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Getting Started: Install and Call the BC API Catalog | bcapi.ai</title>
-<meta name="description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 300 Business Central tables.">
+<meta name="description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 361 Business Central tables.">
 <link rel="canonical" href="https://bcapi.ai/getting-started/">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#101819" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#f3f2f2" media="(prefers-color-scheme: light)">
 <meta property="og:site_name" content="bcapi.ai">
 <meta property="og:title" content="Getting Started: Install and Call the BC API Catalog | bcapi.ai">
-<meta property="og:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 300 Business Central tables.">
+<meta property="og:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 361 Business Central tables.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://bcapi.ai/getting-started/">
 <meta property="og:image" content="https://bcapi.ai/assets/og-image.png">
@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="bcapi.ai: BC API Catalog v3, custom Business Central API pages">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Getting Started: Install and Call the BC API Catalog | bcapi.ai">
-<meta name="twitter:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 300 Business Central tables.">
+<meta name="twitter:description" content="Install the BC API Catalog extension, assign permissions, authenticate and send your first OData v4 request to 361 Business Central tables.">
 <meta name="twitter:image" content="https://bcapi.ai/assets/og-image.png">
 <meta name="twitter:image:alt" content="bcapi.ai: BC API Catalog v3, custom Business Central API pages">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
@@ -66,14 +66,14 @@
 <h1>Getting Started with the BC API Catalog</h1>
 <h2 id="install">Install</h2>
 <ol>
-<li>Download <a href="https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.9.0.app">OnlyCopilotFans_OCPF APIs v3_3.1.9.0.app</a>, or build it from the <a href="https://github.com/ajansari/ocpfBCAPIsV3">source on GitHub</a>.</li>
+<li>Download <a href="https://github.com/ajansari/ocpfBCAPIsV3/raw/main/OnlyCopilotFans_OCPF%20APIs%20v3_3.1.10.0.app">OnlyCopilotFans_OCPF APIs v3_3.1.10.0.app</a>, or build it from the <a href="https://github.com/ajansari/ocpfBCAPIsV3">source on GitHub</a>.</li>
 <li>In Business Central, search for <strong>Extension Management</strong>, choose <strong>Manage → Upload Extension</strong>, pick the .app file, accept the terms and choose <strong>Deploy</strong>. Installation takes a few minutes; refresh the page until the extension shows as <em>Installed</em>.</li>
 <li>Assign a permission set to the user or service principal that will call the API (next section).</li>
 </ol>
 <p>The extension has no dependencies, no setup page and no data of its own: it only publishes API pages over standard Business Central tables. It installs and behaves identically in every localization because every country-specific field is deliberately left out.</p>
 <p>Minimum platform: Business Central 2025 Wave 2 (v27.5) or later, SaaS or on-premises.</p>
 <h2 id="permissions">Permissions</h2>
-<p>Assign <strong><code>OCPF - API ACCESS</code></strong>. It grants permission to <strong>run</strong> all 300 API pages (Execute on the page objects) and contains no table permissions, so it does not decide whether a caller can write.</p>
+<p>Assign <strong><code>OCPF - API ACCESS</code></strong>. It grants permission to <strong>run</strong> all 361 API pages (Execute on the page objects) and contains no table permissions, so it does not decide whether a caller can write.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -83,7 +83,7 @@
 </thead>
 <tbody><tr>
 <td><code>OCPF - API ACCESS</code></td>
-<td>Current: Execute on all 300 API pages</td>
+<td>Current: Execute on all 361 API pages</td>
 </tr>
 <tr>
 <td><code>OCPF - READ</code>, <code>OCPF - READ/WRITE</code></td>
@@ -92,7 +92,7 @@
 </tbody></table></div>
 <p>What a caller can do is decided by the endpoint and by the caller&#39;s permissions on the underlying Business Central tables:</p>
 <ul>
-<li>The 89 read-only endpoints reject POST, PATCH and DELETE for everyone; some editable endpoints also reject POST or DELETE or lock fields (see each entity in the <a href="/reference/">Reference</a>).</li>
+<li>The 102 read-only endpoints reject POST, PATCH and DELETE for everyone; some editable endpoints also reject POST or DELETE or lock fields (see each entity in the <a href="/reference/">Reference</a>).</li>
 <li>GET needs read permission on the tables; POST, PATCH and DELETE need insert, modify and delete permission.</li>
 </ul>
 <p>So give a <strong>read-only integration</strong> <code>OCPF - API ACCESS</code> plus read-only table permissions such as <code>D365 READ</code>. Give an <strong>integration that writes</strong> <code>OCPF - API ACCESS</code> plus <code>D365 BUS FULL ACCESS</code>, <code>D365 AUTOMATION</code> or a narrower set that includes insert/modify/delete. Assigning a permission set through <code>ocpfPermissionSetAssignments</code> also requires <code>SUPER</code> or the <code>SECURITY</code> permission set.</p>
@@ -150,7 +150,7 @@ If-Match: *
 </code></pre>
 <p>Writes go through the normal Business Central validation, so field triggers, number series and posting-group checks all apply. In each entity&#39;s field table, ✅ marks a writable stored field, 🧮 a computed FlowField (read-only), 🔍 a FlowFilter (used only to parameterize computed fields) and 🔑 the key.</p>
 <h2 id="read-only-entities-and-the-read-replica">Read-only entities and the read replica</h2>
-<p>The 89 read-only endpoints are ledger entries, registers, posted documents and other data that Business Central never lets you edit. 81 of them set <code>DataAccessIntent = ReadOnly</code>, so their GET requests are served from the Azure SQL read replica. The only visible effect is a few seconds of replication lag: a record you just posted may take a moment to appear. Re-read after a short delay when you need read-your-own-write behaviour.</p>
+<p>The 102 read-only endpoints are ledger entries, registers, posted documents and other data that Business Central never lets you edit. 90 of them set <code>DataAccessIntent = ReadOnly</code>, so their GET requests are served from the Azure SQL read replica. The only visible effect is a few seconds of replication lag: a record you just posted may take a moment to appear. Re-read after a short delay when you need read-your-own-write behaviour.</p>
 <h2 id="versioning">Versioning</h2>
 <p>Every endpoint that existed in v3.0 is served unchanged at both <code>/v3.0/</code> and <code>/v3.1/</code>; the entities added in v3.1 exist at <code>/v3.1/</code> only. Releases are additive: fields are added, never removed or renamed. The <a href="/changelog/">Changelog</a> lists every change by version, and the git tags <code>v3.0.0.0</code> and <code>v3.1.0.0</code> in the repository let you diff the full contract.</p>
 

@@ -92,7 +92,7 @@ for c in categories:
     c["readonly"] = len(c["entities"]) - c["editable"]
 editable = sum(c["editable"] for c in categories)
 readonly = total - editable
-assert total == 300 and len(categories) == 10, (total, len(categories))
+assert total == 361 and len(categories) == 10, (total, len(categories))
 AC = next(c for c in categories if c["slug"] == "access-control")
 
 GETTING_STARTED = f"""
@@ -217,7 +217,7 @@ Request `$metadata` on any API group. The CSDL document carries each page's and 
 
 ### What object IDs does the extension use?
 
-API pages and three permission sets (`OCPF - API ACCESS`, plus the deprecated `OCPF - READ` and `OCPF - READ/WRITE`), inside the reserved range 90800 to 91099. No tables, codeunits or other objects, so it cannot collide with your business logic.
+API pages and three permission sets (`OCPF - API ACCESS`, plus the deprecated `OCPF - READ` and `OCPF - READ/WRITE`), inside the reserved range 90800 to 91199. No tables, codeunits or other objects, so it cannot collide with your business logic.
 
 ### Where do I report a problem or ask for a table?
 

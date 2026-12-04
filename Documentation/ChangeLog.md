@@ -1,5 +1,134 @@
 # Build Change Log
 
+## v3.1.10 — Every journal type, worksheets, physical inventory orders, cost accounting (2026-12-03)
+
+61 new pages, `APIVersion = 'v3.1'` only, object IDs **91100–91160**. The app's `idRanges` was widened from
+90800–91099 to **90800–91199** (`app.json` 3.1.9.0 → 3.1.10.0; entity count 300 → 361, editable 211 → 259, read-only
+89 → 102). No existing endpoint or field changed. All 61 are declarative pages over Base Application tables, keyed on
+`SystemId`; no custom AL, no actions. `OCPF - API ACCESS` now grants Execute on all 361 pages.
+
+| Page | ID | Source table | Category | Access | Fields |
+|---|---|---|---|---|---|
+| `ocpfWhseWorksheetTemplates` | 91100 | Whse. Worksheet Template (7328) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 6 |
+| `ocpfWhseWorksheetNames` | 91101 | Whse. Worksheet Name (7327) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 6 |
+| `ocpfWhseWorksheetLines` | 91102 | Whse. Worksheet Line (7326) | Warehouse & Inventory | GET / PATCH / DELETE | 46 |
+| `ocpfMovementWorksheetLines` | 91103 | Whse. Worksheet Line (7326) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 46 |
+| `ocpfBinCreationWkshTemplates` | 91104 | Bin Creation Wksh. Template (7336) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 6 |
+| `ocpfBinCreationWkshNames` | 91105 | Bin Creation Wksh. Name (7337) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 6 |
+| `ocpfBinCreationWorksheetLines` | 91106 | Bin Creation Worksheet Line (7338) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 27 |
+| `ocpfBinContentWkshLines` | 91107 | Bin Creation Worksheet Line (7338) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 27 |
+| `ocpfWhsePickRequests` | 91108 | Whse. Pick Request (7325) | Warehouse & Inventory | GET | 12 |
+| `ocpfWhsePutAwayRequests` | 91109 | Whse. Put-away Request (7324) | Warehouse & Inventory | GET | 8 |
+| `ocpfPhysInvtOrders` | 91110 | Phys. Invt. Order Header (5875) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 20 |
+| `ocpfPhysInvtOrderLines` | 91111 | Phys. Invt. Order Line (5876) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 41 |
+| `ocpfPhysInvtRecordings` | 91112 | Phys. Invt. Record Header (5877) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 14 |
+| `ocpfPhysInvtRecordingLines` | 91113 | Phys. Invt. Record Line (5878) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 33 |
+| `ocpfPhysInvtCommentLines` | 91114 | Phys. Invt. Comment Line (5883) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 8 |
+| `ocpfExpInvtOrderTrackingLines` | 91115 | Exp. Invt. Order Tracking (6026) | Warehouse & Inventory | GET | 8 |
+| `ocpfInvtOrderTrackingLines` | 91116 | Invt. Order Tracking (6025) | Warehouse & Inventory | GET | 11 |
+| `ocpfPostedPhysInvtOrders` | 91117 | Pstd. Phys. Invt. Order Hdr (5879) | Warehouse & Inventory | GET (read replica) | 21 |
+| `ocpfPostedPhysInvtOrderLines` | 91118 | Pstd. Phys. Invt. Order Line (5880) | Warehouse & Inventory | GET (read replica) | 39 |
+| `ocpfPostedPhysInvtRecordings` | 91119 | Pstd. Phys. Invt. Record Hdr (5881) | Warehouse & Inventory | GET (read replica) | 13 |
+| `ocpfPostedPhysInvtRecLines` | 91120 | Pstd. Phys. Invt. Record Line (5882) | Warehouse & Inventory | GET (read replica) | 26 |
+| `ocpfPostedExpInvtTrackLines` | 91121 | Pstd.Exp.Invt.Order.Tracking (6027) | Warehouse & Inventory | GET (read replica) | 8 |
+| `ocpfPostedPhysInvtTrackLines` | 91122 | Pstd. Phys. Invt. Tracking (5884) | Warehouse & Inventory | GET (read replica) | 16 |
+| `ocpfPhysInventoryLedgerEntries` | 91123 | Phys. Inventory Ledger Entry (281) | Warehouse & Inventory | GET (read replica) | 39 |
+| `ocpfReqWkshTemplates` | 91124 | Req. Wksh. Template (244) | Purchasing | GET / POST / PATCH / DELETE | 8 |
+| `ocpfReqWkshNames` | 91125 | Requisition Wksh. Name (245) | Purchasing | GET / POST / PATCH / DELETE | 6 |
+| `ocpfRequisitionLines` | 91126 | Requisition Line (246) | Purchasing | GET / POST / PATCH / DELETE | 119 |
+| `ocpfItemChargeAssignmentsPurch` | 91127 | Item Charge Assignment (Purch) (5805) | Purchasing | GET / PATCH / DELETE | 18 |
+| `ocpfItemChargeAssignmentsSales` | 91128 | Item Charge Assignment (Sales) (5809) | Sales | GET / PATCH / DELETE | 18 |
+| `ocpfPlanningComponents` | 91129 | Planning Component (99000829) | Manufacturing | GET / POST / PATCH / DELETE | 56 |
+| `ocpfPlanningRoutingLines` | 91130 | Planning Routing Line (99000830) | Manufacturing | GET / POST / PATCH / DELETE | 52 |
+| `ocpfStandardCostWkshNames` | 91131 | Standard Cost Worksheet Name (5840) | Manufacturing | GET / POST / PATCH / DELETE | 3 |
+| `ocpfStandardCostWorksheetLines` | 91132 | Standard Cost Worksheet (5841) | Manufacturing | GET / POST / PATCH / DELETE | 33 |
+| `ocpfStandardItemJournals` | 91133 | Standard Item Journal (752) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 4 |
+| `ocpfStandardItemJournalLines` | 91134 | Standard Item Journal Line (753) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 51 |
+| `ocpfResourceJournalTemplates` | 91135 | Res. Journal Template (206) | Master Data | GET / POST / PATCH / DELETE | 16 |
+| `ocpfResourceJournalBatches` | 91136 | Res. Journal Batch (236) | Master Data | GET / POST / PATCH / DELETE | 8 |
+| `ocpfResourceJournalLines` | 91137 | Res. Journal Line (207) | Master Data | GET / POST / PATCH / DELETE | 42 |
+| `ocpfProjectJournalTemplates` | 91138 | Job Journal Template (209) | Projects & Assets | GET / POST / PATCH / DELETE | 16 |
+| `ocpfProjectJournalBatches` | 91139 | Job Journal Batch (237) | Projects & Assets | GET / POST / PATCH / DELETE | 8 |
+| `ocpfProjectJournalLines` | 91140 | Job Journal Line (210) | Projects & Assets | GET / POST / PATCH / DELETE | 90 |
+| `ocpfFaJournalTemplates` | 91141 | FA Journal Template (5619) | Projects & Assets | GET / POST / PATCH / DELETE | 18 |
+| `ocpfFaJournalBatches` | 91142 | FA Journal Batch (5620) | Projects & Assets | GET / POST / PATCH / DELETE | 8 |
+| `ocpfFaJournalLines` | 91143 | FA Journal Line (5621) | Projects & Assets | GET / POST / PATCH / DELETE | 41 |
+| `ocpfFaReclassJournalTemplates` | 91144 | FA Reclass. Journal Template (5622) | Projects & Assets | GET / POST / PATCH / DELETE | 6 |
+| `ocpfFaReclassJournalBatches` | 91145 | FA Reclass. Journal Batch (5623) | Projects & Assets | GET / POST / PATCH / DELETE | 4 |
+| `ocpfFaReclassJournalLines` | 91146 | FA Reclass. Journal Line (5624) | Projects & Assets | GET / POST / PATCH / DELETE | 22 |
+| `ocpfInsurancePolicies` | 91147 | Insurance (5628) | Projects & Assets | GET / POST / PATCH / DELETE | 23 |
+| `ocpfInsuranceJournalTemplates` | 91148 | Insurance Journal Template (5633) | Projects & Assets | GET / POST / PATCH / DELETE | 15 |
+| `ocpfInsuranceJournalBatches` | 91149 | Insurance Journal Batch (5634) | Projects & Assets | GET / POST / PATCH / DELETE | 7 |
+| `ocpfInsuranceJournalLines` | 91150 | Insurance Journal Line (5635) | Projects & Assets | GET / POST / PATCH / DELETE | 21 |
+| `ocpfStandardGeneralJournals` | 91151 | Standard General Journal (750) | Projects & Assets | GET / POST / PATCH / DELETE | 4 |
+| `ocpfStandardGenJournalLines` | 91152 | Standard General Journal Line (751) | Projects & Assets | GET / POST / PATCH / DELETE | 76 |
+| `ocpfPostedGenJournalBatches` | 91153 | Posted Gen. Journal Batch (182) | Projects & Assets | GET (read replica) | 15 |
+| `ocpfPostedGenJournalLines` | 91154 | Posted Gen. Journal Line (181) | Projects & Assets | GET (read replica) | 191 |
+| `ocpfCostTypes` | 91155 | Cost Type (1103) | Core Financial | GET / POST / PATCH / DELETE | 35 |
+| `ocpfCostCenters` | 91156 | Cost Center (1112) | Core Financial | GET / POST / PATCH / DELETE | 18 |
+| `ocpfCostObjects` | 91157 | Cost Object (1113) | Core Financial | GET / POST / PATCH / DELETE | 15 |
+| `ocpfCostJournalTemplates` | 91158 | Cost Journal Template (1100) | Core Financial | GET / POST / PATCH / DELETE | 7 |
+| `ocpfCostJournalBatches` | 91159 | Cost Journal Batch (1102) | Core Financial | GET / POST / PATCH / DELETE | 9 |
+| `ocpfCostJournalLines` | 91160 | Cost Journal Line (1101) | Core Financial | GET / POST / PATCH / DELETE | 29 |
+
+Purpose: close the remaining gaps around inventory and journals in one release. Requested: warehouse worksheets (pick
+and movement), requisition and planning worksheets, item charge assignment, the standard cost worksheet, and physical
+inventory orders and recordings; then every journal type that had no endpoint (resource, project, fixed asset, FA
+reclassification, insurance and cost journals, standard journals, posted general journals). Added with them: put-away
+worksheets (same table as pick), bin creation worksheets, pick/put-away requests, the posted physical inventory documents and
+tracking, the Phys. Inventory Ledger Entry, planning components and routing lines, and the master tables the new journals
+point to (Insurance, Cost Type, Cost Center, Cost Object).
+
+Design notes / limitations:
+- **Each page allows what Business Central's own page allows.**
+  - `ocpfWhseWorksheetLines` (pick and put-away worksheet lines, every line except movement lines) and the two item charge
+    assignment pages have `InsertAllowed = false`: BC creates these lines with Get Warehouse Documents and the Get …
+    Lines functions.
+  - On those pages the item, variant, description, unit of measure (and from-unit of measure), quantity, zones and bins
+    of worksheet lines are locked, as are the applies-to fields, item, item charge, unit cost and amounts of assignments.
+    BC's pages lock or hide them, and *Create Pick* / posting trust them.
+  - `ocpfMovementWorksheetLines` is the movement worksheet: a view on Whse. Document Type = Whse. Mov.-Worksheet, insertable.
+  - The bin creation worksheet is split by Type into `ocpfBinCreationWorksheetLines` and `ocpfBinContentWkshLines`,
+    with the bin content page locking bin type, warehouse class and ranking as BC's page does.
+- **Locked because posting trusts fields BC's pages don't show:**
+  - the posting groups on `ocpfPhysInvtOrderLines`;
+  - `postingNo` on `ocpfPhysInvtOrders`;
+  - `jobPostingOnly`, `ledgerEntryType` and `ledgerEntryNo` on `ocpfProjectJournalLines`;
+  - `faPostingGroup` on `ocpfFaJournalLines`.
+- **Unlocked because BC fills them only in page code**, which an API POST does not run (as on BC's Bins page in 3.1.7):
+  - the key fields `locationCode` / `lineNo` on movement worksheet lines;
+  - `journalTemplateName` / `lineNo` on standard journal lines;
+  - `journalTemplateName` on standard item journals;
+  - `worksheetTemplateName` on planning routing lines.
+- **Field order, found in review** (API pages validate in control order). The fixes follow BC's own pages:
+  - movement worksheet lines;
+  - project journal lines;
+  - requisition lines;
+  - standard general and item journal lines;
+  - physical inventory order and recording lines (`itemReferenceNo` right after `itemNo`);
+  - planning routing lines;
+  - physical inventory orders (shortcut dimensions after location).
+- **Read-only** (13), served from the read replica (`DataAccessIntent = ReadOnly`) where the rows never change after
+  posting (9):
+  - the pick and put-away requests;
+  - the expected and counted order tracking;
+  - the posted physical inventory documents and tracking;
+  - the Phys. Inventory Ledger Entry;
+  - posted general journal batches and lines.
+- **Stays in BC:** Calculate Lines, Make New Recording, Finish, Post, Calculate Plan, Carry Out Action Message, Get
+  Warehouse Documents, Create Pick/Movement, Suggest/Implement Standard Cost, Suggest Item Charge Assignment. The API has no actions.
+- **Documented, not changed:**
+  - BC's journal and worksheet pages fill line numbers, posting dates, document numbers and source codes on new lines;
+    API clients send them.
+  - `sourceCode` is not editable in BC on resource, project and standard journal lines, so lines created through the
+    API post without one.
+  - Resource and project journal lines can reference a time sheet line, as in BC.
+- Tests: ATS codeunits 50124–50127 (worksheet views and locks, recording lines and item charge assignment locks, journal
+  templates/batches and cost types created via the API, the 13 read-only pages); manual tests GT-28 to GT-30 and RT-15
+  in UserTestScript.md.
+
+---
+
 ## v3.1.9 — Warehouse setup, item variants and tracking, lookup tables (2026-12-03)
 
 42 new pages, `APIVersion = 'v3.1'` only, object IDs **91075–91099, 90825–90829, 90861–90869 and 90927–90929**

@@ -19,6 +19,10 @@ Each API page maps directly to a standard BC source table and exposes every stan
 > ## 🌐 [Website & Documentation](https://bcapi.ai/)
 > Install button, searchable endpoint reference, schema, changelog and FAQ. Source of the site: [docs/](docs/).
 
+## App package
+
+The current build, `OnlyCopilotFans_OCPF APIs v3_3.1.10.0.app`, is in the repository root. Every earlier build (3.0.0.0 to 3.1.9.0) is kept in the [OlderAppVersions](OlderAppVersions/) folder.
+
 ## For full documentation, view Documentation.md in the [Documentation](https://github.com/ajansari/ocpfBCAPIsV3/blob/main/Documentation/Documentation.md) folder.
 
 ## Permissions

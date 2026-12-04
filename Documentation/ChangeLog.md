@@ -1,5 +1,83 @@
 # Build Change Log
 
+## v3.1.9 — Warehouse setup, item variants and tracking, lookup tables (2026-12-03)
+
+42 new pages, `APIVersion = 'v3.1'` only, object IDs **91075–91099, 90825–90829, 90861–90869 and 90927–90929**
+(`app.json` 3.1.8.0 → 3.1.9.0; entity count 258 → 300, editable 173 → 211, read-only 85 → 89). No existing endpoint
+or field changed. All 42 are declarative pages over Base Application and Business Foundation tables, keyed on
+`SystemId`; no custom AL. `OCPF - API ACCESS` now grants Execute on all 300 pages.
+
+| Page | ID | Source table | Category | Access | Fields |
+|---|---|---|---|---|---|
+| `ocpfWarehouseEmployees` | 91075 | Warehouse Employee (7301) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 5 |
+| `ocpfBinTypes` | 91076 | Bin Type (7303) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 7 |
+| `ocpfWarehouseClasses` | 91077 | Warehouse Class (7304) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 3 |
+| `ocpfSpecialEquipment` | 91078 | Special Equipment (7305) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 3 |
+| `ocpfBinTemplates` | 91079 | Bin Template (7335) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 14 |
+| `ocpfPutAwayTemplates` | 91080 | Put-away Template Header (7307) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 3 |
+| `ocpfPutAwayTemplateLines` | 91081 | Put-away Template Line (7308) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 10 |
+| `ocpfTransferRoutes` | 91082 | Transfer Route (5742) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 6 |
+| `ocpfWarehouseRegisters` | 91083 | Warehouse Register (7313) | Warehouse & Inventory | GET (read replica) | 9 |
+| `ocpfLotNumbers` | 91084 | Lot No. Information (6505) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 14 |
+| `ocpfSerialNumbers` | 91085 | Serial No. Information (6504) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 12 |
+| `ocpfPackageNumbers` | 91086 | Package No. Information (6515) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 14 |
+| `ocpfWhseReasonCodes` | 91087 | Warehouse Reason Code (7389) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 3 |
+| `ocpfPhysInvtCountingPeriods` | 91088 | Phys. Invt. Counting Period (7381) | Warehouse & Inventory | GET / POST / PATCH / DELETE | 4 |
+| `ocpfItemVariants` | 91089 | Item Variant (5401) | Master Data | GET / POST / PATCH / DELETE | 11 |
+| `ocpfItemReferences` | 91090 | Item Reference (5777) | Master Data | GET / POST / PATCH / DELETE | 11 |
+| `ocpfItemSubstitutions` | 91091 | Item Substitution (5715) | Master Data | GET / POST / PATCH / DELETE | 16 |
+| `ocpfManufacturers` | 91092 | Manufacturer (5720) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfItemDiscountGroups` | 91093 | Item Discount Group (341) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfCustomerPriceGroups` | 91094 | Customer Price Group (6) | Master Data | GET / POST / PATCH / DELETE | 9 |
+| `ocpfCustomerDiscountGroups` | 91095 | Customer Discount Group (340) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfPurchasingCodes` | 91096 | Purchasing (5721) | Master Data | GET / POST / PATCH / DELETE | 5 |
+| `ocpfResponsibilityCenters` | 91097 | Responsibility Center (5714) | Master Data | GET / POST / PATCH / DELETE | 20 |
+| `ocpfShippingAgents` | 91098 | Shipping Agent (291) | Master Data | GET / POST / PATCH / DELETE | 5 |
+| `ocpfShippingAgentServices` | 91099 | Shipping Agent Services (5790) | Master Data | GET / POST / PATCH / DELETE | 6 |
+| `ocpfTariffNumbers` | 90825 | Tariff Number (260) | Master Data | GET / POST / PATCH / DELETE | 4 |
+| `ocpfTransactionTypes` | 90826 | Transaction Type (258) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfTransportMethods` | 90827 | Transport Method (259) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfEntryExitPoints` | 90828 | Entry/Exit Point (282) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfAreas` | 90829 | Area (284) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfTransactionSpecifications` | 90861 | Transaction Specification (285) | Master Data | GET / POST / PATCH / DELETE | 3 |
+| `ocpfWorkTypes` | 90862 | Work Type (200) | Master Data | GET / POST / PATCH / DELETE | 4 |
+| `ocpfCausesOfAbsence` | 90863 | Cause of Absence (5206) | Master Data | GET / POST / PATCH / DELETE | 9 |
+| `ocpfItemRegisters` | 90864 | Item Register (46) | Master Data | GET (read replica) | 16 |
+| `ocpfResourceRegisters` | 90865 | Resource Register (240) | Master Data | GET (read replica) | 9 |
+| `ocpfProjectRegisters` | 90866 | Job Register (241) | Projects & Assets | GET (read replica) | 9 |
+| `ocpfNoSeries` | 90867 | No. Series (308) | System & Setup | GET / POST / PATCH / DELETE | 6 |
+| `ocpfNoSeriesLines` | 90868 | No. Series Line (309) | System & Setup | GET / POST / PATCH / DELETE | 14 |
+| `ocpfSourceCodes` | 90869 | Source Code (230) | System & Setup | GET / POST / PATCH / DELETE | 3 |
+| `ocpfReasonCodes` | 90927 | Reason Code (231) | System & Setup | GET / POST / PATCH / DELETE | 3 |
+| `ocpfReturnReasons` | 90928 | Return Reason (6635) | System & Setup | GET / POST / PATCH / DELETE | 5 |
+| `ocpfOverReceiptCodes` | 90929 | Over-Receipt Code (8510) | Purchasing | GET / POST / PATCH / DELETE | 6 |
+
+Purpose: one release for the lookup tables that existing entities point to but that had no endpoint. The candidates
+were found by listing every table relation on the fields of the 258 existing pages and keeping the tables with no page:
+No. Series (referenced by 90 exposed tables), Item Variant (62), Reason Code (41), Source Code and Responsibility
+Center (35), the Intrastat code tables (34 each), Shipping Agent (28), and so on. Bin Type and Warehouse Employee
+were requested; the other warehouse setup lists, registers and lot/serial/package information complete the warehouse surface.
+
+Design notes / limitations:
+- **Each page allows what Business Central's own page allows.** Every new page except the four registers is a fully
+  editable list, as BC's list pages are. `ocpfWarehouseEmployees` is editable (as on BC's Warehouse Employees page):
+  it only controls which locations a user works at, unlike User Setup, which stays read-only.
+- **Registers** (`ocpfWarehouseRegisters`, `ocpfItemRegisters`, `ocpfResourceRegisters`, `ocpfProjectRegisters`) are
+  read-only with `DataAccessIntent = ReadOnly`; BC writes them only when it posts.
+- **Field order, found in review:** `ocpfNoSeriesLines` puts `implementation` before `lastNoUsed` (switching a line to
+  Sequence re-seeds it and clears Last No. Used, so the other order lost a migrated last number and restarted the
+  series). `ocpfItemSubstitutions` puts `substituteType` right after `no` (validating it clears Variant Code,
+  Substitute No. and Description).
+- Documented, not changed: Sequence number series lines read `lastNoUsed` blank (BC keeps it in a database sequence);
+  deleting an interchangeable item substitution needs `interchangeable` set to false first (BC asks for confirmation);
+  a responsibility center's global dimension codes must be PATCHed after the POST; `expiredInventory` on lot/serial/
+  package information depends on `dateFilter`; re-sending `default: true` on the current default over-receipt code can fail.
+- **The app's object ID range (90800–91099) is now full.** Adding entities in a later release first needs a wider range.
+- Tests: ATS codeunits 50120–50123 (warehouse setup lists, item variants and tracking, number series and codes, register
+  pages read-only); manual tests GT-25 to GT-27 and RT-14 in UserTestScript.md.
+
+---
+
 ## v3.1.8 — Permission sets renamed: `OCPF - API ACCESS` (2026-12-03)
 
 Non-breaking. No API page changed (258 pages, same IDs and fields); `app.json` 3.1.7.0 → 3.1.8.0.

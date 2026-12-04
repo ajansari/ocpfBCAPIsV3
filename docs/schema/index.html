@@ -77,6 +77,7 @@
 <blockquote>
 <p><strong>Revision note (v3.1.6, December 2026):</strong> added the <strong>Warehouse &amp; Inventory</strong> category (37 tables behind 39 API pages, family 10 below): transfer orders and their posted shipments, receipts and direct transfers; item and warehouse journals; warehouse receipts, shipments, activities (put-aways, picks, movements) and internal put-aways/picks with their posted and registered documents; and warehouse requests. The two reclassification journal pages are filtered views of the item and warehouse journal line tables, so they add no table.</p>
 <p><strong>Revision note (v3.1.7, December 2026):</strong> added Zone, Bin, Bin Content, the inventory document tables (Invt. Document Header/Line and the posted Invt. Receipt / Invt. Shipment Header/Line) to the Warehouse &amp; Inventory family, and User Setup to System and Setup (family 6). The receipt and shipment API pages are views of the same Invt. Document tables filtered on Document Type.</p>
+<p><strong>Revision note (v3.1.9, December 2026):</strong> added 42 tables, mostly the lookup tables that existing entities point to: warehouse setup lists (Warehouse Employee, Bin Type, Warehouse Class, Special Equipment, Bin Template, Put-away Templates, Warehouse Reason Code, Phys. Invt. Counting Period), Transfer Route, Warehouse Register and lot/serial/package information (family 10); Item Variant, Item Reference, Item Substitution, item and customer pricing and discount groups, Purchasing, Responsibility Center, shipping agents and services, Manufacturer, Tariff Number, the five Intrastat code tables, Work Type, Cause of Absence and the Item and Resource Registers (family 2); Job Register (family 5); Over-Receipt Code (family 4); No. Series and its lines, Source Code, Reason Code and Return Reason (family 6).</p>
 </blockquote>
 <h2 id="relationship-notation">Relationship Notation</h2>
 <ul>
@@ -164,6 +165,27 @@
         RESS["Resources Setup"]
         HRS["Human Resources Setup"]
         MKS["Marketing Setup"]
+        IVAR["Item Variant"]
+        IREF["Item Reference"]
+        ISUB["Item Substitution"]
+        MFR["Manufacturer"]
+        IDG["Item Discount Group"]
+        CPRG["Customer Price Group"]
+        CDG["Customer Discount Group"]
+        PURC["Purchasing"]
+        RCTR["Responsibility Center"]
+        SHA["Shipping Agent"]
+        SHAS["Shipping Agent Services"]
+        TARN["Tariff Number"]
+        TTYP["Transaction Type"]
+        TMET["Transport Method"]
+        EEP["Entry/Exit Point"]
+        ARA["Area"]
+        TSPC["Transaction Specification"]
+        WTYP["Work Type"]
+        COA["Cause of Absence"]
+        IREG["Item Register"]
+        RREG["Resource Register"]
     end
 
     subgraph Sales["Sales"]
@@ -198,6 +220,7 @@
         PBO["Purchase Blanket Order"]
         PBOL["Purchase Blanket Order Line"]
         PPS["Purchases &amp; Payables Setup"]
+        ORC["Over-Receipt Code"]
     end
 
     subgraph ProjectsAssets["Projects &amp; Assets"]
@@ -226,6 +249,7 @@
         TSLA["Time Sheet Line Archive"]
         TSDA["Time Sheet Detail Archive"]
         TSCA["Time Sheet Cmt. Line Archive"]
+        JREG["Job Register"]
     end
 
     subgraph Manufacturing["Manufacturing &amp; Assembly (new in v3.1)"]
@@ -312,6 +336,20 @@
         IRL["Invt. Receipt Line"]
         ISH["Invt. Shipment Header"]
         ISL["Invt. Shipment Line"]
+        WEMP["Warehouse Employee"]
+        BTYPE["Bin Type"]
+        WCLS["Warehouse Class"]
+        SPEQ["Special Equipment"]
+        BTMPL["Bin Template"]
+        PATH["Put-away Template Header"]
+        PATL["Put-away Template Line"]
+        TRR["Transfer Route"]
+        WREG["Warehouse Register"]
+        LOTI["Lot No. Information"]
+        SERI["Serial No. Information"]
+        PKGI["Package No. Information"]
+        WRSN["Warehouse Reason Code"]
+        PICP["Phys. Invt. Counting Period"]
     end
     subgraph Service["Service Management (new in v3.1)"]
         SMS["Service Mgt. Setup"]
@@ -359,6 +397,11 @@
         WHS["Warehouse Setup"]
         USET["User Setup"]
         RFCE["Reminder/Fin. Charge Entry"]
+        NOS["No. Series"]
+        NOSL["No. Series Line"]
+        SRCC["Source Code"]
+        RSNC["Reason Code"]
+        RETR["Return Reason"]
     end
 
     GLA --&gt; GLE
@@ -541,6 +584,47 @@
     IRH --&gt; IRL
     ISH --&gt; ISL
     ITEM --&gt; IDL
+    LOC --&gt; WEMP
+    BTYPE --&gt; BIN
+    WCLS --&gt; BIN
+    SPEQ --&gt; BIN
+    PATH --&gt; PATL
+    PATH --&gt; ITEM
+    LOC --&gt; TRR
+    TRR --&gt; TRO
+    WREG --&gt; WE
+    ITEM --&gt; LOTI
+    ITEM --&gt; SERI
+    ITEM --&gt; PKGI
+    WRSN --&gt; WACL
+    PICP --&gt; ITEM
+    ITEM --&gt; IVAR
+    ITEM --&gt; IREF
+    ITEM --&gt; ISUB
+    MFR --&gt; ITEM
+    IDG --&gt; ITEM
+    TARN --&gt; ITEM
+    CPRG --&gt; CUST
+    CDG --&gt; CUST
+    PURC --&gt; SL
+    RCTR --&gt; SH
+    SHA --&gt; SHAS
+    SHAS --&gt; SH
+    TTYP --&gt; ILE
+    TMET --&gt; ILE
+    EEP --&gt; ILE
+    ARA --&gt; ILE
+    TSPC --&gt; ILE
+    WTYP --&gt; JPL
+    COA --&gt; EMP
+    IREG --&gt; ILE
+    RREG --&gt; RLE
+    JREG --&gt; JLE
+    ORC --&gt; PL
+    NOS --&gt; NOSL
+    SRCC --&gt; GLE
+    RSNC --&gt; GLE
+    RETR --&gt; SL
 </pre>
 <hr>
 <h2 id="relationship-families-with-driving-fields">Relationship Families with Driving Fields</h2>
@@ -751,6 +835,90 @@
 <td>N:1</td>
 <td>Vendor No. + Preferred Bank Account Code on the vendor card</td>
 </tr>
+<tr>
+<td>Item</td>
+<td>Item Variant</td>
+<td>1:N</td>
+<td>Item No.; Code identifies the variant. Variant Code on item ledger entries, SKUs, bin contents, journal and document lines points here <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Item</td>
+<td>Item Reference</td>
+<td>1:N</td>
+<td>Item No. (+ Variant Code, Unit of Measure); Reference Type + Reference Type No. name the customer or vendor <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Item</td>
+<td>Item Substitution</td>
+<td>1:N</td>
+<td>Type + No. (+ Variant Code) → Substitute Type + Substitute No. <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Manufacturer / Item Discount Group / Tariff Number</td>
+<td>Item</td>
+<td>1:N</td>
+<td>Manufacturer Code / Item Disc. Group / Tariff No. <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Customer Price Group / Customer Discount Group</td>
+<td>Customer, sales documents, price list lines</td>
+<td>1:N</td>
+<td>Customer Price Group / Customer Disc. Group <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Purchasing</td>
+<td>Sales Line / Item</td>
+<td>1:N</td>
+<td>Purchasing Code (drop shipment, special order) <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Responsibility Center</td>
+<td>Customer / Vendor / sales, purchase and service documents</td>
+<td>1:N</td>
+<td>Responsibility Center <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Shipping Agent</td>
+<td>Shipping Agent Services</td>
+<td>1:N</td>
+<td>Shipping Agent Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Shipping Agent (+ Services)</td>
+<td>Customer / sales and transfer documents / warehouse shipments</td>
+<td>1:N</td>
+<td>Shipping Agent Code (+ Shipping Agent Service Code) <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Transaction Type / Transport Method / Entry/Exit Point / Area / Transaction Specification</td>
+<td>Item ledger entries, item journal lines, sales and purchase documents</td>
+<td>1:N</td>
+<td>the Intrastat fields of the same names <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Work Type</td>
+<td>Job Planning Line / Res. Ledger Entry / Price List Line</td>
+<td>1:N</td>
+<td>Work Type Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Cause of Absence</td>
+<td>Employee / Time Sheet Line</td>
+<td>1:N</td>
+<td>Cause of Absence Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Item Register</td>
+<td>Item Ledger Entry / Value Entry / Capacity Ledger Entry</td>
+<td>1:N</td>
+<td>From/To Entry No. ranges (and the entries&#39; register number) <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Resource Register</td>
+<td>Res. Ledger Entry</td>
+<td>1:N</td>
+<td>From Entry No. – To Entry No. <em>(v3.1.9)</em></td>
+</tr>
 </tbody></table></div>
 <h3 id="s-3-sales-documents">3. Sales Documents</h3>
 <div class="table-wrap"><table>
@@ -917,6 +1085,12 @@
 <td>N:1</td>
 <td>Code = Vendor&#39;s Invoice Disc. Code (vendor discount group)</td>
 </tr>
+<tr>
+<td>Over-Receipt Code</td>
+<td>Purchase Line / Warehouse Receipt Line / Vendor / Item</td>
+<td>1:N</td>
+<td>Over-Receipt Code <em>(v3.1.9)</em></td>
+</tr>
 </tbody></table></div>
 <h3 id="s-5-projects-and-assets">5. Projects and Assets</h3>
 <div class="table-wrap"><table>
@@ -1066,6 +1240,12 @@
 <td>1:N</td>
 <td>No. + Time Sheet Line No. <em>(v3.1.5)</em></td>
 </tr>
+<tr>
+<td>Job Register</td>
+<td>Job Ledger Entry</td>
+<td>1:N</td>
+<td>From Entry No. – To Entry No. <em>(v3.1.9)</em></td>
+</tr>
 </tbody></table></div>
 <p>Setup tables in this family (<em>v3.1.5</em>): <strong>Jobs Setup</strong> (project number series and defaults) and <strong>FA Setup</strong> (default depreciation book, FA posting dates). Resources Setup (Master Data) holds the time sheet number series and first weekday.</p>
 <h3 id="s-6-system-and-setup">6. System and Setup</h3>
@@ -1119,6 +1299,30 @@
 <td>Reminder/Fin. Charge Entry</td>
 <td>1:N</td>
 <td>Type + No. <em>(v3.1.5)</em></td>
+</tr>
+<tr>
+<td>No. Series</td>
+<td>No. Series Line</td>
+<td>1:N</td>
+<td>Series Code (one line per starting date) <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>No. Series</td>
+<td>every setup table, journal batch and template</td>
+<td>1:N</td>
+<td>the &quot;… Nos.&quot; fields and No. Series fields <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Source Code / Reason Code</td>
+<td>every ledger entry and register</td>
+<td>1:N</td>
+<td>Source Code / Reason Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Return Reason</td>
+<td>Sales / Purchase Line, Item Ledger Entry</td>
+<td>1:N</td>
+<td>Return Reason Code <em>(v3.1.9)</em></td>
 </tr>
 </tbody></table></div>
 <p>Module setup tables (<em>v3.1.5</em>): Sales &amp; Receivables Setup, Purchases &amp; Payables Setup, Inventory Setup, Resources Setup, Human Resources Setup, Marketing Setup and Warehouse Setup are one record per company. They hold number series, posting rules and defaults for their module and are not joined by key.</p>
@@ -1702,6 +1906,60 @@
 <td>1:N</td>
 <td>Receipt No. / Shipment No. on the posted header <em>(v3.1.7)</em></td>
 </tr>
+<tr>
+<td>Location</td>
+<td>Warehouse Employee</td>
+<td>1:N</td>
+<td>Location Code (+ User ID) <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Bin Type / Warehouse Class / Special Equipment</td>
+<td>Bin / Zone / Bin Content / Bin Template</td>
+<td>1:N</td>
+<td>Bin Type Code / Warehouse Class Code / Special Equipment Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Put-away Template Header</td>
+<td>Put-away Template Line</td>
+<td>1:N</td>
+<td>Put-away Template Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Put-away Template Header</td>
+<td>Item / Stockkeeping Unit / Location</td>
+<td>1:N</td>
+<td>Put-away Template Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Location (from) + Location (to)</td>
+<td>Transfer Route</td>
+<td>1:1</td>
+<td>Transfer-from Code + Transfer-to Code; supplies In-Transit Code and shipping agent to new transfer orders <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Warehouse Register</td>
+<td>Warehouse Entry</td>
+<td>1:N</td>
+<td>From Entry No. – To Entry No. <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Item (+ Variant)</td>
+<td>Lot / Serial / Package No. Information</td>
+<td>1:N</td>
+<td>Item No. + Variant Code + Lot No. / Serial No. / Package No. <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Warehouse Reason Code</td>
+<td>Warehouse Activity Line</td>
+<td>1:N</td>
+<td>Reason Code <em>(v3.1.9)</em></td>
+</tr>
+<tr>
+<td>Phys. Invt. Counting Period</td>
+<td>Item / Stockkeeping Unit</td>
+<td>1:N</td>
+<td>Phys Invt Counting Period Code <em>(v3.1.9)</em></td>
+</tr>
 </tbody></table></div>
 <hr>
 <h2 id="practical-integration-view">Practical Integration View</h2>
@@ -1723,6 +1981,9 @@
 <li>Sales / Purchase / Transfer order → Warehouse Request → Warehouse Shipment / Receipt → Warehouse Activity (pick / put-away) → posted and registered documents <em>(v3.1.6)</em></li>
 <li>Location → Transfer Order → Transfer Shipment → Transfer Receipt <em>(v3.1.6)</em></li>
 <li>Location → Zone → Bin → Bin Content → Item <em>(v3.1.7)</em></li>
+<li>Item → Item Variant / Item Reference → document line (Variant Code, Item Reference No.); Item → Lot / Serial / Package No. Information → Item Ledger Entry (tracking numbers) <em>(v3.1.9)</em></li>
+<li>Item / Value / Warehouse / Resource / Job ledger entries → their registers (one per posting run) → Source Code <em>(v3.1.9)</em></li>
+<li>No. Series → No. Series Line → the number on every document and card <em>(v3.1.9)</em></li>
 </ol>
 <h2 id="summary">Summary</h2>
 <p>The OCPF API catalog exposes a standard Business Central transactional model in which:</p>

@@ -2,15 +2,15 @@
 
 **Publisher:** OnlyCopilotFans  
 **API Version:** v3.1 (all endpoints also served at v3.0; see ChangeLog)  
-**App Version:** 3.1.8.0  
+**App Version:** 3.1.9.0  
 **BC Version:** 2025 Wave 2 (v27.5+)  
 **Object Range:** 90800–91099  
-**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7, v3.1.8)  
+**Date:** June 9, 2026 (v3.0) — updated July 7, 2026 (v3.1) — updated September 9, 2026 (v3.1.2, v3.1.3) — updated October 12, 2026 (v3.1.4) — updated December 3, 2026 (v3.1.5, v3.1.6, v3.1.7, v3.1.8, v3.1.9)  
 **Created by:** AJ Ansari ( [Email](mailto:aj@onlycopilotfans.com) | [LinkedIn](https://linkedin.com/in/ajansari) )
 
 ## Overview
 
-**OCPF APIs** is a Business Central extension that exposes 258 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
+**OCPF APIs** is a Business Central extension that exposes 300 standard BC tables as OData v4 API endpoints. It is designed to be a comprehensive, ready-to-use API layer for integrations, reporting tools, and external applications that need reliable, structured access to Business Central data without requiring custom development per table.
 
 Each API page maps directly to a standard BC source table and exposes every standard field from that table, with the deliberate exception of fields that are specific to country/region localizations. This keeps the API surface globally portable — the same endpoints and field set work consistently across any BC environment regardless of the localization installed.
 
@@ -97,24 +97,38 @@ Permission sets renamed, non-breaking. No endpoint or field changed.
 - **`OCPF - READ` and `OCPF - READ/WRITE` are deprecated.** They now only include `OCPF - API ACCESS`, so existing assignments keep working after the upgrade; their captions read *Deprecated: use API ACCESS*. Renaming them outright would have changed their Role IDs and dropped every existing assignment.
 - See [Permission sets — what they do and what they don't](#permission-sets--what-they-do-and-what-they-dont). App version `app.json` 3.1.7.0 → 3.1.8.0.
 
+#### v3.1.9 (December 2026)
+
+Additive, non-breaking. **42 entities, v3.1-only**, using the last free object IDs in the app's range (91075–91099, 90825–90829, 90861–90869, 90927–90929). Every existing endpoint is unchanged. Most of them are lookup tables that existing entities already pointed to (a `variantCode`, `reasonCode` or `shippingAgentCode` with nothing to look up).
+
+- **Warehouse & Inventory** (+14): `ocpfWarehouseEmployees` (editable, as on BC's Warehouse Employees page), `ocpfBinTypes`, `ocpfWarehouseClasses`, `ocpfSpecialEquipment`, `ocpfBinTemplates`, `ocpfPutAwayTemplates` with `ocpfPutAwayTemplateLines`, `ocpfTransferRoutes`, `ocpfWhseReasonCodes`, `ocpfPhysInvtCountingPeriods`, lot, serial and package information (`ocpfLotNumbers`, `ocpfSerialNumbers`, `ocpfPackageNumbers`), and `ocpfWarehouseRegisters` (read-only).
+- **Master Data** (+21): `ocpfItemVariants`, `ocpfItemReferences`, `ocpfItemSubstitutions`, `ocpfManufacturers`, `ocpfItemDiscountGroups`, `ocpfCustomerPriceGroups`, `ocpfCustomerDiscountGroups`, `ocpfPurchasingCodes`, `ocpfResponsibilityCenters`, `ocpfShippingAgents` with `ocpfShippingAgentServices`, `ocpfTariffNumbers`, the Intrastat codes (`ocpfTransactionTypes`, `ocpfTransportMethods`, `ocpfEntryExitPoints`, `ocpfAreas`, `ocpfTransactionSpecifications`), `ocpfWorkTypes`, `ocpfCausesOfAbsence`, and `ocpfItemRegisters` / `ocpfResourceRegisters` (read-only).
+- **Projects & Assets** (+1): `ocpfProjectRegisters` (read-only).
+- **System & Setup** (+5): `ocpfNoSeries` with `ocpfNoSeriesLines`, `ocpfSourceCodes`, `ocpfReasonCodes`, `ocpfReturnReasons`.
+- **Purchasing** (+1): `ocpfOverReceiptCodes`.
+- Each page allows what BC's own page for the table allows; the four registers are read-only with `DataAccessIntent = ReadOnly`. Catalog totals: **300 entities, 211 editable / 89 read-only**. `OCPF - API ACCESS` covers all 300 pages. App version `app.json` 3.1.8.0 → 3.1.9.0.
+- **The object ID range is now full.** The next release that adds entities first needs a wider range in `app.json`.
+
+
+
 The complete field-by-field delta is recorded in [ChangeLog.md](ChangeLog.md).
 
 ### Key characteristics
 
-- **Broad coverage** — 258 API pages over standard BC tables across core financials, master data, sales, purchasing, projects, time sheets, fixed assets, module setup, warehouse and inventory transactions, bins, user setup, manufacturing, assembly, service management, system setup, and access control
+- **Broad coverage** — 300 API pages over standard BC tables across core financials, master data, sales, purchasing, projects, time sheets, fixed assets, module setup, warehouse and inventory transactions, bins and warehouse setup, item variants and lot/serial/package information, number series, audit, pricing and Intrastat codes, user setup, manufacturing, assembly, service management, system setup, and access control
 - **Full field exposure** — every non-localization field on each source table is available, including flow fields and filter fields
 - **Consistent shape** — all pages follow the same API group/entity naming convention and use `SystemId` as the OData key (the access-control pages are the exception — they key on natural composite keys)
-- **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (173 editable, 85 read-only). 77 of the 85 read-only pages (immutable ledger/register/posted-document/archive entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
+- **Selective editability** — pages are marked editable (POST/PATCH/DELETE) or read-only (GET only) based on whether the underlying table is safe to write through an API (211 editable, 89 read-only). 81 of the 89 read-only pages (immutable ledger/register/posted-document/archive entities) also set `DataAccessIntent = ReadOnly`, so their queries are served from the read-only replica (expect a few seconds of replication lag on freshly written data)
 - **Permission sets grant access to the endpoints, not write rights** — `OCPF - API ACCESS` only grants permission to run the API pages (the older `OCPF - READ` and `OCPF - READ/WRITE` are deprecated aliases of it); whether a caller can write depends on the endpoint and on the caller's permissions on the underlying tables (see [Permission sets — what they do and what they don't](#permission-sets--what-they-do-and-what-they-dont))
 - **Localization-neutral** — fields tied to specific country/region localizations are intentionally excluded so the package installs and behaves identically in any market
 
 #### Permission sets — what they do and what they don't
 
-Assign **`OCPF - API ACCESS`** (new in app 3.1.8). It contains **only Execute (`X`) permission on the 258 OCPF API page objects** — the only permission a page object has — so it lets a caller run every endpoint. It contains **no table permissions** and does **not** decide whether a caller can read or write a table.
+Assign **`OCPF - API ACCESS`** (new in app 3.1.8). It contains **only Execute (`X`) permission on the 300 OCPF API page objects** — the only permission a page object has — so it lets a caller run every endpoint. It contains **no table permissions** and does **not** decide whether a caller can read or write a table.
 
 | Permission set | Status | Contains |
 |---|---|---|
-| `OCPF - API ACCESS` | Current | `X` on all 258 API pages |
+| `OCPF - API ACCESS` | Current | `X` on all 300 API pages |
 | `OCPF - READ` | Deprecated (3.1.8) | Only includes `OCPF - API ACCESS` |
 | `OCPF - READ/WRITE` | Deprecated (3.1.8) | Only includes `OCPF - API ACCESS` |
 
@@ -171,16 +185,16 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | Category | API Group | Entities | ✏️ | 👁 |
 |---|---|---:|---:|---:|
 | [Core Financial](#core-financial) | `ocpf_coreFinancial` | 26 | 18 | 8 |
-| [Master Data](#master-data) | `ocpf_masterData` | 35 | 30 | 5 |
+| [Master Data](#master-data) | `ocpf_masterData` | 56 | 49 | 7 |
 | [Sales](#sales) | `ocpf_sales` | 21 | 13 | 8 |
-| [Purchasing](#purchasing) | `ocpf_purchasing` | 21 | 13 | 8 |
-| [Projects & Assets](#projects--assets) | `ocpf_projectsAndAssets` | 25 | 15 | 10 |
-| [System & Setup](#system--setup) | `ocpf_systemAndSetup` | 12 | 7 | 5 |
+| [Purchasing](#purchasing) | `ocpf_purchasing` | 22 | 14 | 8 |
+| [Projects & Assets](#projects--assets) | `ocpf_projectsAndAssets` | 26 | 15 | 11 |
+| [System & Setup](#system--setup) | `ocpf_systemAndSetup` | 17 | 12 | 5 |
 | [Manufacturing](#manufacturing) 🆕 | `ocpf_manufacturing` | 34 | 29 | 5 |
 | [Service Management](#service-management) 🆕 | `ocpf_serviceManagement` | 30 | 20 | 10 |
-| [Warehouse & Inventory](#warehouse--inventory) 🆕 | `ocpf_warehouseAndInventory` | 50 | 27 | 23 |
+| [Warehouse & Inventory](#warehouse--inventory) 🆕 | `ocpf_warehouseAndInventory` | 64 | 40 | 24 |
 | [Access Control](#access-control) 🆕 | `ocpf_accessControl` | 4 | 1 | 3 |
-| **Total** | | **258** | **173** | **85** |
+| **Total** | | **300** | **211** | **89** |
 
 <details>
 <summary><b>Core Financial</b> — 26 entities · <code>ocpf_coreFinancial</code></summary>
@@ -217,7 +231,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 </details>
 
 <details>
-<summary><b>Master Data</b> — 35 entities · <code>ocpf_masterData</code></summary>
+<summary><b>Master Data</b> — 56 entities · <code>ocpf_masterData</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -256,6 +270,27 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfResourcesSetup](#ocpfresourcessetup) 🆕 | Resources Setup | 91006 | ✏️ |
 | [ocpfHumanResourcesSetup](#ocpfhumanresourcessetup) 🆕 | Human Resources Setup | 91007 | ✏️ |
 | [ocpfMarketingSetup](#ocpfmarketingsetup) 🆕 | Marketing Setup | 91008 | ✏️ |
+| [ocpfItemVariants](#ocpfitemvariants) 🆕 | Item Variant | 91089 | ✏️ |
+| [ocpfItemReferences](#ocpfitemreferences) 🆕 | Item Reference | 91090 | ✏️ |
+| [ocpfItemSubstitutions](#ocpfitemsubstitutions) 🆕 | Item Substitution | 91091 | ✏️ |
+| [ocpfManufacturers](#ocpfmanufacturers) 🆕 | Manufacturer | 91092 | ✏️ |
+| [ocpfItemDiscountGroups](#ocpfitemdiscountgroups) 🆕 | Item Discount Group | 91093 | ✏️ |
+| [ocpfCustomerPriceGroups](#ocpfcustomerpricegroups) 🆕 | Customer Price Group | 91094 | ✏️ |
+| [ocpfCustomerDiscountGroups](#ocpfcustomerdiscountgroups) 🆕 | Customer Discount Group | 91095 | ✏️ |
+| [ocpfPurchasingCodes](#ocpfpurchasingcodes) 🆕 | Purchasing | 91096 | ✏️ |
+| [ocpfResponsibilityCenters](#ocpfresponsibilitycenters) 🆕 | Responsibility Center | 91097 | ✏️ |
+| [ocpfShippingAgents](#ocpfshippingagents) 🆕 | Shipping Agent | 91098 | ✏️ |
+| [ocpfShippingAgentServices](#ocpfshippingagentservices) 🆕 | Shipping Agent Services | 91099 | ✏️ |
+| [ocpfTariffNumbers](#ocpftariffnumbers) 🆕 | Tariff Number | 90825 | ✏️ |
+| [ocpfTransactionTypes](#ocpftransactiontypes) 🆕 | Transaction Type | 90826 | ✏️ |
+| [ocpfTransportMethods](#ocpftransportmethods) 🆕 | Transport Method | 90827 | ✏️ |
+| [ocpfEntryExitPoints](#ocpfentryexitpoints) 🆕 | Entry/Exit Point | 90828 | ✏️ |
+| [ocpfAreas](#ocpfareas) 🆕 | Area | 90829 | ✏️ |
+| [ocpfTransactionSpecifications](#ocpftransactionspecifications) 🆕 | Transaction Specification | 90861 | ✏️ |
+| [ocpfWorkTypes](#ocpfworktypes) 🆕 | Work Type | 90862 | ✏️ |
+| [ocpfCausesOfAbsence](#ocpfcausesofabsence) 🆕 | Cause of Absence | 90863 | ✏️ |
+| [ocpfItemRegisters](#ocpfitemregisters) 🆕 | Item Register | 90864 | 👁 |
+| [ocpfResourceRegisters](#ocpfresourceregisters) 🆕 | Resource Register | 90865 | 👁 |
 
 </details>
 
@@ -289,7 +324,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 </details>
 
 <details>
-<summary><b>Purchasing</b> — 21 entities · <code>ocpf_purchasing</code></summary>
+<summary><b>Purchasing</b> — 22 entities · <code>ocpf_purchasing</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -314,11 +349,12 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfPurchaseLineDiscounts](#ocpfpurchaselinediscounts) 🆕 | Purchase Line Discount | 90908 | ✏️ |
 | [ocpfVendorInvoiceDiscounts](#ocpfvendorinvoicediscounts) 🆕 | Vendor Invoice Disc. | 90909 | ✏️ |
 | [ocpfPurchasesPayablesSetup](#ocpfpurchasespayablessetup) 🆕 | Purchases & Payables Setup | 91010 | ✏️ |
+| [ocpfOverReceiptCodes](#ocpfoverreceiptcodes) 🆕 | Over-Receipt Code | 90929 | ✏️ |
 
 </details>
 
 <details>
-<summary><b>Projects & Assets</b> — 25 entities · <code>ocpf_projectsAndAssets</code></summary>
+<summary><b>Projects & Assets</b> — 26 entities · <code>ocpf_projectsAndAssets</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -347,11 +383,12 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfTimeSheetLineArchives](#ocpftimesheetlinearchives) 🆕 | Time Sheet Line Archive | 91019 | 👁 |
 | [ocpfTimeSheetDetailArchives](#ocpftimesheetdetailarchives) 🆕 | Time Sheet Detail Archive | 91020 | 👁 |
 | [ocpfTimeSheetCmtLineArchives](#ocpftimesheetcmtlinearchives) 🆕 | Time Sheet Cmt. Line Archive | 91021 | 👁 |
+| [ocpfProjectRegisters](#ocpfprojectregisters) 🆕 | Job Register | 90866 | 👁 |
 
 </details>
 
 <details>
-<summary><b>System & Setup</b> — 12 entities · <code>ocpf_systemAndSetup</code></summary>
+<summary><b>System & Setup</b> — 17 entities · <code>ocpf_systemAndSetup</code></summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -367,6 +404,11 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfWarehouseSetup](#ocpfwarehousesetup) 🆕 | Warehouse Setup | 91022 | ✏️ |
 | [ocpfReminderFinChargeEntries](#ocpfreminderfinchargeentries) 🆕 | Reminder/Fin. Charge Entry | 91023 | 👁 |
 | [ocpfUserSetup](#ocpfusersetup) 🆕 | User Setup | 91074 | 👁 |
+| [ocpfNoSeries](#ocpfnoseries) 🆕 | No. Series | 90867 | ✏️ |
+| [ocpfNoSeriesLines](#ocpfnoserieslines) 🆕 | No. Series Line | 90868 | ✏️ |
+| [ocpfSourceCodes](#ocpfsourcecodes) 🆕 | Source Code | 90869 | ✏️ |
+| [ocpfReasonCodes](#ocpfreasoncodes) 🆕 | Reason Code | 90927 | ✏️ |
+| [ocpfReturnReasons](#ocpfreturnreasons) 🆕 | Return Reason | 90928 | ✏️ |
 
 </details>
 
@@ -451,7 +493,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 </details>
 
 <details>
-<summary><b>Warehouse & Inventory</b> — 50 entities · <code>ocpf_warehouseAndInventory</code> · 🆕 new in app 3.1.6</summary>
+<summary><b>Warehouse & Inventory</b> — 64 entities · <code>ocpf_warehouseAndInventory</code> · 🆕 new in app 3.1.6</summary>
 
 | Entity | Source Table | Page ID | Access |
 |---|---|---|:---:|
@@ -505,6 +547,20 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | [ocpfPostedInvtReceiptLines](#ocpfpostedinvtreceiptlines) 🆕 | Invt. Receipt Line | 91071 | 👁 |
 | [ocpfPostedInvtShipments](#ocpfpostedinvtshipments) 🆕 | Invt. Shipment Header | 91072 | 👁 |
 | [ocpfPostedInvtShipmentLines](#ocpfpostedinvtshipmentlines) 🆕 | Invt. Shipment Line | 91073 | 👁 |
+| [ocpfWarehouseEmployees](#ocpfwarehouseemployees) 🆕 | Warehouse Employee | 91075 | ✏️ |
+| [ocpfBinTypes](#ocpfbintypes) 🆕 | Bin Type | 91076 | ✏️ |
+| [ocpfWarehouseClasses](#ocpfwarehouseclasses) 🆕 | Warehouse Class | 91077 | ✏️ |
+| [ocpfSpecialEquipment](#ocpfspecialequipment) 🆕 | Special Equipment | 91078 | ✏️ |
+| [ocpfBinTemplates](#ocpfbintemplates) 🆕 | Bin Template | 91079 | ✏️ |
+| [ocpfPutAwayTemplates](#ocpfputawaytemplates) 🆕 | Put-away Template Header | 91080 | ✏️ |
+| [ocpfPutAwayTemplateLines](#ocpfputawaytemplatelines) 🆕 | Put-away Template Line | 91081 | ✏️ |
+| [ocpfTransferRoutes](#ocpftransferroutes) 🆕 | Transfer Route | 91082 | ✏️ |
+| [ocpfWarehouseRegisters](#ocpfwarehouseregisters) 🆕 | Warehouse Register | 91083 | 👁 |
+| [ocpfLotNumbers](#ocpflotnumbers) 🆕 | Lot No. Information | 91084 | ✏️ |
+| [ocpfSerialNumbers](#ocpfserialnumbers) 🆕 | Serial No. Information | 91085 | ✏️ |
+| [ocpfPackageNumbers](#ocpfpackagenumbers) 🆕 | Package No. Information | 91086 | ✏️ |
+| [ocpfWhseReasonCodes](#ocpfwhsereasoncodes) 🆕 | Warehouse Reason Code | 91087 | ✏️ |
+| [ocpfPhysInvtCountingPeriods](#ocpfphysinvtcountingperiods) 🆕 | Phys. Invt. Counting Period | 91088 | ✏️ |
 
 </details>
 
@@ -1905,7 +1961,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_masterData`  
-**Pages:** 35 (30 editable, 5 read-only)  
+**Pages:** 56 (49 editable, 7 read-only)  
 
 ### ocpfBankAccounts
 
@@ -4366,6 +4422,648 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | 37 | `inheritFormatRegion` | Inherit Format Region | Inherit Format Region | ✅ |
 
 > **Not exposed:** `Exchange Account Password Key` and `Exchange Tenant Id Key`. They point to secrets in isolated storage and are deliberately left out of the API.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemVariants
+
+**Description:** Item Variants — the variants (for example color or size) of each item, with their descriptions and blocking.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Variant |
+| Page ID | 91089 |
+| Page Name | `ocpfItemVariants` |
+| Entity Set Name | `ocpfItemVariants` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 11 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `itemNo` | Item No. | Item No. | ✅ |
+| 3 | `code` | Code | Code | ✅ |
+| 4 | `description` | Description | Description | ✅ |
+| 5 | `description2` | Description 2 | Description 2 | ✅ |
+| 6 | `itemId` | Item Id | Item Id | ✅ |
+| 7 | `blocked` | Blocked | Blocked | ✅ |
+| 8 | `salesBlocked` | Sales Blocked | Sales Blocked | ✅ |
+| 9 | `purchasingBlocked` | Purchasing Blocked | Purchasing Blocked | ✅ |
+| 10 | `serviceBlocked` | Service Blocked | Service Blocked | ✅ |
+| 11 | `productionBlocked` | Production Blocked | Production Blocked | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemReferences
+
+**Description:** Item References — customer, vendor, barcode and other reference numbers for items, per variant and unit of measure.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Reference |
+| Page ID | 91090 |
+| Page Name | `ocpfItemReferences` |
+| Entity Set Name | `ocpfItemReferences` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 11 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `itemNo` | Item No. | Item No. | ✅ |
+| 3 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 4 | `unitOfMeasure` | Unit of Measure | Unit of Measure | ✅ |
+| 5 | `referenceType` | Reference Type | Reference Type | ✅ |
+| 6 | `referenceTypeNo` | Reference Type No. | Reference Type No. | ✅ |
+| 7 | `referenceNo` | Reference No. | Reference No. | ✅ |
+| 8 | `description` | Description | Description | ✅ |
+| 9 | `description2` | Description 2 | Description 2 | ✅ |
+| 10 | `startingDate` | Starting Date | Starting Date | ✅ |
+| 11 | `endingDate` | Ending Date | Ending Date | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemSubstitutions
+
+**Description:** Item Substitutions — items (or nonstock items) that can be sold instead of another item, and whether the substitution works both ways.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Substitution |
+| Page ID | 91091 |
+| Page Name | `ocpfItemSubstitutions` |
+| Entity Set Name | `ocpfItemSubstitutions` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 16 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `type` | Type | Type | ✅ |
+| 3 | `no` | No. | No. | ✅ |
+| 4 | `substituteType` | Substitute Type | Substitute Type | ✅ |
+| 5 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 6 | `substituteNo` | Substitute No. | Substitute No. | ✅ |
+| 7 | `substituteVariantCode` | Substitute Variant Code | Substitute Variant Code | ✅ |
+| 8 | `description` | Description | Description | — not editable in BC |
+| 9 | `inventory` | Inventory | Inventory | ✅ |
+| 10 | `interchangeable` | Interchangeable | Interchangeable | ✅ |
+| 11 | `condition` | Condition | Condition | 🧮 computed |
+| 12 | `locationFilter` | Location Filter | Location Filter | 🔍 filter |
+| 13 | `subItemNo` | Sub. Item No. | Sub. Item No. | 🧮 computed |
+| 14 | `relationsLevel` | Relations Level | Relations Level | — not editable in BC |
+| 15 | `quantityAvailOnShptDate` | Quantity Avail. on Shpt. Date | Quantity Avail. on Shpt. Date | ✅ |
+| 16 | `shipmentDate` | Shipment Date | Shipment Date | ✅ |
+
+> **Field order:** `substituteType` comes right after `no`, because validating it clears `variantCode`, `substituteNo` and `description`. **Deleting an interchangeable substitution:** BC asks for confirmation, which an API call cannot answer, so the DELETE fails. PATCH `interchangeable` to false first (BC removes the reverse substitution too), then DELETE.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfManufacturers
+
+**Description:** Manufacturers — manufacturer codes used on items and nonstock items.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Manufacturer |
+| Page ID | 91092 |
+| Page Name | `ocpfManufacturers` |
+| Entity Set Name | `ocpfManufacturers` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `name` | Name | Name | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemDiscountGroups
+
+**Description:** Item Discount Groups — groups of items that share line discounts in price lists.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Discount Group |
+| Page ID | 91093 |
+| Page Name | `ocpfItemDiscountGroups` |
+| Entity Set Name | `ocpfItemDiscountGroups` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfCustomerPriceGroups
+
+**Description:** Customer Price Groups — groups of customers that share sales prices, with their price and VAT settings.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Customer Price Group |
+| Page ID | 91094 |
+| Page Name | `ocpfCustomerPriceGroups` |
+| Entity Set Name | `ocpfCustomerPriceGroups` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 9 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `priceIncludesVat` | Price Includes VAT | Price Includes VAT | ✅ |
+| 4 | `allowInvoiceDisc` | Allow Invoice Disc. | Allow Invoice Disc. | ✅ |
+| 5 | `vatBusPostingGrPrice` | VAT Bus. Posting Gr. (Price) | VAT Bus. Posting Gr. (Price) | ✅ |
+| 6 | `description` | Description | Description | ✅ |
+| 7 | `coupledToDataverse` | Coupled to Dataverse | Coupled to Dynamics 365 Sales | 🧮 computed |
+| 8 | `priceCalculationMethod` | Price Calculation Method | Price Calculation Method | ✅ |
+| 9 | `allowLineDisc` | Allow Line Disc. | Allow Line Disc. | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfCustomerDiscountGroups
+
+**Description:** Customer Discount Groups — groups of customers that share line discounts in price lists.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Customer Discount Group |
+| Page ID | 91095 |
+| Page Name | `ocpfCustomerDiscountGroups` |
+| Entity Set Name | `ocpfCustomerDiscountGroups` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPurchasingCodes
+
+**Description:** Purchasing Codes — codes on sales lines and items that mark drop shipments and special orders.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Purchasing |
+| Page ID | 91096 |
+| Page Name | `ocpfPurchasingCodes` |
+| Entity Set Name | `ocpfPurchasingCodes` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 5 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `dropShipment` | Drop Shipment | Drop Shipment | ✅ |
+| 5 | `specialOrder` | Special Order | Special Order | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfResponsibilityCenters
+
+**Description:** Responsibility Centers — cost centers, profit centers or other organizational units, with their address, contact and default location.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Responsibility Center |
+| Page ID | 91097 |
+| Page Name | `ocpfResponsibilityCenters` |
+| Entity Set Name | `ocpfResponsibilityCenters` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 20 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `name` | Name | Name | ✅ |
+| 4 | `address` | Address | Address | ✅ |
+| 5 | `address2` | Address 2 | Address 2 | ✅ |
+| 6 | `city` | City | City | ✅ |
+| 7 | `postCode` | Post Code | Post Code | ✅ |
+| 8 | `countryRegionCode` | Country/Region Code | Country/Region Code | ✅ |
+| 9 | `phoneNo` | Phone No. | Phone No. | ✅ |
+| 10 | `faxNo` | Fax No. | Fax No. | ✅ |
+| 11 | `name2` | Name 2 | Name 2 | ✅ |
+| 12 | `contact` | Contact | Contact | ✅ |
+| 13 | `globalDimension1Code` | Global Dimension 1 Code | Global Dimension 1 Code | ✅ |
+| 14 | `globalDimension2Code` | Global Dimension 2 Code | Global Dimension 2 Code | ✅ |
+| 15 | `locationCode` | Location Code | Location Code | ✅ |
+| 16 | `county` | County | County | ✅ |
+| 17 | `eMail` | E-Mail | Email | ✅ |
+| 18 | `homePage` | Home Page | Home Page | ✅ |
+| 19 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 20 | `contractGainLossAmount` | Contract Gain/Loss Amount | Contract Gain/Loss Amount | 🧮 computed |
+
+> Setting `globalDimension1Code` / `globalDimension2Code` also writes the center's default dimensions, which needs the record to exist: POST the responsibility center first, then PATCH the dimension codes.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfShippingAgents
+
+**Description:** Shipping Agents — carriers, with their package tracking URL and account number.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Shipping Agent |
+| Page ID | 91098 |
+| Page Name | `ocpfShippingAgents` |
+| Entity Set Name | `ocpfShippingAgents` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 5 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `name` | Name | Name | ✅ |
+| 4 | `internetAddress` | Internet Address | Internet Address | ✅ |
+| 5 | `accountNo` | Account No. | Account No. | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfShippingAgentServices
+
+**Description:** Shipping Agent Services — the services each carrier offers (for example overnight or ground), with their shipping time and calendar.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Shipping Agent Services |
+| Page ID | 91099 |
+| Page Name | `ocpfShippingAgentServices` |
+| Entity Set Name | `ocpfShippingAgentServices` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 6 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | ✅ |
+| 3 | `code` | Code | Code | ✅ |
+| 4 | `description` | Description | Description | ✅ |
+| 5 | `shippingTime` | Shipping Time | Shipping Time | ✅ |
+| 6 | `baseCalendarCode` | Base Calendar Code | Base Calendar Code | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTariffNumbers
+
+**Description:** Tariff Numbers — customs tariff (commodity) codes assigned to items, with supplementary unit settings. Used for Intrastat reporting on item ledger entries, item journals and sales/purchase documents.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Tariff Number |
+| Page ID | 90825 |
+| Page Name | `ocpfTariffNumbers` |
+| Entity Set Name | `ocpfTariffNumbers` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 4 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `supplementaryUnits` | Supplementary Units | Supplementary Units | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTransactionTypes
+
+**Description:** Transaction Types — Intrastat nature-of-transaction codes. Used for Intrastat reporting on item ledger entries, item journals and sales/purchase documents.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transaction Type |
+| Page ID | 90826 |
+| Page Name | `ocpfTransactionTypes` |
+| Entity Set Name | `ocpfTransactionTypes` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTransportMethods
+
+**Description:** Transport Methods — Intrastat modes of transport. Used for Intrastat reporting on item ledger entries, item journals and sales/purchase documents.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transport Method |
+| Page ID | 90827 |
+| Page Name | `ocpfTransportMethods` |
+| Entity Set Name | `ocpfTransportMethods` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfEntryExitPoints
+
+**Description:** Entry/Exit Points — Intrastat ports or other points where goods enter or leave the country. Used for Intrastat reporting on item ledger entries, item journals and sales/purchase documents.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Entry/Exit Point |
+| Page ID | 90828 |
+| Page Name | `ocpfEntryExitPoints` |
+| Entity Set Name | `ocpfEntryExitPoints` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfAreas
+
+**Description:** Areas — Intrastat regions of origin or destination. Used for Intrastat reporting on item ledger entries, item journals and sales/purchase documents.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Area |
+| Page ID | 90829 |
+| Page Name | `ocpfAreas` |
+| Entity Set Name | `ocpfAreas` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `text` | Text | Text | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTransactionSpecifications
+
+**Description:** Transaction Specifications — Intrastat delivery-terms codes. Used for Intrastat reporting on item ledger entries, item journals and sales/purchase documents.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transaction Specification |
+| Page ID | 90861 |
+| Page Name | `ocpfTransactionSpecifications` |
+| Entity Set Name | `ocpfTransactionSpecifications` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `text` | Text | Text | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWorkTypes
+
+**Description:** Work Types — kinds of resource work (for example overtime or travel) with their unit of measure, used on resource and project lines and in price lists.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Work Type |
+| Page ID | 90862 |
+| Page Name | `ocpfWorkTypes` |
+| Entity Set Name | `ocpfWorkTypes` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 4 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfCausesOfAbsence
+
+**Description:** Causes of Absence — reasons employees are absent (for example sick or holiday), used on employee absences and time sheets.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Cause of Absence |
+| Page ID | 90863 |
+| Page Name | `ocpfCausesOfAbsence` |
+| Entity Set Name | `ocpfCausesOfAbsence` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 9 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `unitOfMeasureCode` | Unit of Measure Code | Unit of Measure Code | ✅ |
+| 5 | `totalAbsenceBase` | Total Absence (Base) | Total Absence (Base) | 🧮 computed |
+| 6 | `globalDimension1Filter` | Global Dimension 1 Filter | Global Dimension 1 Filter | 🔍 filter |
+| 7 | `globalDimension2Filter` | Global Dimension 2 Filter | Global Dimension 2 Filter | 🔍 filter |
+| 8 | `employeeNoFilter` | Employee No. Filter | Employee No. Filter | 🔍 filter |
+| 9 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfItemRegisters
+
+**Description:** Item Registers — one record per item posting run, with the ranges of item ledger, phys. inventory ledger, value and capacity ledger entry numbers it created. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Item Register |
+| Page ID | 90864 |
+| Page Name | `ocpfItemRegisters` |
+| Entity Set Name | `ocpfItemRegisters` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 16 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `fromEntryNo` | From Entry No. | From Entry No. | — |
+| 4 | `toEntryNo` | To Entry No. | To Entry No. | — |
+| 5 | `creationDate` | Creation Date | Creation Date | — |
+| 6 | `sourceCode` | Source Code | Source Code | — |
+| 7 | `userId` | User ID | User ID | — |
+| 8 | `journalBatchName` | Journal Batch Name | Journal Batch Name | — |
+| 9 | `creationTime` | Creation Time | Creation Time | — |
+| 10 | `fromPhysInventoryEntryNo` | From Phys. Inventory Entry No. | From Phys. Inventory Entry No. | — |
+| 11 | `toPhysInventoryEntryNo` | To Phys. Inventory Entry No. | To Phys. Inventory Entry No. | — |
+| 12 | `fromValueEntryNo` | From Value Entry No. | From Value Entry No. | — |
+| 13 | `toValueEntryNo` | To Value Entry No. | To Value Entry No. | — |
+| 14 | `fromCapacityEntryNo` | From Capacity Entry No. | From Capacity Entry No. | — |
+| 15 | `toCapacityEntryNo` | To Capacity Entry No. | To Capacity Entry No. | — |
+| 16 | `costAdjustmentRunGuid` | Cost Adjustment Run Guid | Cost Adjustment Run Guid | — |
+
+> One record per posting run. Read-only: BC writes registers only when it posts.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfResourceRegisters
+
+**Description:** Resource Registers — one record per resource posting run, with the range of resource ledger entry numbers it created. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Resource Register |
+| Page ID | 90865 |
+| Page Name | `ocpfResourceRegisters` |
+| Entity Set Name | `ocpfResourceRegisters` |
+| API Group | `ocpf_masterData` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 9 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `fromEntryNo` | From Entry No. | From Entry No. | — |
+| 4 | `toEntryNo` | To Entry No. | To Entry No. | — |
+| 5 | `creationDate` | Creation Date | Creation Date | — |
+| 6 | `sourceCode` | Source Code | Source Code | — |
+| 7 | `userId` | User ID | User ID | — |
+| 8 | `journalBatchName` | Journal Batch Name | Journal Batch Name | — |
+| 9 | `creationTime` | Creation Time | Creation Time | — |
+
+> One record per posting run. Read-only: BC writes registers only when it posts.
 
 
 [↑ Back to top](#table-of-contents)
@@ -7704,7 +8402,7 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_purchasing`  
-**Pages:** 21 (13 editable, 8 read-only)  
+**Pages:** 22 (14 editable, 8 read-only)  
 
 ### ocpfPurchaseOrders
 
@@ -10964,12 +11662,43 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfOverReceiptCodes
+
+**Description:** Over-Receipt Codes — how much more than ordered may be received on a purchase line (tolerance %), and whether over-receipts need approval.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Over-Receipt Code |
+| Page ID | 90929 |
+| Page Name | `ocpfOverReceiptCodes` |
+| Entity Set Name | `ocpfOverReceiptCodes` |
+| API Group | `ocpf_purchasing` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 6 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `default` | Default | Default | ✅ |
+| 5 | `overReceiptTolerancePct` | Over-Receipt Tolerance % | Over-Receipt Tolerance % | ✅ |
+| 6 | `requiredApproval` | Required Approval | Approval Required | ✅ |
+
+> Setting `default` to true clears it on every other code. Send `default` only when you change it; re-sending `default: true` on the current default code can fail with a concurrency error.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## Projects & Assets
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_projectsAndAssets`  
-**Pages:** 25 (15 editable, 10 read-only)  
+**Pages:** 26 (15 editable, 11 read-only)  
 
 ### ocpfProjects
 
@@ -12658,12 +13387,47 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 ---
 
+### ocpfProjectRegisters
+
+**Description:** Project Registers — one record per project (job) posting run, with the range of project ledger entry numbers it created. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Job Register |
+| Page ID | 90866 |
+| Page Name | `ocpfProjectRegisters` |
+| Entity Set Name | `ocpfProjectRegisters` |
+| API Group | `ocpf_projectsAndAssets` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 9 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `fromEntryNo` | From Entry No. | From Entry No. | — |
+| 4 | `toEntryNo` | To Entry No. | To Entry No. | — |
+| 5 | `creationDate` | Creation Date | Creation Date | — |
+| 6 | `sourceCode` | Source Code | Source Code | — |
+| 7 | `userId` | User ID | User ID | — |
+| 8 | `journalBatchName` | Journal Batch Name | Journal Batch Name | — |
+| 9 | `creationTime` | Creation Time | Creation Time | — |
+
+> One record per posting run. Read-only: BC writes registers only when it posts.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
 ## System & Setup
 
 [↑ Table of Contents](#table-of-contents)
 
 **API Group URL segment:** `ocpf_systemAndSetup`  
-**Pages:** 12 (7 editable, 5 read-only)  
+**Pages:** 17 (12 editable, 5 read-only)  
 
 ### ocpfDocumentAttachments
 
@@ -13328,6 +14092,154 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | 31 | `serviceInvoicePostingPolicy` | Service Invoice Posting Policy | Service Invoice Posting Policy | — |
 
 > **Read-only by design.** User Setup decides what each user may post (date ranges, posting policies) and approve (approval limits, `unlimitedSalesApproval`, `approvalAdministrator`). OCPF permission sets cannot separate read from write on an API page (page objects only carry Execute permission; writes are governed by the caller's permission on the table, which D365 AUTOMATION grants for User Setup), so the page itself is read-only. BC's User Setup page also hides external users on SaaS; this endpoint returns every row.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfNoSeries
+
+**Description:** Number Series — the number series that number documents, cards and journals, with their default, manual and date-order settings.
+
+| Property | Value |
+|---|---|
+| **Source Table** | No. Series |
+| Page ID | 90867 |
+| Page Name | `ocpfNoSeries` |
+| Entity Set Name | `ocpfNoSeries` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 6 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `defaultNos` | Default Nos. | Default Nos. | ✅ |
+| 5 | `manualNos` | Manual Nos. | Manual Nos. | ✅ |
+| 6 | `dateOrder` | Date Order | Date Order | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfNoSeriesLines
+
+**Description:** Number Series Lines — the number ranges of each number series by starting date: starting, ending and last used number, increment and warning number.
+
+| Property | Value |
+|---|---|
+| **Source Table** | No. Series Line |
+| Page ID | 90868 |
+| Page Name | `ocpfNoSeriesLines` |
+| Entity Set Name | `ocpfNoSeriesLines` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `seriesCode` | Series Code | Series Code | ✅ |
+| 3 | `lineNo` | Line No. | Line No. | ✅ |
+| 4 | `startingDate` | Starting Date | Starting Date | ✅ |
+| 5 | `startingNo` | Starting No. | Starting No. | ✅ |
+| 6 | `endingNo` | Ending No. | Ending No. | ✅ |
+| 7 | `warningNo` | Warning No. | Warning No. | ✅ |
+| 8 | `incrementByNo` | Increment-by No. | Increment-by No. | ✅ |
+| 9 | `implementation` | Implementation | Implementation | ✅ |
+| 10 | `lastNoUsed` | Last No. Used | Last No. Used | ✅ |
+| 11 | `open` | Open | Open | — not editable in BC |
+| 12 | `lastDateUsed` | Last Date Used | Last Date Used | ✅ |
+| 13 | `sequenceName` | Sequence Name | Sequence Name | — not editable in BC |
+| 14 | `startingSequenceNo` | Starting Sequence No. | Starting Sequence No. | — not editable in BC |
+
+> `open`, `sequenceName` and `startingSequenceNo` are maintained by BC. Edits take effect immediately for every user, as on BC's No. Series Lines page. **Field order:** `implementation` comes before `lastNoUsed`, so a POST that creates a Sequence line and sets `lastNoUsed` continues from that number (switching to Sequence re-seeds the series). **Sequence lines:** BC keeps their last used number in a database sequence, not in the table, so `lastNoUsed` reads blank on them; BC's page calculates it on display. **New lines:** send a unique `lineNo`; unlike BC's page, the API does not copy `incrementByNo` and `implementation` from the previous line.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfSourceCodes
+
+**Description:** Source Codes — codes that record where an entry was posted from (which journal, document type or batch job), stored on every ledger entry.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Source Code |
+| Page ID | 90869 |
+| Page Name | `ocpfSourceCodes` |
+| Entity Set Name | `ocpfSourceCodes` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfReasonCodes
+
+**Description:** Reason Codes — user-defined reasons recorded on journal lines, documents and the ledger entries they post.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Reason Code |
+| Page ID | 90927 |
+| Page Name | `ocpfReasonCodes` |
+| Entity Set Name | `ocpfReasonCodes` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfReturnReasons
+
+**Description:** Return Reasons — why items are returned, with the default location and whether to inventory the returned items at zero value.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Return Reason |
+| Page ID | 90928 |
+| Page Name | `ocpfReturnReasons` |
+| Entity Set Name | `ocpfReturnReasons` |
+| API Group | `ocpf_systemAndSetup` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 5 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `defaultLocationCode` | Default Location Code | Default Location Code | ✅ |
+| 5 | `inventoryValueZero` | Inventory Value Zero | Inventory Value Zero | ✅ |
 
 
 [↑ Back to top](#table-of-contents)
@@ -17281,10 +18193,10 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 
 [↑ Table of Contents](#table-of-contents)
 
-*Category introduced in app 3.1.6 (`ocpf_warehouseAndInventory`), object IDs 91024–91062 (app 3.1.6) and 91063–91073 (app 3.1.7). Transfer orders, item and warehouse journals, warehouse receipts, shipments, put-aways, picks and movements, and their posted and registered documents.*
+*Category introduced in app 3.1.6 (`ocpf_warehouseAndInventory`), object IDs 91024–91062 (app 3.1.6), 91063–91073 (app 3.1.7) and 91075–91088 (app 3.1.9). Transfer orders, item and warehouse journals, warehouse receipts, shipments, put-aways, picks and movements, and their posted and registered documents; bins and warehouse setup lists; lot, serial and package information.*
 
 **API Group URL segment:** `ocpf_warehouseAndInventory`  
-**Pages:** 50 (27 editable, 23 read-only)  
+**Pages:** 64 (40 editable, 24 read-only)  
 
 ### ocpfTransferOrders
 
@@ -20371,6 +21283,448 @@ On read-only pages (❌ at page level) every field is read-only regardless of it
 | 46 | `appliesFromEntry` | Applies-from Entry | Applies-from Entry | — |
 | 47 | `amountAcy` | Amount (ACY) | Amount (ACY) | — |
 | 48 | `appliesToValueEntry` | Applies-to Value Entry | Applies-to Value Entry | — |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseEmployees
+
+**Description:** Warehouse Employees — which users may work with warehouse documents at which locations, and each user's default location.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Employee |
+| Page ID | 91075 |
+| Page Name | `ocpfWarehouseEmployees` |
+| Entity Set Name | `ocpfWarehouseEmployees` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 5 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `userId` | User ID | User ID | ✅ |
+| 3 | `locationCode` | Location Code | Location Code | ✅ |
+| 4 | `default` | Default | Default | ✅ |
+| 5 | `adcsUser` | ADCS User | ADCS User | ✅ |
+
+> **Editable, as on BC's Warehouse Employees page.** A row lets that user work with warehouse documents at the location; `default` marks the user's default location. The page has no field that changes posting or approval rights, which is why it is editable while `ocpfUserSetup` is not. Whether a caller can write it still depends on the caller's permissions on the Warehouse Employee table.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfBinTypes
+
+**Description:** Bin Types — the receive, ship, put-away and pick flags that decide which warehouse activities may use a bin.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Bin Type |
+| Page ID | 91076 |
+| Page Name | `ocpfBinTypes` |
+| Entity Set Name | `ocpfBinTypes` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 7 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `receive` | Receive | Receive | ✅ |
+| 5 | `ship` | Ship | Ship | ✅ |
+| 6 | `putAway` | Put Away | Put Away | ✅ |
+| 7 | `pick` | Pick | Pick | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseClasses
+
+**Description:** Warehouse Classes — storage classes (for example frozen or hazardous) that restrict which bins and zones can hold an item.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Class |
+| Page ID | 91077 |
+| Page Name | `ocpfWarehouseClasses` |
+| Entity Set Name | `ocpfWarehouseClasses` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfSpecialEquipment
+
+**Description:** Special Equipment — the equipment (for example forklifts or ladders) needed to handle items in bins, referenced by items, SKUs and bins.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Special Equipment |
+| Page ID | 91078 |
+| Page Name | `ocpfSpecialEquipment` |
+| Entity Set Name | `ocpfSpecialEquipment` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfBinTemplates
+
+**Description:** Bin Templates — default values (location, zone, bin type, warehouse class, special equipment, ranking, blocking) used when bins are created in bulk.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Bin Template |
+| Page ID | 91079 |
+| Page Name | `ocpfBinTemplates` |
+| Entity Set Name | `ocpfBinTemplates` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `locationCode` | Location Code | Location Code | ✅ |
+| 5 | `binDescription` | Bin Description | Bin Description | ✅ |
+| 6 | `zoneCode` | Zone Code | Zone Code | ✅ |
+| 7 | `binTypeCode` | Bin Type Code | Bin Type Code | ✅ |
+| 8 | `warehouseClassCode` | Warehouse Class Code | Warehouse Class Code | ✅ |
+| 9 | `blockMovement` | Block Movement | Block Movement | ✅ |
+| 10 | `specialEquipmentCode` | Special Equipment Code | Special Equipment Code | ✅ |
+| 11 | `binRanking` | Bin Ranking | Bin Ranking | ✅ |
+| 12 | `maximumCubage` | Maximum Cubage | Maximum Cubage | ✅ |
+| 13 | `maximumWeight` | Maximum Weight | Maximum Weight | ✅ |
+| 14 | `dedicated` | Dedicated | Dedicated | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPutAwayTemplates
+
+**Description:** Put-away Templates — named sets of rules that direct where put-aways place items, assigned to items, SKUs and locations.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Put-away Template Header |
+| Page ID | 91080 |
+| Page Name | `ocpfPutAwayTemplates` |
+| Entity Set Name | `ocpfPutAwayTemplates` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPutAwayTemplateLines
+
+**Description:** Put-away Template Lines — the ordered rules of each put-away template (fixed bin, floating bin, same item, unit of measure match, empty bin, and so on).
+
+| Property | Value |
+|---|---|
+| **Source Table** | Put-away Template Line |
+| Page ID | 91081 |
+| Page Name | `ocpfPutAwayTemplateLines` |
+| Entity Set Name | `ocpfPutAwayTemplateLines` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 10 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `putAwayTemplateCode` | Put-away Template Code | Put-away Template Code | ✅ |
+| 3 | `lineNo` | Line No. | Line No. | ✅ |
+| 4 | `description` | Description | Description | ✅ |
+| 5 | `findFixedBin` | Find Fixed Bin | Find Fixed Bin | ✅ |
+| 6 | `findFloatingBin` | Find Floating Bin | Find Floating Bin | ✅ |
+| 7 | `findSameItem` | Find Same Item | Find Same Item | ✅ |
+| 8 | `findUnitOfMeasureMatch` | Find Unit of Measure Match | Find Unit of Measure Match | ✅ |
+| 9 | `findBinWLessThanMinQty` | Find Bin w. Less than Min. Qty | Find Bin w. Less than Min. Qty | ✅ |
+| 10 | `findEmptyBin` | Find Empty Bin | Find Empty Bin | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfTransferRoutes
+
+**Description:** Transfer Routes — the in-transit location, shipping agent and service to use by default for transfers between two locations.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Transfer Route |
+| Page ID | 91082 |
+| Page Name | `ocpfTransferRoutes` |
+| Entity Set Name | `ocpfTransferRoutes` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 6 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `transferFromCode` | Transfer-from Code | Transfer-from Code | ✅ |
+| 3 | `transferToCode` | Transfer-to Code | Transfer-to Code | ✅ |
+| 4 | `inTransitCode` | In-Transit Code | In-Transit Code | ✅ |
+| 5 | `shippingAgentCode` | Shipping Agent Code | Shipping Agent Code | ✅ |
+| 6 | `shippingAgentServiceCode` | Shipping Agent Service Code | Shipping Agent Service Code | ✅ |
+
+> BC's page deletes a route left with no in-transit code, shipping agent or service when it closes; the API keeps such rows. They do no harm.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWarehouseRegisters
+
+**Description:** Warehouse Registers — one record per warehouse registering run, with the range of warehouse entry numbers it created. Read-only.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Register |
+| Page ID | 91083 |
+| Page Name | `ocpfWarehouseRegisters` |
+| Entity Set Name | `ocpfWarehouseRegisters` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ❌ No (GET only) |
+| Data Access Intent | `ReadOnly` (queries served from the read replica) |
+| Field Count | 9 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `no` | No. | No. | — |
+| 3 | `fromEntryNo` | From Entry No. | First Entry No. | — |
+| 4 | `toEntryNo` | To Entry No. | Last Entry No. | — |
+| 5 | `creationDate` | Creation Date | Creation Date | — |
+| 6 | `sourceCode` | Source Code | Source Code | — |
+| 7 | `userId` | User ID | User ID | — |
+| 8 | `journalBatchName` | Journal Batch Name | Journal Batch Name | — |
+| 9 | `creationTime` | Creation Time | Creation Time | — |
+
+> One record per posting run. Read-only: BC writes registers only when it posts.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfLotNumbers
+
+**Description:** Lot No. Information — per item, variant and lot: description, test quality, certificate number, blocking, and the computed inventory and expiration date.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Lot No. Information |
+| Page ID | 91084 |
+| Page Name | `ocpfLotNumbers` |
+| Entity Set Name | `ocpfLotNumbers` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `itemNo` | Item No. | Item No. | ✅ |
+| 3 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 4 | `lotNo` | Lot No. | Lot No. | ✅ |
+| 5 | `description` | Description | Description | ✅ |
+| 6 | `testQuality` | Test Quality | Test Quality | ✅ |
+| 7 | `certificateNumber` | Certificate Number | Certificate Number | ✅ |
+| 8 | `blocked` | Blocked | Blocked | ✅ |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `inventory` | Inventory | Inventory | 🧮 computed |
+| 11 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 12 | `locationFilter` | Location Filter | Location Filter | 🔍 filter |
+| 13 | `binFilter` | Bin Filter | Bin Filter | 🔍 filter |
+| 14 | `expiredInventory` | Expired Inventory | Expired Inventory | 🧮 computed |
+
+> `inventory` and `expiredInventory` are calculated from item ledger entries (🧮); `dateFilter`, `locationFilter` and `binFilter` narrow them (🔍). `expiredInventory` counts entries whose expiration date falls in `dateFilter`; BC's card sets that filter to up-to-the-work-date, so without a `dateFilter` the API counts every open quantity with an expiration date. Filter on `dateFilter` to get BC's figure.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfSerialNumbers
+
+**Description:** Serial No. Information — per item, variant and serial number: description, blocking, and the computed inventory and expiration date.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Serial No. Information |
+| Page ID | 91085 |
+| Page Name | `ocpfSerialNumbers` |
+| Entity Set Name | `ocpfSerialNumbers` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 12 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `itemNo` | Item No. | Item No. | ✅ |
+| 3 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 4 | `serialNo` | Serial No. | Serial No. | ✅ |
+| 5 | `description` | Description | Description | ✅ |
+| 6 | `blocked` | Blocked | Blocked | ✅ |
+| 7 | `comment` | Comment | Comment | 🧮 computed |
+| 8 | `inventory` | Inventory | Inventory | 🧮 computed |
+| 9 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 10 | `locationFilter` | Location Filter | Location Filter | 🔍 filter |
+| 11 | `binFilter` | Bin Filter | Bin Filter | 🔍 filter |
+| 12 | `expiredInventory` | Expired Inventory | Expired Inventory | 🧮 computed |
+
+> `inventory` and `expiredInventory` are calculated from item ledger entries (🧮); `dateFilter`, `locationFilter` and `binFilter` narrow them (🔍). `expiredInventory` counts entries whose expiration date falls in `dateFilter`; BC's card sets that filter to up-to-the-work-date, so without a `dateFilter` the API counts every open quantity with an expiration date. Filter on `dateFilter` to get BC's figure.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPackageNumbers
+
+**Description:** Package No. Information — per item, variant and package number: description, country/region of origin, tariff number, blocking, and the computed inventory and expiration date.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Package No. Information |
+| Page ID | 91086 |
+| Page Name | `ocpfPackageNumbers` |
+| Entity Set Name | `ocpfPackageNumbers` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 14 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `itemNo` | Item No. | Item No. | ✅ |
+| 3 | `variantCode` | Variant Code | Variant Code | ✅ |
+| 4 | `packageNo` | Package No. | Package No. | ✅ |
+| 5 | `countryRegionCode` | Country/Region Code | Country/Region Code | ✅ |
+| 6 | `description` | Description | Description | ✅ |
+| 7 | `certificateNumber` | Certificate Number | Certificate Number | ✅ |
+| 8 | `blocked` | Blocked | Blocked | ✅ |
+| 9 | `comment` | Comment | Comment | 🧮 computed |
+| 10 | `inventory` | Inventory | Inventory | 🧮 computed |
+| 11 | `dateFilter` | Date Filter | Date Filter | 🔍 filter |
+| 12 | `locationFilter` | Location Filter | Location Filter | 🔍 filter |
+| 13 | `binFilter` | Bin Filter | Bin Filter | 🔍 filter |
+| 14 | `expiredInventory` | Expired Inventory | Expired Inventory | 🧮 computed |
+
+> `inventory` and `expiredInventory` are calculated from item ledger entries (🧮); `dateFilter`, `locationFilter` and `binFilter` narrow them (🔍). `expiredInventory` counts entries whose expiration date falls in `dateFilter`; BC's card sets that filter to up-to-the-work-date, so without a `dateFilter` the API counts every open quantity with an expiration date. Filter on `dateFilter` to get BC's figure.
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfWhseReasonCodes
+
+**Description:** Warehouse Reason Codes — reasons recorded on warehouse activity lines, for example why a pick was short.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Warehouse Reason Code |
+| Page ID | 91087 |
+| Page Name | `ocpfWhseReasonCodes` |
+| Entity Set Name | `ocpfWhseReasonCodes` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 3 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+
+
+[↑ Back to top](#table-of-contents)
+
+---
+
+### ocpfPhysInvtCountingPeriods
+
+**Description:** Physical Inventory Counting Periods — how often items and SKUs are counted (counts per year), used by cycle counting.
+
+| Property | Value |
+|---|---|
+| **Source Table** | Phys. Invt. Counting Period |
+| Page ID | 91088 |
+| Page Name | `ocpfPhysInvtCountingPeriods` |
+| Entity Set Name | `ocpfPhysInvtCountingPeriods` |
+| API Group | `ocpf_warehouseAndInventory` |
+| API Version | v3.1 only (new in app 3.1.9) |
+| Editable | ✅ Yes (POST/PATCH/DELETE supported) |
+| Field Count | 4 |
+
+| # | Identifier | BC Field Name | Caption | Editable |
+|---|---|---|---|---|
+| 1 | `systemId` | SystemId | System ID | 🔑 Key |
+| 2 | `code` | Code | Code | ✅ |
+| 3 | `description` | Description | Description | ✅ |
+| 4 | `countFrequencyPerYear` | Count Frequency per Year | Count Frequency per Year | ✅ |
 
 
 [↑ Back to top](#table-of-contents)

@@ -64,6 +64,384 @@
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Changelog</li></ol></nav>
     <article class="panel">
 <h1>BC API Catalog Changelog</h1>
+<h2 id="v3-1-9-warehouse-setup-item-variants-and-tracking-lookup-tables-2026-12-03">v3.1.9 — Warehouse setup, item variants and tracking, lookup tables (2026-12-03)</h2>
+<p>42 new pages, <code>APIVersion = &#39;v3.1&#39;</code> only, object IDs <strong>91075–91099, 90825–90829, 90861–90869 and 90927–90929</strong>
+(<code>app.json</code> 3.1.8.0 → 3.1.9.0; entity count 258 → 300, editable 173 → 211, read-only 85 → 89). No existing endpoint
+or field changed. All 42 are declarative pages over Base Application and Business Foundation tables, keyed on
+<code>SystemId</code>; no custom AL. <code>OCPF - API ACCESS</code> now grants Execute on all 300 pages.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Page</th>
+<th scope="col">ID</th>
+<th scope="col">Source table</th>
+<th scope="col">Category</th>
+<th scope="col">Access</th>
+<th scope="col">Fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ocpfWarehouseEmployees</code></td>
+<td>91075</td>
+<td>Warehouse Employee (7301)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>ocpfBinTypes</code></td>
+<td>91076</td>
+<td>Bin Type (7303)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseClasses</code></td>
+<td>91077</td>
+<td>Warehouse Class (7304)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfSpecialEquipment</code></td>
+<td>91078</td>
+<td>Special Equipment (7305)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfBinTemplates</code></td>
+<td>91079</td>
+<td>Bin Template (7335)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfPutAwayTemplates</code></td>
+<td>91080</td>
+<td>Put-away Template Header (7307)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfPutAwayTemplateLines</code></td>
+<td>91081</td>
+<td>Put-away Template Line (7308)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>ocpfTransferRoutes</code></td>
+<td>91082</td>
+<td>Transfer Route (5742)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfWarehouseRegisters</code></td>
+<td>91083</td>
+<td>Warehouse Register (7313)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET (read replica)</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfLotNumbers</code></td>
+<td>91084</td>
+<td>Lot No. Information (6505)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfSerialNumbers</code></td>
+<td>91085</td>
+<td>Serial No. Information (6504)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>ocpfPackageNumbers</code></td>
+<td>91086</td>
+<td>Package No. Information (6515)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfWhseReasonCodes</code></td>
+<td>91087</td>
+<td>Warehouse Reason Code (7389)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfPhysInvtCountingPeriods</code></td>
+<td>91088</td>
+<td>Phys. Invt. Counting Period (7381)</td>
+<td>Warehouse &amp; Inventory</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfItemVariants</code></td>
+<td>91089</td>
+<td>Item Variant (5401)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>ocpfItemReferences</code></td>
+<td>91090</td>
+<td>Item Reference (5777)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>ocpfItemSubstitutions</code></td>
+<td>91091</td>
+<td>Item Substitution (5715)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ocpfManufacturers</code></td>
+<td>91092</td>
+<td>Manufacturer (5720)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfItemDiscountGroups</code></td>
+<td>91093</td>
+<td>Item Discount Group (341)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfCustomerPriceGroups</code></td>
+<td>91094</td>
+<td>Customer Price Group (6)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfCustomerDiscountGroups</code></td>
+<td>91095</td>
+<td>Customer Discount Group (340)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfPurchasingCodes</code></td>
+<td>91096</td>
+<td>Purchasing (5721)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>ocpfResponsibilityCenters</code></td>
+<td>91097</td>
+<td>Responsibility Center (5714)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>20</td>
+</tr>
+<tr>
+<td><code>ocpfShippingAgents</code></td>
+<td>91098</td>
+<td>Shipping Agent (291)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>ocpfShippingAgentServices</code></td>
+<td>91099</td>
+<td>Shipping Agent Services (5790)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfTariffNumbers</code></td>
+<td>90825</td>
+<td>Tariff Number (260)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfTransactionTypes</code></td>
+<td>90826</td>
+<td>Transaction Type (258)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfTransportMethods</code></td>
+<td>90827</td>
+<td>Transport Method (259)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfEntryExitPoints</code></td>
+<td>90828</td>
+<td>Entry/Exit Point (282)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfAreas</code></td>
+<td>90829</td>
+<td>Area (284)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfTransactionSpecifications</code></td>
+<td>90861</td>
+<td>Transaction Specification (285)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfWorkTypes</code></td>
+<td>90862</td>
+<td>Work Type (200)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>ocpfCausesOfAbsence</code></td>
+<td>90863</td>
+<td>Cause of Absence (5206)</td>
+<td>Master Data</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfItemRegisters</code></td>
+<td>90864</td>
+<td>Item Register (46)</td>
+<td>Master Data</td>
+<td>GET (read replica)</td>
+<td>16</td>
+</tr>
+<tr>
+<td><code>ocpfResourceRegisters</code></td>
+<td>90865</td>
+<td>Resource Register (240)</td>
+<td>Master Data</td>
+<td>GET (read replica)</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfProjectRegisters</code></td>
+<td>90866</td>
+<td>Job Register (241)</td>
+<td>Projects &amp; Assets</td>
+<td>GET (read replica)</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>ocpfNoSeries</code></td>
+<td>90867</td>
+<td>No. Series (308)</td>
+<td>System &amp; Setup</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+<tr>
+<td><code>ocpfNoSeriesLines</code></td>
+<td>90868</td>
+<td>No. Series Line (309)</td>
+<td>System &amp; Setup</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>ocpfSourceCodes</code></td>
+<td>90869</td>
+<td>Source Code (230)</td>
+<td>System &amp; Setup</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfReasonCodes</code></td>
+<td>90927</td>
+<td>Reason Code (231)</td>
+<td>System &amp; Setup</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>ocpfReturnReasons</code></td>
+<td>90928</td>
+<td>Return Reason (6635)</td>
+<td>System &amp; Setup</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>ocpfOverReceiptCodes</code></td>
+<td>90929</td>
+<td>Over-Receipt Code (8510)</td>
+<td>Purchasing</td>
+<td>GET / POST / PATCH / DELETE</td>
+<td>6</td>
+</tr>
+</tbody></table></div>
+<p>Purpose: one release for the lookup tables that existing entities point to but that had no endpoint. The candidates
+were found by listing every table relation on the fields of the 258 existing pages and keeping the tables with no page:
+No. Series (referenced by 90 exposed tables), Item Variant (62), Reason Code (41), Source Code and Responsibility
+Center (35), the Intrastat code tables (34 each), Shipping Agent (28), and so on. Bin Type and Warehouse Employee
+were requested; the other warehouse setup lists, registers and lot/serial/package information complete the warehouse surface.</p>
+<p>Design notes / limitations:</p>
+<ul>
+<li><strong>Each page allows what Business Central&#39;s own page allows.</strong> Every new page except the four registers is a fully
+editable list, as BC&#39;s list pages are. <code>ocpfWarehouseEmployees</code> is editable (as on BC&#39;s Warehouse Employees page):
+it only controls which locations a user works at, unlike User Setup, which stays read-only.</li>
+<li><strong>Registers</strong> (<code>ocpfWarehouseRegisters</code>, <code>ocpfItemRegisters</code>, <code>ocpfResourceRegisters</code>, <code>ocpfProjectRegisters</code>) are
+read-only with <code>DataAccessIntent = ReadOnly</code>; BC writes them only when it posts.</li>
+<li><strong>Field order, found in review:</strong> <code>ocpfNoSeriesLines</code> puts <code>implementation</code> before <code>lastNoUsed</code> (switching a line to
+Sequence re-seeds it and clears Last No. Used, so the other order lost a migrated last number and restarted the
+series). <code>ocpfItemSubstitutions</code> puts <code>substituteType</code> right after <code>no</code> (validating it clears Variant Code,
+Substitute No. and Description).</li>
+<li>Documented, not changed: Sequence number series lines read <code>lastNoUsed</code> blank (BC keeps it in a database sequence);
+deleting an interchangeable item substitution needs <code>interchangeable</code> set to false first (BC asks for confirmation);
+a responsibility center&#39;s global dimension codes must be PATCHed after the POST; <code>expiredInventory</code> on lot/serial/
+package information depends on <code>dateFilter</code>; re-sending <code>default: true</code> on the current default over-receipt code can fail.</li>
+<li><strong>The app&#39;s object ID range (90800–91099) is now full.</strong> Adding entities in a later release first needs a wider range.</li>
+<li>Tests: ATS codeunits 50120–50123 (warehouse setup lists, item variants and tracking, number series and codes, register
+pages read-only); manual tests GT-25 to GT-27 and RT-14 in UserTestScript.md.</li>
+</ul>
+<hr>
 <h2 id="v3-1-8-permission-sets-renamed-ocpf-api-access-2026-12-03">v3.1.8 — Permission sets renamed: <code>OCPF - API ACCESS</code> (2026-12-03)</h2>
 <p>Non-breaking. No API page changed (258 pages, same IDs and fields); <code>app.json</code> 3.1.7.0 → 3.1.8.0.</p>
 <div class="table-wrap"><table>
@@ -1576,108 +1954,7 @@ so new integrations should use the <code>/v3.1/</code> base URL. <code>app.json<
 <tr>
 <td>ocpfEmployeeLedgerEntries</td>
 <td>CoreFinancial/API.EmployeeLedgerEntries.al</td>
-<td><code>originalAmtLcy</code> — Original Amt. (LCY)<br><code>remainingAmtLcy</code> — Remaining Amt. (LCY)<br><code>amountLcy</code> — Amount (LCY)<br><code>closedByAmountLcy</code> — Closed by Amount (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)</td>
-</tr>
-<tr>
-<td>ocpfGeneralLedgerSetup</td>
-<td>CoreFinancial/API.GeneralLedgerSetup.al</td>
-<td><code>invRoundingPrecisionLcy</code> — Inv. Rounding Precision (LCY)<br><code>invRoundingTypeLcy</code> — Inv. Rounding Type (LCY)</td>
-</tr>
-<tr>
-<td>ocpfGeneralPostingSetup</td>
-<td>CoreFinancial/API.GeneralPostingSetup.al</td>
-<td><code>invtAccrualAccInterim</code> — Invt. Accrual Acc. (Interim)<br><code>cogsAccountInterim</code> — COGS Account (Interim)</td>
-</tr>
-<tr>
-<td>ocpfVendorLedgerEntries</td>
-<td>CoreFinancial/API.VendorLedgerEntries.al</td>
-<td><code>originalAmtLcy</code> — Original Amt. (LCY)<br><code>remainingAmtLcy</code> — Remaining Amt. (LCY)<br><code>amountLcy</code> — Amount (LCY)<br><code>purchaseLcy</code> — Purchase (LCY)<br><code>invDiscountLcy</code> — Inv. Discount (LCY)<br><code>pmtDiscRcdLcy</code> — Pmt. Disc. Rcd.(LCY)<br><code>origPmtDiscPossibleLcy</code> — Orig. Pmt. Disc. Possible(LCY)<br><code>closedByAmountLcy</code> — Closed by Amount (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)<br><code>pmtToleranceLcy</code> — Pmt. Tolerance (LCY)</td>
-</tr>
-<tr>
-<td>ocpfBankAccountLedgerEntries</td>
-<td>MasterData/API.BankAccountLedgerEntries.al</td>
-<td><code>amountLcy</code> — Amount (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)</td>
-</tr>
-<tr>
-<td>ocpfBankAccounts</td>
-<td>MasterData/API.BankAccounts.al</td>
-<td><code>balanceLcy</code> — Balance (LCY)<br><code>netChangeLcy</code> — Net Change (LCY)<br><code>balanceAtDateLcy</code> — Balance at Date (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)</td>
-</tr>
-<tr>
-<td>ocpfContacts</td>
-<td>MasterData/API.Contacts.al</td>
-<td><code>costLcy</code> — Cost (LCY)<br><code>durationMin</code> — Duration (Min.)<br><code>estimatedValueLcy</code> — Estimated Value (LCY)<br><code>calcdCurrentValueLcy</code> — Calcd. Current Value (LCY)</td>
-</tr>
-<tr>
-<td>ocpfCurrencies</td>
-<td>MasterData/API.Currencies.al</td>
-<td><code>customerBalanceLcy</code> — Customer Balance (LCY)<br><code>vendorBalanceLcy</code> — Vendor Balance (LCY)</td>
-</tr>
-<tr>
-<td>ocpfCustomers</td>
-<td>MasterData/API.Customers.al</td>
-<td><code>creditLimitLcy</code> — Credit Limit (LCY)<br><code>balanceLcy</code> — Balance (LCY)<br><code>netChangeLcy</code> — Net Change (LCY)<br><code>salesLcy</code> — Sales (LCY)<br><code>profitLcy</code> — Profit (LCY)<br><code>invDiscountsLcy</code> — Inv. Discounts (LCY)<br><code>pmtDiscountsLcy</code> — Pmt. Discounts (LCY)<br><code>balanceDueLcy</code> — Balance Due (LCY)<br><code>paymentsLcy</code> — Payments (LCY)<br><code>invAmountsLcy</code> — Inv. Amounts (LCY)<br><code>crMemoAmountsLcy</code> — Cr. Memo Amounts (LCY)<br><code>finChargeMemoAmountsLcy</code> — Fin. Charge Memo Amounts (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)<br><code>reminderAmountsLcy</code> — Reminder Amounts (LCY)<br><code>outstandingOrdersLcy</code> — Outstanding Orders (LCY)<br><code>shippedNotInvoicedLcy</code> — Shipped Not Invoiced (LCY)<br><code>pmtDiscToleranceLcy</code> — Pmt. Disc. Tolerance (LCY)<br><code>pmtToleranceLcy</code> — Pmt. Tolerance (LCY)<br><code>refundsLcy</code> — Refunds (LCY)<br><code>otherAmountsLcy</code> — Other Amounts (LCY)<br><code>outstandingInvoicesLcy</code> — Outstanding Invoices (LCY)</td>
-</tr>
-<tr>
-<td>ocpfEmployees</td>
-<td>MasterData/API.Employees.al</td>
-<td><code>totalAbsenceBase</code> — Total Absence (Base)<br><code>balanceLcy</code> — Balance (LCY)<br><code>payrollLcy</code> — Payroll (LCY)</td>
-</tr>
-<tr>
-<td>ocpfItemLedgerEntries</td>
-<td>MasterData/API.ItemLedgerEntries.al</td>
-<td><code>costAmountExpected</code> — Cost Amount (Expected)<br><code>costAmountActual</code> — Cost Amount (Actual)<br><code>costAmountNonInvtbl</code> — Cost Amount (Non-Invtbl.)<br><code>costAmountExpectedAcy</code> — Cost Amount (Expected) (ACY)<br><code>costAmountActualAcy</code> — Cost Amount (Actual) (ACY)<br><code>costAmountNonInvtblAcy</code> — Cost Amount (Non-Invtbl.)(ACY)<br><code>purchaseAmountExpected</code> — Purchase Amount (Expected)<br><code>purchaseAmountActual</code> — Purchase Amount (Actual)<br><code>salesAmountExpected</code> — Sales Amount (Expected)<br><code>salesAmountActual</code> — Sales Amount (Actual)</td>
-</tr>
-<tr>
-<td>ocpfItems</td>
-<td>MasterData/API.Items.al</td>
-<td><code>purchasesQty</code> — Purchases (Qty.)<br><code>salesQty</code> — Sales (Qty.)<br><code>positiveAdjmtQty</code> — Positive Adjmt. (Qty.)<br><code>negativeAdjmtQty</code> — Negative Adjmt. (Qty.)<br><code>purchasesLcy</code> — Purchases (LCY)<br><code>salesLcy</code> — Sales (LCY)<br><code>positiveAdjmtLcy</code> — Positive Adjmt. (LCY)<br><code>negativeAdjmtLcy</code> — Negative Adjmt. (LCY)<br><code>cogsLcy</code> — COGS (LCY)<br><code>vatBusPostingGrPrice</code> — VAT Bus. Posting Gr. (Price)<br><code>transferredQty</code> — Transferred (Qty.)<br><code>transferredLcy</code> — Transferred (LCY)<br><code>planningTransferShipQty</code> — Planning Transfer Ship. (Qty).<br><code>planningWorksheetQty</code> — Planning Worksheet (Qty.)<br><code>transOrdReceiptQty</code> — Trans. Ord. Receipt (Qty.)<br><code>transOrdShipmentQty</code> — Trans. Ord. Shipment (Qty.)<br><code>planningIssuesQty</code> — Planning Issues (Qty.)<br><code>planningReceiptQty</code> — Planning Receipt (Qty.)<br><code>planningReleaseQty</code> — Planning Release (Qty.)<br><code>purchReqReceiptQty</code> — Purch. Req. Receipt (Qty.)<br><code>purchReqReleaseQty</code> — Purch. Req. Release (Qty.)<br><code>prodForecastQuantityBase</code> — Prod. Forecast Quantity (Base)</td>
-</tr>
-<tr>
-<td>ocpfResourceGroups</td>
-<td>MasterData/API.ResourceGroups.al</td>
-<td><code>qtyOnOrderJob</code> — Qty. on Order (Job)<br><code>qtyQuotedJob</code> — Qty. Quoted (Job)<br><code>usageQty</code> — Usage (Qty.)<br><code>usageCost</code> — Usage (Cost)<br><code>usagePrice</code> — Usage (Price)<br><code>salesQty</code> — Sales (Qty.)<br><code>salesCost</code> — Sales (Cost)<br><code>salesPrice</code> — Sales (Price)</td>
-</tr>
-<tr>
-<td>ocpfResourceLedgerEntries</td>
-<td>MasterData/API.ResourceLedgerEntries.al</td>
-<td><code>quantityBase</code> — Quantity (Base)</td>
-</tr>
-<tr>
-<td>ocpfResources</td>
-<td>MasterData/API.Resources.al</td>
-<td><code>qtyOnOrderJob</code> — Qty. on Order (Job)<br><code>qtyQuotedJob</code> — Qty. Quoted (Job)<br><code>usageQty</code> — Usage (Qty.)<br><code>usageCost</code> — Usage (Cost)<br><code>usagePrice</code> — Usage (Price)<br><code>salesQty</code> — Sales (Qty.)<br><code>salesCost</code> — Sales (Cost)<br><code>salesPrice</code> — Sales (Price)</td>
-</tr>
-<tr>
-<td>ocpfSalespeople</td>
-<td>MasterData/API.Salespeople.al</td>
-<td><code>estimatedValueLcy</code> — Estimated Value (LCY)<br><code>calcdCurrentValueLcy</code> — Calcd. Current Value (LCY)<br><code>costLcy</code> — Cost (LCY)<br><code>durationMin</code> — Duration (Min.)<br><code>avgEstimatedValueLcy</code> — Avg. Estimated Value (LCY)<br><code>avgCalcdCurrentValueLcy</code> — Avg.Calcd. Current Value (LCY)</td>
-</tr>
-<tr>
-<td>ocpfStockkeepingUnits</td>
-<td>MasterData/API.StockkeepingUnits.al</td>
-<td><code>transOrdReceiptQty</code> — Trans. Ord. Receipt (Qty.)<br><code>transOrdShipmentQty</code> — Trans. Ord. Shipment (Qty.)<br><code>purchReqReceiptQty</code> — Purch. Req. Receipt (Qty.)<br><code>purchReqReleaseQty</code> — Purch. Req. Release (Qty.)</td>
-</tr>
-<tr>
-<td>ocpfValueEntries</td>
-<td>MasterData/API.ValueEntries.al</td>
-<td><code>salesAmountActual</code> — Sales Amount (Actual)<br><code>costAmountActual</code> — Cost Amount (Actual)<br><code>costAmountActualAcy</code> — Cost Amount (Actual) (ACY)<br><code>costPostedToGLAcy</code> — Cost Posted to G/L (ACY)<br><code>costPerUnitAcy</code> — Cost per Unit (ACY)<br><code>purchaseAmountActual</code> — Purchase Amount (Actual)<br><code>purchaseAmountExpected</code> — Purchase Amount (Expected)<br><code>salesAmountExpected</code> — Sales Amount (Expected)<br><code>costAmountExpected</code> — Cost Amount (Expected)<br><code>costAmountNonInvtbl</code> — Cost Amount (Non-Invtbl.)<br><code>costAmountExpectedAcy</code> — Cost Amount (Expected) (ACY)<br><code>costAmountNonInvtblAcy</code> — Cost Amount (Non-Invtbl.)(ACY)<br><code>expCostPostedToGLAcy</code> — Exp. Cost Posted to G/L (ACY)</td>
-</tr>
-<tr>
-<td>ocpfVendors</td>
-<td>MasterData/API.Vendors.al</td>
-<td><code>balanceLcy</code> — Balance (LCY)<br><code>netChangeLcy</code> — Net Change (LCY)<br><code>purchasesLcy</code> — Purchases (LCY)<br><code>invDiscountsLcy</code> — Inv. Discounts (LCY)<br><code>pmtDiscountsLcy</code> — Pmt. Discounts (LCY)<br><code>balanceDueLcy</code> — Balance Due (LCY)<br><code>paymentsLcy</code> — Payments (LCY)<br><code>invAmountsLcy</code> — Inv. Amounts (LCY)<br><code>crMemoAmountsLcy</code> — Cr. Memo Amounts (LCY)<br><code>finChargeMemoAmountsLcy</code> — Fin. Charge Memo Amounts (LCY)<br><code>debitAmountLcy</code> — Debit Amount (LCY)<br><code>creditAmountLcy</code> — Credit Amount (LCY)<br><code>reminderAmountsLcy</code> — Reminder Amounts (LCY)<br><code>outstandingOrdersLcy</code> — Outstanding Orders (LCY)<br><code>amtRcdNotInvoicedLcy</code> — Amt. Rcd. Not Invoiced (LCY)<br><code>pmtDiscToleranceLcy</code> — Pmt. Disc. Tolerance (LCY)<br><code>pmtToleranceLcy</code> — Pmt. Tolerance (LCY)<br><code>refundsLcy</code> — Refunds (LCY)<br><code>otherAmountsLcy</code> — Other Amounts (LCY)<br><code>outstandingInvoicesLcy</code> — Outstanding Invoices (LCY)</td>
-</tr>
-</tbody></table></div>
-<p><strong>Tooltip corrections:</strong> the same generator bug shifted some tooltips onto neighboring fields
-(a skipped field&#39;s tooltip landed on the next emitted field). Fixed:</p>
-<ul>
-<li><code>MasterData/API.Customers.al</code>: <strong>Budgeted Amount</strong> carried the tooltip of <em>Credit Limit (LCY)</em> (fixed in the same pass)</li>
-</ul>
-<p>Tooltips for the newly added fields are sourced from BC 27.5 Base Application symbols (table-level
-tooltips, falling back to standard page-control tooltips, falling back to generic text).</p>
-<hr>
-<h2>OCPFAPIs v3.0 — Deviations from
+<td><code>originalAmtLcy</code> — Original Amt. (LCY)<br><code>remainingAmtLcy</code> — Remaining Amt. (LCY)<br><code>amountLcy</code> — Amoun
     </article>
   </div></main>
 </div>

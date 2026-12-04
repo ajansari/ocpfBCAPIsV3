@@ -92,7 +92,7 @@ for c in categories:
     c["readonly"] = len(c["entities"]) - c["editable"]
 editable = sum(c["editable"] for c in categories)
 readonly = total - editable
-assert total == 258 and len(categories) == 10, (total, len(categories))
+assert total == 300 and len(categories) == 10, (total, len(categories))
 AC = next(c for c in categories if c["slug"] == "access-control")
 
 GETTING_STARTED = f"""

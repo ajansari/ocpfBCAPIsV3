@@ -4,7 +4,7 @@ permissionset 90952 "OCPF - API ACCESS"
 {
     Assignable = true;
     Caption = 'OCPF APIs - API page access';
-    // Execute permission on all 258 OCPF API pages: lets the caller run every endpoint.
+    // Execute permission on all 300 OCPF API pages: lets the caller run every endpoint.
     // It contains no table permissions. What a caller can read or write is decided by
     // each endpoint (read-only pages, no-insert/no-delete pages, locked fields) and by the
     // caller's permissions on the underlying Business Central tables, from other permission
@@ -270,5 +270,47 @@ permissionset 90952 "OCPF - API ACCESS"
         page "ocpfPostedInvtReceiptLines" = X,
         page "ocpfPostedInvtShipments" = X,
         page "ocpfPostedInvtShipmentLines" = X,
-        page "ocpfUserSetup" = X;
+        page "ocpfUserSetup" = X,
+        page "ocpfWarehouseEmployees" = X,
+        page "ocpfBinTypes" = X,
+        page "ocpfWarehouseClasses" = X,
+        page "ocpfSpecialEquipment" = X,
+        page "ocpfBinTemplates" = X,
+        page "ocpfPutAwayTemplates" = X,
+        page "ocpfPutAwayTemplateLines" = X,
+        page "ocpfTransferRoutes" = X,
+        page "ocpfWarehouseRegisters" = X,
+        page "ocpfLotNumbers" = X,
+        page "ocpfSerialNumbers" = X,
+        page "ocpfPackageNumbers" = X,
+        page "ocpfWhseReasonCodes" = X,
+        page "ocpfPhysInvtCountingPeriods" = X,
+        page "ocpfItemVariants" = X,
+        page "ocpfItemReferences" = X,
+        page "ocpfItemSubstitutions" = X,
+        page "ocpfManufacturers" = X,
+        page "ocpfItemDiscountGroups" = X,
+        page "ocpfCustomerPriceGroups" = X,
+        page "ocpfCustomerDiscountGroups" = X,
+        page "ocpfPurchasingCodes" = X,
+        page "ocpfResponsibilityCenters" = X,
+        page "ocpfShippingAgents" = X,
+        page "ocpfShippingAgentServices" = X,
+        page "ocpfTariffNumbers" = X,
+        page "ocpfTransactionTypes" = X,
+        page "ocpfTransportMethods" = X,
+        page "ocpfEntryExitPoints" = X,
+        page "ocpfAreas" = X,
+        page "ocpfTransactionSpecifications" = X,
+        page "ocpfWorkTypes" = X,
+        page "ocpfCausesOfAbsence" = X,
+        page "ocpfItemRegisters" = X,
+        page "ocpfResourceRegisters" = X,
+        page "ocpfProjectRegisters" = X,
+        page "ocpfNoSeries" = X,
+        page "ocpfNoSeriesLines" = X,
+        page "ocpfSourceCodes" = X,
+        page "ocpfReasonCodes" = X,
+        page "ocpfReturnReasons" = X,
+        page "ocpfOverReceiptCodes" = X;
 }

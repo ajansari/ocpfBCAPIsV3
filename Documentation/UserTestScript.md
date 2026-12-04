@@ -624,6 +624,62 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 
 ---
 
+## Part 7 — v3.1.9 Additions (warehouse setup, item variants and tracking, lookup tables)
+
+### GT-25 — Warehouse Setup Lists
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_warehouseAndInventory/v3.1/ocpfBinTypes` `{ "code": "API-BT", "description": "API bin type", "pick": true }` | HTTP 201; the bin type shows on BC's Bin Types page |
+| 2 | POST `ocpfWarehouseEmployees` `{ "userId": "<a BC user>", "locationCode": "<loc>" }` | HTTP 201; that user can open warehouse documents at the location |
+| 3 | POST `ocpfPutAwayTemplates` `{ "code": "API-PAT" }`, then `ocpfPutAwayTemplateLines` `{ "putAwayTemplateCode": "API-PAT", "lineNo": 10000, "findFixedBin": true }` | HTTP 201 twice; the line shows on the template in BC |
+| 4 | POST `ocpfTransferRoutes` `{ "transferFromCode": "<loc A>", "transferToCode": "<loc B>", "inTransitCode": "<in-transit loc>" }`; create a transfer order from A to B in BC | The order gets the in-transit code from the route |
+| 5 | GET `ocpfWarehouseRegisters?$top=5&$orderby=no desc` | The latest registering runs, with their warehouse entry ranges |
+
+✅ **Pass criteria:** Setup lists can be created through the API and BC uses them.
+
+---
+
+### GT-26 — Item Variants, References and Lot/Serial/Package Information
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_masterData/v3.1/ocpfItemVariants` `{ "itemNo": "<item>", "code": "RED", "description": "Red" }` | HTTP 201; the variant shows on the item in BC |
+| 2 | POST `ocpfItemReferences` `{ "itemNo": "<item>", "variantCode": "RED", "referenceType": "Bar Code", "referenceNo": "0123456789" }` | HTTP 201; scanning or entering the reference on a sales line finds the item and variant |
+| 3 | POST `.../ocpf_warehouseAndInventory/v3.1/ocpfLotNumbers` `{ "itemNo": "<lot-tracked item>", "lotNo": "LOT-API-1", "description": "API lot" }`; PATCH `{ "blocked": true }` | HTTP 201, HTTP 200; BC refuses to post the blocked lot |
+| 4 | GET `ocpfLotNumbers?$filter=itemNo eq '<item>'` for a lot with stock | `inventory` shows the lot's quantity (computed) |
+| 5 | GET `.../ocpf_masterData/v3.1/ocpfItemRegisters?$top=1&$orderby=no desc` after posting an item journal | The register with the item ledger entry range of that posting |
+
+✅ **Pass criteria:** Variants, references and lot information created through the API work in BC; computed fields are filled.
+
+---
+
+### GT-27 — Number Series and Lookup Tables
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST `.../ocpf_systemAndSetup/v3.1/ocpfNoSeries` `{ "code": "API-NOS", "description": "API series", "defaultNos": true }`, then `ocpfNoSeriesLines` `{ "seriesCode": "API-NOS", "lineNo": 10000, "startingNo": "API0001" }` | HTTP 201 twice |
+| 2 | In BC, set `API-NOS` as a customer number series and create a customer | The customer gets `API0001`; GET the line shows `lastNoUsed` = `API0001` |
+| 3 | POST `ocpfReasonCodes`, `ocpfSourceCodes`, `ocpfReturnReasons` with a new code each | HTTP 201; each shows on its BC list page |
+| 4 | POST `.../ocpf_masterData/v3.1/ocpfShippingAgents` `{ "code": "API-SA", "name": "API Carrier" }`, then `ocpfShippingAgentServices` `{ "shippingAgentCode": "API-SA", "code": "NEXTDAY", "shippingTime": "1D" }` | HTTP 201 twice |
+| 5 | GET `ocpfCustomerPriceGroups`, `ocpfItemDiscountGroups`, `ocpfTransactionTypes`, `ocpfAreas` | The codes set up in BC are returned |
+
+✅ **Pass criteria:** Lookup tables round-trip through the API, and a series created through the API numbers BC records.
+
+---
+
+### RT-14 — v3.1.9 Writes That Must Be Rejected
+
+| Step | Action | Expected Result |
+|---|---|---|
+| 1 | POST or PATCH `ocpfWarehouseRegisters`, `ocpfItemRegisters`, `ocpfResourceRegisters`, `ocpfProjectRegisters` | HTTP 405 |
+| 2 | PATCH a lot `{ "inventory": 5 }` (computed) | Rejected; nothing changes |
+| 3 | PATCH a number series line `{ "sequenceName": "X" }` | Rejected (not editable in BC) |
+
+✅ **Pass criteria:** Every write in this test is rejected and nothing changes in BC.
+
+---
+
 ## Test Results Log
 
 | Test | Result | Notes | Tester | Date |
@@ -665,6 +721,10 @@ Use a location that requires receive **and** put-away (or a directed put-away an
 | GT-23 | | | | |
 | RT-13 | | | | |
 | GT-24 | | | | |
+| GT-25 | | | | |
+| GT-26 | | | | |
+| GT-27 | | | | |
+| RT-14 | | | | |
 
 ---
 
